@@ -281,7 +281,7 @@
       if (c.key === 'habitats' && key === '星级') { const s = starsOf(v); if (s) stats.push([label, s]); continue; }
       stats.push([label, Array.isArray(v) ? v.join('、') : String(v)]);
     }
-    const chips = (v, cls) => (Array.isArray(v) ? v : String(v || '').split('、')).map((x) => String(x).trim()).filter(Boolean).map((x) => `<span class="chip ${cls}">${esc(x)}</span>`).join('');
+    const chips = (v, cls) => (Array.isArray(v) ? v : String(v || '').split('、')).map((x) => String(x).trim()).filter(Boolean).map((x) => `<span class="chip ${cls}" role="button" tabindex="0" data-tok="${esc(x)}">${esc(x)}</span>`).join('');
     let extra = '';
     if (c.key === 'foods' && it['食材配方']) {
       const mats = String(it['食材配方']).split(/[、,，]/).map((s) => s.trim()).filter(Boolean).map((part) => {
@@ -356,6 +356,13 @@
       </div>`;
   }
 
+  function bindTagChips(node) {
+    node.querySelectorAll('.chip.like, .chip.good, .chip.bad').forEach((chip) => {
+      chip.onclick = (e) => { e.stopPropagation(); openSubByTag(chip.dataset.tok); };
+      chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openSubByTag(chip.dataset.tok); } };
+    });
+  }
+
   function bindDetail(node, html, onClose, item) {
     node.innerHTML = html;
     const close = node.querySelector('.d-close');
@@ -370,6 +377,7 @@
     node.querySelectorAll('.chip.mat').forEach((chip) => {
       chip.onclick = (e) => { e.stopPropagation(); openSubByName(chip.dataset.tok, undefined, chip.dataset.craft === '1'); };
     });
+    bindTagChips(node);
     node.querySelectorAll('.chip.req').forEach((chip) => {
       chip.onclick = (e) => {
         e.stopPropagation();
@@ -391,6 +399,8 @@
 
   // ---- 二级抽屉 ----
   const subState = { mode: 'item', list: null, title: '', item: null };
+  let closeSubTimer = 0;
+  let subWanted = false;
   const MAT_SKIP = new Set(['菜肴', '饮品']);
   const MAT_COLORS = '紫绿红黄金蓝白粉橙'.split('');
   // 名词归一：类型/类别里的正式叫法（采集物等宽泛类别需要名称也命中，避免「肉」返回水果）
@@ -485,25 +495,79 @@
         return { mode: 'item', item: { 名称: token, 类别: '材料', icon: null, _cat: 'plants', _ph: true } };
       }
       return { mode: 'list', title: token + (fallback ? '（按类别）' : ''), list };
-    }).then((payload) => {
-      if (payload.mode === 'item') { subState.mode = 'item'; subState.item = payload.item; }
-      else { subState.mode = 'list'; subState.title = payload.title; subState.list = payload.list; }
-      d2.classList.add('open');
-      d2.setAttribute('aria-hidden', 'false');
-      $('#detail').classList.add('behind');
-      renderSub();
-    });
+    }).then((payload) => { openSubPayload(payload); });
+  }
+  function openSubPayload(payload) {
+    const d2 = $('#detail2');
+    subWanted = true;
+    clearTimeout(closeSubTimer);
+    closeSubTimer = 0;
+    d2.classList.remove('closing');
+    if (payload.mode === 'item') { subState.mode = 'item'; subState.item = payload.item; subState.emptyMsg = ''; }
+    else { subState.mode = 'list'; subState.title = payload.title; subState.list = payload.list; subState.emptyMsg = payload.emptyMsg || ''; }
+    d2.classList.remove('closing');
+    d2.classList.add('open');
+    d2.setAttribute('aria-hidden', 'false');
+    $('#detail').classList.add('behind');
+    renderSub();
+  }
+  // 标签检索：友邻的喜爱/好感话题/反感标签 → 相关条目列表
+  // 参与标签检索的字段；「百科关键词」在数据里对应「分类」（如 分类:食物）
+  const TAG_FIELDS = [
+    ['名称', '名称'], ['类别', '类别'], ['类型', '类型'], ['细分', '细分'], ['标签', '标签'],
+    ['颜色', '颜色'], ['材质', '材质'], ['风格', '风格'], ['分组', '分组'], ['口味', '口味'],
+    ['食用效果', '食用效果'], ['获得途径', '获得途径'], ['产地', '产地'], ['出没地', '出没地'],
+    ['百科关键词', '分类'],
+  ];
+  const TAG_SPLIT = /[、，,;；\s]+/;
+  function openSubByTag(tag) {
+    const token = String(tag || '').trim();
+    if (!token) return;
+    subState.list = null;
+    ensureAll().then(() => {
+      const all = CATS.flatMap((c) => (cache[c.key] || []).map((it) => ({ ...it, _cat: c.key })));
+      // 1. 名称完全相同 → 直接进该条目详情
+      const exact = all.find((x) => String(x['名称'] || '').trim() === token);
+      if (exact) return { mode: 'item', item: exact };
+      // 2. 标签检索
+      const wordsOf = (v) => (Array.isArray(v) ? v : v == null ? [] : [v])
+        .flatMap((x) => String(x).split(TAG_SPLIT)).map((x) => x.trim()).filter((x) => x.length >= 2);
+      const shortTag = token.length < 2;
+      const hits = [];
+      for (const it of all) {
+        let best = 0;
+        for (const [, key] of TAG_FIELDS) {
+          const v = it[key];
+          if (v == null || v === '') continue;
+          for (const w of wordsOf(v)) {
+            let s = 0;
+            if (w === token) s = 3;
+            else if (shortTag) s = 0;
+            else if (w.startsWith(token)) s = 2;
+            else if (w.includes(token) || token.includes(w)) s = 1;
+            if (s > best) best = s;
+          }
+        }
+        if (best) hits.push({ ...it, _score: best });
+      }
+      const rank = (x) => MAT_CAT_RANK[x._cat] ?? 9;
+      hits.sort((a, b) => b._score - a._score || rank(a) - rank(b) || String(a['名称']).localeCompare(String(b['名称']), 'zh'));
+      const list = hits.slice(0, 40).map(({ _score, ...it }) => it);
+      return { mode: 'list', title: `标签：${token}`, list, emptyMsg: '没有匹配的条目' };
+    }).then((payload) => { openSubPayload(payload); });
   }
   function renderSub() {
     const d2 = $('#detail2');
+    subWanted = true;
+    d2.classList.remove('closing');
     const title = subState.mode === 'list' ? subState.title : (subState.item?.['名称'] || '材料详情');
     const bar = `<div class="sub-bar"><button class="sub-back" type="button">← 返回</button><span class="sub-title">${esc(title)}</span><button class="sub-close" type="button" aria-label="关闭">×</button></div>`;
     if (subState.mode === 'list') {
-      const rows = subState.list.map((x) => `<div class="sub-row" data-n="${esc(x['名称'])}"><div>${icon(x)}</div><div><div class="n">${esc(x['名称'])}</div><div class="s">${x._ph ? '材料' : esc([catOf(x._cat).name, x['类别']].filter(Boolean).join(' · '))}${x._orig ? ` · ${esc(x._orig)}` : ''}</div></div><div class="c">${x['售价'] ? esc(x['售价']) + ' 碎钱' : ''}</div></div>`).join('');
-      d2.innerHTML = bar + `<div class="sub-list">${rows || '<div class="empty">没有匹配的材料</div>'}</div>`;
+      const rows = subState.list.map((x, i) => `<div class="sub-row" data-i="${i}" data-n="${esc(x['名称'])}"><div>${icon(x)}</div><div><div class="n">${esc(x['名称'])}</div><div class="s">${x._ph ? '材料' : esc([catOf(x._cat).name, x['类别']].filter(Boolean).join(' · '))}${x._orig ? ` · ${esc(x._orig)}` : ''}</div></div><div class="c">${x['售价'] ? esc(x['售价']) + ' 碎钱' : ''}</div></div>`).join('');
+      d2.innerHTML = bar + `<div class="sub-list">${rows || `<div class="empty">${esc(subState.emptyMsg || '没有匹配的材料')}</div>`}</div>`;
       d2.querySelectorAll('.sub-row').forEach((r) => {
         r.onclick = () => {
-          const item = subState.list.find((x) => x['名称'] === r.dataset.n);
+          const item = subState.list[Number(r.dataset.i)];
           if (!item) return;
           if (item._byname) { openSubByName(item['名称']); return; }
           subState.mode = 'item'; subState.item = item; renderSub();
@@ -521,8 +585,18 @@
   }
   function closeSub() {
     const d2 = $('#detail2');
+    subWanted = false;
     d2.classList.add('closing');
-    setTimeout(() => { d2.classList.remove('open', 'closing'); d2.setAttribute('aria-hidden', 'true'); d2.innerHTML = ''; subState.list = null; $('#detail').classList.remove('behind'); }, 280);
+    clearTimeout(closeSubTimer);
+    closeSubTimer = setTimeout(() => {
+      closeSubTimer = 0;
+      if (subWanted) return;
+      d2.classList.remove('open', 'closing');
+      d2.setAttribute('aria-hidden', 'true');
+      d2.innerHTML = '';
+      subState.list = null;
+      $('#detail').classList.remove('behind');
+    }, 280);
   }
 
   let t = null;
