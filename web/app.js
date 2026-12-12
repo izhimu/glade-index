@@ -333,27 +333,77 @@
 
   // ---- 二级抽屉 ----
   const subState = { mode: 'item', list: null, title: '', item: null };
+  const MAT_SKIP = new Set(['菜肴', '饮品']);
+  const MAT_COLORS = '紫绿红黄金蓝白粉橙'.split('');
+  // 名词归一：类型/类别里的正式叫法（采集物等宽泛类别需要名称也命中，避免「肉」返回水果）
+  const MAT_NOUN = {
+    水果: ['水果作物'], 蔬菜: ['蔬菜作物'], 谷物: ['谷类作物'], 稻米: ['谷类作物'],
+    鲜花: ['鲜花'], 花: ['鲜花'], 蘑菇: ['蘑菇'],
+    鱼: ['水生生物'], 海鱼: ['水生生物'], 淡水鱼: ['水生生物'], 海鲜: ['海岸生物'],
+    贝类: ['海洋软体动物'], 虾: ['甲壳动物'], 蟹: ['甲壳动物'], 海胆: ['棘皮动物'],
+    肉: ['采集物'], 蛋: ['采集物'], 奶: ['采集物'],
+  };
+  const MAT_NARROW = new Set(['肉', '蛋', '奶']);
+  const MAT_CAT_RANK = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, neighbors: 5 };
   function openSubByName(tok) {
     const d2 = $('#detail2');
     subState.list = null;
     ensureAll().then(() => {
       const all = CATS.flatMap((c) => (cache[c.key] || []).map((it) => ({ ...it, _cat: c.key })));
-      const exact = all.find((x) => x['名称'] === tok);
+      const token = String(tok || '').trim();
+      const q = token.toLowerCase();
+      const flat = (v) => (Array.isArray(v) ? v.join(' ') : v == null ? '' : String(v)).toLowerCase();
+      const nameOf = (x) => flat(x['名称']);
+      const typesOf = (x) => [flat(x['类型']), flat(x['类别'])].filter(Boolean);
+      // 材料解析只看身份字段，绝不看「食材配方」；菜肴/饮品只是用到该材料的成品，一律排除
+      const pool0 = all.filter((x) => !MAT_SKIP.has(String(x['类别'] || '').trim()));
+
+      // 1. 精确同名直接进详情
+      const exact = pool0.find((x) => nameOf(x) === q);
       if (exact) return { mode: 'item', item: exact };
-      const q = tok.toLowerCase();
+
+      // 2. 拆颜色前缀（紫/绿/红/黄/金/蓝/白/粉/橙 + 可选「色」）
+      const c0 = MAT_COLORS.find((c) => token.startsWith(c));
+      const color = c0 && token !== c0 ? c0 : '';
+      const noun = color ? token.slice(c0.length).replace(/^色/, '') : token;
+
+      // 3. 名词归一：先类型/类别，其余按名称包含
+      const base = noun.trim();
+      const targets = MAT_NOUN[base];
+      const byName = (n) => { const k = n.toLowerCase(); return k ? pool0.filter((x) => nameOf(x).includes(k)) : []; };
+      let cands;
+      if (targets) {
+        cands = pool0.filter((x) => typesOf(x).some((t) => targets.includes(t)));
+        if (MAT_NARROW.has(base)) cands = cands.filter((x) => nameOf(x).includes(base));
+      } else {
+        cands = byName(base);
+      }
+
+      // 4. 颜色子集，空则回退整个名词候选集并标注
+      let fallback = false;
+      if (color) {
+        const sub = cands.filter((x) => nameOf(x).includes(color));
+        if (sub.length) cands = sub;
+        else if (cands.length) fallback = true;
+      }
+      // 兜底：名词没命中时，再按整个 token 做名称包含
+      if (!cands.length && noun !== token) {
+        const named = byName(token);
+        if (named.length) cands = named;
+      }
+
+      // 5 已在 pool0 排除菜肴/饮品；6. 排序：名称精确 > 名称包含 > 颜色命中 > 类型命中，同分按类别
       const score = (x) => {
-        const name = String(x['名称'] || '').toLowerCase();
-        if (name === q) return 5;
-        if (name.includes(q)) return 4;
-        const tags = [x['类别'], x['类型'], x['分组'], x['标签'], x['材质']].filter(Boolean).join(' ').toLowerCase();
-        if (tags.includes(q)) return 3;
+        const n = nameOf(x);
+        if (n === q) return 4;
+        if (n.includes(q)) return 3;
+        if (color && n.includes(color)) return 2;
         return 1;
       };
-      const corder = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, neighbors: 5 };
-      const list = all.filter((x) => (x._s || haystack(x)).includes(q))
-        .sort((a, b) => score(b) - score(a) || (corder[a._cat] - corder[b._cat]))
-        .slice(0, 24);
-      return { mode: 'list', title: tok, list };
+      const rank = (x) => MAT_CAT_RANK[x._cat] ?? 9;
+      cands.sort((a, b) => score(b) - score(a) || rank(a) - rank(b) || String(a['名称']).localeCompare(String(b['名称']), 'zh'));
+      const list = cands.slice(0, 24);
+      return { mode: 'list', title: token + (fallback ? '（按类别）' : ''), list };
     }).then((payload) => {
       if (payload.mode === 'item') { subState.mode = 'item'; subState.item = payload.item; }
       else { subState.mode = 'list'; subState.title = payload.title; subState.list = payload.list; }
