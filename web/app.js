@@ -241,7 +241,7 @@
       d.classList.remove('open', 'closing');
       document.body.classList.remove('sheet-open');
       resetDetail();
-    }, 340);
+    }, 320);
   }
   function renderDetail(it) {
     const c = catOf(it._cat);
