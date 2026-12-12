@@ -51,7 +51,7 @@ button,select,input{font:inherit;color:inherit}
 
 /* hero */
 .wrap{max-width:1220px;margin:0 auto;padding:22px 20px 46px}
-.hero{padding:6px 2px 20px}
+.hero{padding:6px 2px 20px;min-height:118px}
 .hero h1{margin:0;font-size:clamp(24px,3.2vw,34px);letter-spacing:.02em;font-weight:700;line-height:1.2}
 .hero h1 em{font-style:normal;color:var(--accent)}
 .hero p{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:56ch}
@@ -59,7 +59,7 @@ button,select,input{font:inherit;color:inherit}
 .hstat b{display:block;font-size:22px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hstat span{font-size:11px;color:var(--muted);letter-spacing:.06em}
 
-.cat-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 26px}
+.cat-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 26px;min-height:404px}
 .cat-card{contain:layout style;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:16px 16px 14px;cursor:pointer;transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .2s ease;box-shadow:var(--shadow-s)}
 .cat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);border-color:#D5C9AB}
 .cat-card>*{position:relative;z-index:1}
@@ -88,8 +88,8 @@ button,select,input{font:inherit;color:inherit}
 
 /* grid */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:24px;align-items:start}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:13px;align-items:start}
-.ic{contain:layout style;position:relative;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:13px;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .26s ease,border-color .2s ease,background-color .26s ease;animation:cardIn .18s ease backwards;box-shadow:var(--shadow-s);overflow:hidden;display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:13px;grid-auto-rows:190px;align-items:stretch;min-height:64vh}
+.ic{contain:layout style;height:100%;position:relative;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:13px;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .26s ease,border-color .2s ease,background-color .26s ease;animation:cardIn .18s ease backwards;box-shadow:var(--shadow-s);overflow:hidden;display:flex;flex-direction:column}
 .ic:hover{transform:translateY(-3px);box-shadow:var(--shadow-m);border-color:#D5C9AB}
 .ic[aria-selected="true"]{border-color:var(--ink);box-shadow:0 0 0 2px rgba(20,35,28,.08),var(--shadow-m)}
 .ic .thumb{position:relative;height:92px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(120px 70px at 50% 40%,color-mix(in srgb,var(--c) 16%,#fff),#fff 78%);margin-bottom:12px;overflow:hidden}
@@ -155,6 +155,7 @@ button,select,input{font:inherit;color:inherit}
 .foot{max-width:1220px;margin:0 auto;padding:0 20px 48px;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11.5px}
 .foot a{text-decoration:none;border-bottom:1px solid #CFC5A9}
 
+@media (min-width:641px){.hero{min-height:140px}}
 @media (max-width:1080px){
   .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(242,236,221,.985)}
   .filters{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(242,236,221,.985)}
@@ -181,7 +182,7 @@ button,select,input{font:inherit;color:inherit}
   .wrap{padding:16px 14px 44px}
   .hero{padding-bottom:14px}
   .hero-stats{gap:18px}
-  .cat-cards{grid-template-columns:1fr 1fr;gap:9px}
+  .cat-cards{grid-template-columns:1fr 1fr;gap:9px;min-height:486px}
   .cat-card{padding:12px;border-radius:16px}
   .cat-card .cc-num{font-size:22px;margin-top:10px}
   .cat-card .cc-peek{display:none}
@@ -189,7 +190,7 @@ button,select,input{font:inherit;color:inherit}
   .rbtn{height:28px;padding:0 10px;font-size:11.5px}
   .sel select{height:30px;font-size:12px}
   .fgroup.right{margin-left:0;width:100%}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-auto-rows:182px}
   .ic{min-height:158px;padding:11px;border-radius:16px}
   .ic .thumb{height:78px;margin-bottom:9px}
   .ic .thumb img{width:66px;height:66px}
