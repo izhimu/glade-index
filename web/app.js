@@ -123,7 +123,7 @@
     sel.onchange = () => { state.type = sel.value; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
   }
 
-  const haystack = (it) => [it['名称'], it['类别'], it['类型'], it['细分'], it['分组'], it['标签'], it['食材配方'], it['职业'], it['星系'], it['喜爱'], it['好感'], it['反感'], it['获得途径'], it['所属套组']].filter(Boolean).join(' ').toLowerCase();
+  const haystack = (it) => [it['名称'], it['类别'], it['类型'], it['细分'], it['分组'], it['标签'], it['食材配方'], it['职业'], it['星系'], it['喜爱'], it['好感'], it['反感'], it['获得途径'], it['所属套组'], it['材质'], it['风格']].filter(Boolean).join(' ').toLowerCase();
   const match = (it, q) => !q || (it._s || (it._s = haystack(it))).includes(q.toLowerCase());
 
   function sortItems(items) {
@@ -237,6 +237,7 @@
   }
   function closeDetail() {
     const d = $('#detail');
+    if ($('#detail2').classList.contains('open')) closeSub();
     if (!d.classList.contains('open')) { resetDetail(); return; }
     clearTimeout(closingTimer);
     d.classList.add('closing');
@@ -247,17 +248,29 @@
       resetDetail();
     }, 320);
   }
-  function renderDetail(it) {
+  function buildDetailHTML(it) {
     const c = catOf(it._cat);
     const rar = rarOf(it['稀有度']);
     const stats = [];
     for (const [label, key] of c.fields) {
+      if (c.key === 'foods' && key === '食材配方') continue;
       const v = it[key];
       if (v == null || v === '' || v === '—') continue;
       stats.push([label, Array.isArray(v) ? v.join('、') : String(v)]);
     }
     const chips = (v, cls) => (Array.isArray(v) ? v : String(v || '').split('、')).map((x) => String(x).trim()).filter(Boolean).map((x) => `<span class="chip ${cls}">${esc(x)}</span>`).join('');
     let extra = '';
+    if (c.key === 'foods' && it['食材配方']) {
+      const mats = String(it['食材配方']).split(/[、,，]/).map((s) => s.trim()).filter(Boolean).map((part) => {
+        const m = /^(.+?)[*×x]\s*(\d+)?$/i.exec(part);
+        return { name: (m ? m[1] : part).trim(), qty: m && m[2] ? m[2] : '' };
+      }).filter((x) => x.name);
+      extra += `<div class="block"><h3>配方 · 点材料查看</h3><div class="chiplist">${mats.map((m) => `<span class="chip mat" role="button" tabindex="0" data-tok="${esc(m.name)}">${esc(m.name)}${m.qty ? `<b style="opacity:.6;font-weight:600"> ×${esc(m.qty)}</b>` : ''}</span>`).join('')}</div></div>`;
+    }
+    if (c.key === 'furniture' && it['材质']) {
+      const mats = Array.isArray(it['材质']) ? it['材质'] : [it['材质']];
+      extra += `<div class="block"><h3>材质 · 点开看同材质</h3><div class="chiplist">${mats.filter(Boolean).map((m) => `<span class="chip mat" role="button" tabindex="0" data-tok="${esc(String(m))}">${esc(String(m))}</span>`).join('')}</div></div>`;
+    }
     if (c.key === 'neighbors') {
       if (it['喜爱'] && String(it['喜爱']).trim()) extra += `<div class="block"><h3>喜爱</h3><div class="chiplist">${chips(it['喜爱'], 'like')}</div></div>`;
       if (it['好感'] && String(it['好感']).trim()) extra += `<div class="block"><h3>好感话题</h3><div class="chiplist">${chips(it['好感'], 'good')}</div></div>`;
@@ -268,7 +281,7 @@
     const relKey = it['所属套组'] || it['分组'];
     const relItems = relKey ? (cache[it._cat] || []).filter((x) => x['名称'] !== it['名称'] && (x['所属套组'] === relKey || x['分组'] === relKey)).slice(0, 10) : [];
     const related = relItems.length ? `<div class="block"><h3>同套组 · ${esc(relKey)}</h3><div class="related" id="rel"></div></div>` : '';
-    $('#detail').innerHTML = `
+    return `
       <div class="d-band" style="--c:${c.color}">
         <button class="d-close" type="button" aria-label="关闭">×</button>
         <div class="d-head">
@@ -290,18 +303,94 @@
         ${related}
         <div class="block src"><a href="https://wiki.biligame.com/xbgd/${encodeURIComponent(it['名称'])}" target="_blank" rel="noreferrer">在 BWIKI 查看原文 ↗</a></div>
       </div>`;
-    const rel = $('#rel');
-    if (rel) {
+  }
+
+  function bindDetail(node, html, onClose) {
+    node.innerHTML = html;
+    const close = node.querySelector('.d-close');
+    if (close) close.onclick = (e) => { e.stopPropagation(); onClose(); };
+    const rel = node.querySelector('#rel');
+    if (rel && state.sel) {
+      const relKey = state.sel['所属套组'] || state.sel['分组'];
+      const relItems = relKey ? (cache[state.sel._cat] || []).filter((x) => x['名称'] !== state.sel['名称'] && (x['所属套组'] === relKey || x['分组'] === relKey)).slice(0, 10) : [];
       rel.innerHTML = relItems.map((x) => `<div class="rel" data-n="${esc(x['名称'])}"><div class="rimg">${icon(x)}</div><span>${esc(x['名称'])}</span></div>`).join('');
-      rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const t = relItems.find((x) => x['名称'] === n.dataset.n); if (t) select(t, null); }; });
+      rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const tt = relItems.find((x) => x['名称'] === n.dataset.n); if (tt) { const item = { ...tt, _cat: state.sel._cat }; state.sel = item; bindDetail(node, buildDetailHTML(item), onClose); } }; });
     }
-    $('#detail').querySelector('.d-close').onclick = (e) => { e.stopPropagation(); closeDetail(); };
+    node.querySelectorAll('.chip.mat').forEach((chip) => {
+      chip.onclick = (e) => { e.stopPropagation(); openSubByName(chip.dataset.tok); };
+    });
+  }
+
+  function renderDetail(it) {
+    bindDetail($('#detail'), buildDetailHTML(it), closeDetail);
     const band = $('#detail').querySelector('.d-band');
     if (band) band.addEventListener('click', (e) => {
       if (e.target.closest('a,button')) return;
       const blank = e.target === band || e.target.classList.contains('d-head');
       if (blank && window.matchMedia('(max-width:1080px)').matches) closeDetail();
     });
+  }
+
+  // ---- 二级抽屉 ----
+  const subState = { mode: 'item', list: null, title: '', item: null };
+  function openSubByName(tok) {
+    const d2 = $('#detail2');
+    subState.list = null;
+    ensureAll().then(() => {
+      const all = CATS.flatMap((c) => (cache[c.key] || []).map((it) => ({ ...it, _cat: c.key })));
+      const exact = all.find((x) => x['名称'] === tok);
+      if (exact) return { mode: 'item', item: exact };
+      const q = tok.toLowerCase();
+      const score = (x) => {
+        const name = String(x['名称'] || '').toLowerCase();
+        if (name === q) return 5;
+        if (name.includes(q)) return 4;
+        const tags = [x['类别'], x['类型'], x['分组'], x['标签'], x['材质']].filter(Boolean).join(' ').toLowerCase();
+        if (tags.includes(q)) return 3;
+        return 1;
+      };
+      const corder = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, neighbors: 5 };
+      const list = all.filter((x) => (x._s || haystack(x)).includes(q))
+        .sort((a, b) => score(b) - score(a) || (corder[a._cat] - corder[b._cat]))
+        .slice(0, 24);
+      return { mode: 'list', title: tok, list };
+    }).then((payload) => {
+      if (payload.mode === 'item') { subState.mode = 'item'; subState.item = payload.item; }
+      else { subState.mode = 'list'; subState.title = payload.title; subState.list = payload.list; }
+      d2.classList.add('open');
+      d2.setAttribute('aria-hidden', 'false');
+      $('#detail').classList.add('behind');
+      renderSub();
+    });
+  }
+  function renderSub() {
+    const d2 = $('#detail2');
+    const title = subState.mode === 'list' ? subState.title : (subState.item?.['名称'] || '材料详情');
+    const bar = `<div class="sub-bar"><button class="sub-back" type="button">← 返回</button><span class="sub-title">${esc(title)}</span><button class="sub-close" type="button" aria-label="关闭">×</button></div>`;
+    if (subState.mode === 'list') {
+      const rows = subState.list.map((x) => `<div class="sub-row" data-n="${esc(x['名称'])}"><div>${icon(x)}</div><div><div class="n">${esc(x['名称'])}</div><div class="s">${esc(catOf(x._cat).name)} · ${esc(x['类别'] || '')}</div></div><div class="c">${x['售价'] ? esc(x['售价']) + ' 碎钱' : ''}</div></div>`).join('');
+      d2.innerHTML = bar + `<div class="sub-list">${rows || '<div class="empty">没有匹配的材料</div>'}</div>`;
+      d2.querySelectorAll('.sub-row').forEach((r) => {
+        r.onclick = () => {
+          const item = subState.list.find((x) => x['名称'] === r.dataset.n);
+          if (!item) return;
+          subState.mode = 'item'; subState.item = item; renderSub();
+        };
+      });
+    } else {
+      d2.innerHTML = bar + buildDetailHTML(subState.item);
+      const close = d2.querySelector('.d-close'); if (close) close.remove();
+    }
+    d2.querySelector('.sub-back').onclick = () => {
+      if (subState.mode === 'item' && subState.list) { subState.mode = 'list'; renderSub(); }
+      else closeSub();
+    };
+    d2.querySelector('.sub-close').onclick = closeSub;
+  }
+  function closeSub() {
+    const d2 = $('#detail2');
+    d2.classList.add('closing');
+    setTimeout(() => { d2.classList.remove('open', 'closing'); d2.setAttribute('aria-hidden', 'true'); d2.innerHTML = ''; subState.list = null; $('#detail').classList.remove('behind'); }, 280);
   }
 
   let t = null;
@@ -315,7 +404,7 @@
   $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') closeDetail();
+    if (e.key === 'Escape') { if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail(); }
   });
   $('#scrim').addEventListener('click', closeDetail);
   $('#detail').addEventListener('click', (e) => {
