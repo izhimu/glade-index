@@ -36,6 +36,7 @@
   <section class="filters" id="filters">
     <div class="fgroup" id="rarity" role="group" aria-label="稀有度"></div>
     <div class="fgroup right">
+      <button id="hybBtn" class="hyb-btn" type="button" aria-haspopup="dialog" aria-controls="hyb">✿ 杂交</button>
       <label class="sel"><span>排序</span><select id="sort"></select></label>
       <label class="sel"><span>筛选</span><select id="type"></select></label>
     </div>
@@ -61,6 +62,33 @@
 <footer class="foot">
   <span id="updated"></span>
 </footer>
+
+<div class="hyb" id="hyb" hidden>
+  <div class="hyb-mask" id="hybMask"></div>
+  <div class="hyb-card" role="dialog" aria-modal="true" aria-labelledby="hybTitle">
+    <div class="hyb-head">
+      <h2 id="hybTitle">花卉杂交计算器</h2>
+      <button class="hyb-x" id="hybX" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="hyb-tabs" role="tablist" aria-label="杂交计算器">
+      <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybPanePair">配亲本</button>
+      <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-selected="false" aria-controls="hybPaneSrc">查来源</button>
+    </div>
+    <div class="hyb-pane" id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
+      <div class="hyb-picks">
+        <label for="hybA">亲本 A<select id="hybA"></select></label>
+        <span class="hyb-plus" aria-hidden="true">+</span>
+        <label for="hybB">亲本 B<select id="hybB"></select></label>
+      </div>
+      <div class="hyb-parents" id="hybParents"></div>
+      <div class="hyb-result" id="hybResult" aria-live="polite"></div>
+    </div>
+    <div class="hyb-pane" id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
+      <label class="hyb-src-pick" for="hybSrc">花<select id="hybSrc"></select></label>
+      <div class="hyb-combos" id="hybSrcList" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
 
 <script src="/app.js"></script>
 </body>

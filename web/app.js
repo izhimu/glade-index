@@ -322,6 +322,10 @@
         if (list) extra += `<div class="block"><h3>${key} · 点名称查看</h3><div class="chiplist">${list}</div></div>`;
       }
     }
+    if (c.key === 'plants' && it['类别'] === '花' && parseCombos(it['杂交组合']).length) {
+      const rows = parseCombos(it['杂交组合']).map(([a, b]) => `<div class="hyb-row"><span class="chip hyb-chip" role="button" tabindex="0" data-hyb="${esc(a)}">${esc(a)}</span><i aria-hidden="true">+</i><span class="chip hyb-chip" role="button" tabindex="0" data-hyb="${esc(b)}">${esc(b)}</span></div>`).join('');
+      extra += `<div class="block"><h3>杂交组合 · 点亲本试算</h3><div class="hyb-rows">${rows}</div><button class="hyb-src-btn" type="button" data-src="${esc(it['名称'])}">查这朵花的来源</button></div>`;
+    }
     if (c.key === 'neighbors') {
       if (it['喜爱'] && String(it['喜爱']).trim()) extra += `<div class="block"><h3>喜爱</h3><div class="chiplist">${chips(it['喜爱'], 'like')}</div></div>`;
       if (it['好感'] && String(it['好感']).trim()) extra += `<div class="block"><h3>好感话题</h3><div class="chiplist">${chips(it['好感'], 'good')}</div></div>`;
@@ -356,6 +360,16 @@
       </div>`;
   }
 
+  function bindHybDetail(node) {
+    node.querySelectorAll('.chip.hyb-chip').forEach((chip) => {
+      const go = (e) => { e.stopPropagation(); openHyb({ tab: 'pair', a: chip.dataset.hyb }); };
+      chip.onclick = go;
+      chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } };
+    });
+    const srcBtn = node.querySelector('.hyb-src-btn');
+    if (srcBtn) srcBtn.onclick = (e) => { e.stopPropagation(); openHyb({ tab: 'src', src: srcBtn.dataset.src }); };
+  }
+
   function bindTagChips(node) {
     node.querySelectorAll('.chip.like, .chip.good, .chip.bad').forEach((chip) => {
       chip.onclick = (e) => { e.stopPropagation(); openSubByTag(chip.dataset.tok); };
@@ -378,6 +392,7 @@
       chip.onclick = (e) => { e.stopPropagation(); openSubByName(chip.dataset.tok, undefined, chip.dataset.craft === '1'); };
     });
     bindTagChips(node);
+    bindHybDetail(node);
     node.querySelectorAll('.chip.req').forEach((chip) => {
       chip.onclick = (e) => {
         e.stopPropagation();
@@ -576,6 +591,7 @@
     } else {
       d2.innerHTML = bar + buildDetailHTML(subState.item);
       const close = d2.querySelector('.d-close'); if (close) close.remove();
+      bindHybDetail(d2);
     }
     d2.querySelector('.sub-back').onclick = () => {
       if (subState.mode === 'item' && subState.list) { subState.mode = 'list'; renderSub(); }
@@ -599,6 +615,139 @@
     }, 280);
   }
 
+  // ---- 花卉杂交计算器 ----
+  // 「杂交组合」：多条用「、」分隔，每条 `亲本A+亲本B`
+  const parseCombos = (v) => String(v || '').split('、').map((s) => s.split('+').map((x) => x.trim()).filter(Boolean)).filter((p) => p.length === 2);
+  const hyb = { data: null, idx: null, open: false, trigger: null, tab: 'pair', a: '蓝月季', b: '粉月季', src: '' };
+  const pairKey = (a, b) => [a, b].sort().join('\u0001');
+  // 子代→组合[]、无序亲本对→子代[]；ensureAll 后构建一次并缓存
+  const hybIndex = () => hyb.idx || (hyb.idx = ensureAll().then(() => {
+    const flowers = (cache.plants || []).filter((it) => it['类别'] === '花');
+    const byName = new Map(flowers.map((f) => [f['名称'], f]));
+    const byChild = new Map();
+    const byPair = new Map();
+    for (const f of flowers) {
+      for (const [a, b] of parseCombos(f['杂交组合'])) {
+        if (!byChild.has(f['名称'])) byChild.set(f['名称'], []);
+        byChild.get(f['名称']).push([a, b]);
+        const k = pairKey(a, b);
+        if (!byPair.has(k)) byPair.set(k, []);
+        byPair.get(k).push(f['名称']);
+      }
+    }
+    const sorted = [...flowers].sort((x, y) => String(x['分组'] || '').localeCompare(String(y['分组'] || ''), 'zh') || String(x['名称']).localeCompare(String(y['名称']), 'zh'));
+    return { flowers: sorted, byName, byChild, byPair, withCombo: sorted.filter((f) => byChild.has(f['名称'])) };
+  }));
+  const qualOf = (f) => { const r = f ? rarOf(f['稀有度']) : null; return r ? { n: r[0], label: r[1], color: r[2] } : null; };
+  const hybOptions = (list) => {
+    const groups = new Map();
+    for (const f of list) { const g = f['分组'] || '其他'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(f); }
+    return [...groups].map(([g, arr]) => `<optgroup label="${esc(g)}">${arr.map((f) => `<option value="${esc(f['名称'])}">${esc(f['名称'])}（${esc(qualOf(f)?.label || '—')}）</option>`).join('')}</optgroup>`).join('');
+  };
+  const hybMini = (name) => {
+    const f = hyb.data.byName.get(name);
+    const q = qualOf(f);
+    return `<div class="hyb-fl">${icon(f || { 名称: name })}<div class="hyb-fl-t"><b>${esc(name)}</b><span class="hyb-q" style="--q:${q ? q.color : '#DCD6C5'}">${q ? esc(q.label) : '—'}</span></div></div>`;
+  };
+  function renderHybParents() {
+    $('#hybParents').innerHTML = hybMini(hyb.a) + hybMini(hyb.b);
+  }
+  function renderHybResult() {
+    const box = $('#hybResult');
+    // 稀有度只作展示：已知组合一律按无序亲本对直出，稀有度不同照样出结果
+    const qa = qualOf(hyb.data.byName.get(hyb.a)), qb = qualOf(hyb.data.byName.get(hyb.b));
+    const kids = hyb.data.byPair.get(pairKey(hyb.a, hyb.b)) || [];
+    if (!kids.length) {
+      const routes = [...new Set([hyb.a, hyb.b])].filter((n) => hyb.data.byChild.has(n));
+      const tips = [];
+      if (qa && qb && qa.n !== qb.n) tips.push('游戏内一般需要同种、同品质的花相邻，并浇水触发；这对组合可能暂未收录');
+      tips.push('去「查来源」看该花是否有其他路线');
+      box.innerHTML = `<div class="hyb-none"><p>这对亲本没有已知杂交结果</p>${tips.map((t) => `<p class="hyb-tip">${esc(t)}</p>`).join('')}${routes.length ? `<div class="hyb-links">${routes.map((n) => `<button class="hyb-link" type="button" data-src="${esc(n)}">查「${esc(n)}」的来源</button>`).join('')}</div>` : ''}</div>`;
+      box.querySelectorAll('.hyb-link').forEach((b) => { b.onclick = () => { hyb.src = b.dataset.src; syncHybSrc(); setHybTab('src'); }; });
+      return;
+    }
+    const kind = hyb.a === hyb.b ? '自交' : '杂交';
+    box.innerHTML = `<div class="hyb-kids">${kids.map((k) => {
+      const f = hyb.data.byName.get(k);
+      const q = qualOf(f);
+      return `<div class="hyb-kid">${icon(f || { 名称: k })}<div class="hyb-fl-t"><b>${esc(k)}</b><span class="hyb-q" style="--q:${q ? q.color : '#DCD6C5'}">${q ? esc(q.label) : '—'}</span><span class="hyb-kind">${kind}</span></div></div>`;
+    }).join('')}</div>`;
+  }
+  function renderHybSrc() {
+    const name = $('#hybSrc').value;
+    hyb.src = name;
+    const combos = hyb.data.byChild.get(name) || [];
+    const box = $('#hybSrcList');
+    if (!combos.length) { box.innerHTML = '<div class="hyb-none"><p>暂无记录</p></div>'; return; }
+    box.innerHTML = combos.map(([a, b], i) => `<div class="hyb-combo">${hybMini(a)}<span class="hyb-plus" aria-hidden="true">+</span>${hybMini(b)}<button class="hyb-use hyb-use-main" type="button" data-i="${i}">用这组</button></div>`).join('');
+    box.querySelectorAll('.hyb-use').forEach((btn) => {
+      btn.onclick = () => {
+        const [a, b] = combos[Number(btn.dataset.i)];
+        hyb.a = a; hyb.b = b;
+        $('#hybA').value = a; $('#hybB').value = b;
+        renderHybParents(); renderHybResult();
+        setHybTab('pair');
+        $('#hybA').focus();
+      };
+    });
+  }
+  const syncHybSrc = () => { $('#hybSrc').value = hyb.src; renderHybSrc(); };
+  function setHybTab(tab) {
+    hyb.tab = tab;
+    $('#hybTabPair').setAttribute('aria-selected', String(tab === 'pair'));
+    $('#hybTabSrc').setAttribute('aria-selected', String(tab === 'src'));
+    $('#hybPanePair').hidden = tab !== 'pair';
+    $('#hybPaneSrc').hidden = tab !== 'src';
+  }
+  function openHyb(opts = {}) {
+    hyb.trigger = document.activeElement;
+    hyb.open = true;
+    if (opts.tab) hyb.tab = opts.tab;
+    if (opts.a) hyb.a = opts.a;
+    if (opts.b) hyb.b = opts.b;
+    if (opts.src) hyb.src = opts.src;
+    $('#hyb').hidden = false;
+    document.body.classList.add('hyb-open');
+    setHybTab(hyb.tab);
+    const ready = (data) => {
+      hyb.data = data;
+      if (!data.byName.has(hyb.a)) hyb.a = '蓝月季';
+      if (!data.byName.has(hyb.b)) hyb.b = '粉月季';
+      $('#hybA').innerHTML = hybOptions(data.flowers);
+      $('#hybB').innerHTML = hybOptions(data.flowers);
+      $('#hybSrc').innerHTML = hybOptions(data.withCombo);
+      $('#hybA').value = hyb.a; $('#hybB').value = hyb.b;
+      if (!data.byChild.has(hyb.src)) hyb.src = data.withCombo[0]?.['名称'] || '';
+      renderHybParents(); renderHybResult(); syncHybSrc();
+      if (hyb.open) (hyb.tab === 'src' ? $('#hybSrc') : $('#hybA')).focus();
+    };
+    if (hyb.data) ready(hyb.data);
+    else {
+      $('#hybParents').innerHTML = '';
+      $('#hybResult').innerHTML = '<div class="hyb-none"><p>加载中…</p></div>';
+      $('#hybSrcList').innerHTML = '<div class="hyb-none"><p>加载中…</p></div>';
+      hybIndex().then(ready);
+    }
+  }
+  function closeHyb() {
+    if (!hyb.open) return;
+    hyb.open = false;
+    $('#hyb').hidden = true;
+    document.body.classList.remove('hyb-open');
+    const t = hyb.trigger;
+    if (t && document.contains(t) && typeof t.focus === 'function') t.focus();
+  }
+  // 「查来源」的 select 标签文案
+  { const lb = $('#hybSrc').closest('label'); const tn = lb && [...lb.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) tn.textContent = '目标花'; }
+  $('#hybBtn').onclick = () => openHyb();
+  $('#hybX').onclick = closeHyb;
+  $('#hybMask').onclick = closeHyb;
+  $('#hybTabPair').onclick = () => setHybTab('pair');
+  $('#hybTabSrc').onclick = () => setHybTab('src');
+  $('#hybA').onchange = (e) => { hyb.a = e.target.value; renderHybParents(); renderHybResult(); };
+  $('#hybB').onchange = (e) => { hyb.b = e.target.value; renderHybParents(); renderHybResult(); };
+  $('#hybSrc').onchange = renderHybSrc;
+
   let t = null;
   $('#q').addEventListener('input', (e) => {
     const val = e.target.value.trim();
@@ -610,7 +759,7 @@
   $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') { if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail(); }
+    if (e.key === 'Escape') { if (hyb.open) closeHyb(); else if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail(); }
   });
   $('#scrim').addEventListener('click', closeDetail);
   $('#detail').addEventListener('click', (e) => {
