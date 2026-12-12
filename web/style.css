@@ -182,6 +182,7 @@ button,select,input{font:inherit;color:inherit}
 
 .foot{max-width:1220px;margin:0 auto;padding:0 20px 48px;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11.5px}
 .foot a{text-decoration:none;border-bottom:1px solid #CFC5A9}
+.foot #updated{margin-left:auto}
 
 @media (min-width:641px){.hero{min-height:140px}}
 @media (max-width:1080px){
