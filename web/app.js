@@ -31,6 +31,10 @@
     state.meta = j.meta;
     $('#updated').textContent = '更新于 ' + new Date(j.meta.updated).toLocaleString('zh-CN', { hour12: false });
   }
+  let renderSeq = 0;
+  async function ensureAll() {
+    await Promise.all(CATS.map((c) => loadCat(c.key)));
+  }
   async function loadCat(key) {
     if (cache[key]) return cache[key];
     const r = await fetch('/data/' + key + '.json', { cache: 'no-store' });
@@ -121,10 +125,12 @@
     return `<span class="ph">${esc(String(it['名称'] || '?').slice(0, 1))}</span>`;
   }
 
-  function row(it, cat) {
+  function row(it) {
     const r = num(it['稀有度']);
     const color = (RARITY.find((x) => x[0] === r) || [0, '', '#D6D2C6'])[2];
-    const sub = [it['类别'], it['类型'], it['细分'], it['分组']].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(' · ');
+    const catMeta = CATS.find((c) => c.key === it._cat);
+    const subParts = state.q && catMeta ? [catMeta.name] : [];
+    const sub = subParts.concat([it['类别'], it['类型'], it['细分']].filter(Boolean)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(' · ');
     const price = it['售价'];
     const no = it['编号'];
     const n = el('div', 'row');
@@ -142,8 +148,18 @@
   }
 
   async function renderAll() {
-    const items = await loadCat(state.cat);
-    if (!state.data._builtFor !== state.cat) {}
+    const seq = ++renderSeq;
+    let items;
+    if (state.q) {
+      await ensureAll();
+      if (seq !== renderSeq) return;
+      items = CATS.flatMap((c) => (cache[c.key] || []).map((it) => ({ ...it, _cat: c.key })));
+    } else {
+      const raw = await loadCat(state.cat);
+      if (seq !== renderSeq) return;
+      items = raw.map((it) => ({ ...it, _cat: state.cat }));
+    }
+    if (seq !== renderSeq) return;
     buildTypes(items);
     buildSorts();
     buildRarity();
@@ -156,7 +172,7 @@
       list.appendChild(el('div', 'empty', '没有匹配的条目，换个关键词试试'));
     }
     const frag = document.createDocumentFragment();
-    for (const it of slice) frag.appendChild(row(it, state.cat));
+    for (const it of slice) frag.appendChild(row(it));
     list.appendChild(frag);
     if (filtered.length > slice.length) {
       const b = el('button', 'more', `继续加载 · 还有 ${filtered.length - slice.length} 条`);
@@ -165,7 +181,9 @@
       list.appendChild(b);
     }
     const c = CATS.find((x) => x.key === state.cat);
-    $('#hint').innerHTML = `${c.name} <b>${filtered.length}</b> 条${state.q ? ` · 关键词「${esc(state.q)}」` : ''}${state.rarity ? ` · ${RARITY.find((x) => x[0] === state.rarity)[1]}` : ''}`;
+    $('#hint').innerHTML = state.q
+      ? `全站搜索「${esc(state.q)}」· <b>${filtered.length}</b> 条`
+      : `${c.name} <b>${filtered.length}</b> 条${state.rarity ? ` · ${RARITY.find((x) => x[0] === state.rarity)[1]}` : ''}`;
     if (state.sel) {
       const again = filtered.find((x) => x['名称'] === state.sel['名称']);
       if (again) select(again, null, true);
@@ -173,6 +191,7 @@
   }
 
   function select(it, node, silent) {
+    if (it._cat && it._cat !== state.cat) { state.cat = it._cat; syncTabs(); }
     state.sel = it;
     document.querySelectorAll('.row[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
     if (node) node.setAttribute('aria-selected', 'true');
