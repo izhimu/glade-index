@@ -626,6 +626,9 @@
     const byName = new Map(flowers.map((f) => [f['名称'], f]));
     const byChild = new Map();
     const byPair = new Map();
+    // 配对索引：花名→能与它配对的花名集合（含自交 a↔a），选择器据此过滤
+    const pairs = new Map();
+    const link = (x, y) => { if (!pairs.has(x)) pairs.set(x, new Set()); pairs.get(x).add(y); };
     for (const f of flowers) {
       for (const [a, b] of parseCombos(f['杂交组合'])) {
         if (!byChild.has(f['名称'])) byChild.set(f['名称'], []);
@@ -633,10 +636,11 @@
         const k = pairKey(a, b);
         if (!byPair.has(k)) byPair.set(k, []);
         byPair.get(k).push(f['名称']);
+        link(a, b); link(b, a);
       }
     }
     const sorted = [...flowers].sort((x, y) => String(x['分组'] || '').localeCompare(String(y['分组'] || ''), 'zh') || String(x['名称']).localeCompare(String(y['名称']), 'zh'));
-    return { flowers: sorted, byName, byChild, byPair, withCombo: sorted.filter((f) => byChild.has(f['名称'])) };
+    return { flowers: sorted, byName, byChild, byPair, pairs, withCombo: sorted.filter((f) => byChild.has(f['名称'])) };
   }));
   const qualOf = (f) => { const r = f ? rarOf(f['稀有度']) : null; return r ? { n: r[0], label: r[1], color: r[2] } : null; };
   const hybOptions = (list) => {
@@ -649,11 +653,15 @@
     const q = qualOf(f);
     return `<div class="hyb-fl">${icon(f || { 名称: name })}<div class="hyb-fl-t"><b>${esc(name)}</b><span class="hyb-q" style="--q:${q ? q.color : '#DCD6C5'}">${q ? esc(q.label) : '—'}</span></div></div>`;
   };
+  const hybSlot = (name, label) => (name
+    ? hybMini(name)
+    : `<div class="hyb-fl hyb-fl-empty"><span class="ph">?</span><div class="hyb-fl-t"><b>请选择亲本 ${label}</b></div></div>`);
   function renderHybParents() {
-    $('#hybParents').innerHTML = hybMini(hyb.a) + hybMini(hyb.b);
+    $('#hybParents').innerHTML = hybSlot(hyb.a, 'A') + hybSlot(hyb.b, 'B');
   }
   function renderHybResult() {
     const box = $('#hybResult');
+    if (!hyb.a || !hyb.b) { box.innerHTML = `<div class="hyb-none"><p>请选择亲本 ${hyb.a ? 'B' : 'A'}</p></div>`; return; }
     // 稀有度只作展示：已知组合一律按无序亲本对直出，稀有度不同照样出结果
     const qa = qualOf(hyb.data.byName.get(hyb.a)), qb = qualOf(hyb.data.byName.get(hyb.b));
     const kids = hyb.data.byPair.get(pairKey(hyb.a, hyb.b)) || [];
@@ -696,12 +704,25 @@
   // ---- 花朵选择面板：图标方格矩阵 + 搜索 + 花种筛选 ----
   const HP_Q = { 1: '#C9C6BB', 3: '#6F9FD8', 4: '#A084A6', 5: '#D3A63C' };
   const HP_TARGETS = {
-    a: { sel: '#hybA', btn: '#hybABtn', icon: '#hybAIcon', name: '#hybAName', title: '选择亲本 A' },
-    b: { sel: '#hybB', btn: '#hybBBtn', icon: '#hybBIcon', name: '#hybBName', title: '选择亲本 B' },
-    src: { sel: '#hybSrc', btn: '#hybSrcBtn', icon: '#hybSrcIcon', name: '#hybSrcName', title: '选择目标花' },
+    a: { sel: '#hybA', btn: '#hybABtn', icon: '#hybAIcon', name: '#hybAName', title: '选择亲本 A', empty: '请选择亲本 A' },
+    b: { sel: '#hybB', btn: '#hybBBtn', icon: '#hybBIcon', name: '#hybBName', title: '选择亲本 B', empty: '请选择亲本 B' },
+    src: { sel: '#hybSrc', btn: '#hybSrcBtn', icon: '#hybSrcIcon', name: '#hybSrcName', title: '选择目标花', empty: '选择花' },
   };
   const hp = { target: '', q: '', group: '' };
-  const hpList = () => (hp.target === 'src' ? hyb.data.withCombo : hyb.data.flowers);
+  // 亲本 B 只列能与 A 配对的花；A 未选或 A 没有任何配对时任选全部。
+  // 亲本 A 不按 B 过滤：两边互相过滤会把可选范围锁死在当前这一对上，换不了 A。
+  const hpPairSet = () => (hp.target === 'b' && hyb.a ? hyb.data.pairs.get(hyb.a) || null : null);
+  const hpBase = () => {
+    if (hp.target === 'src') return hyb.data.withCombo;
+    const set = hpPairSet();
+    return set ? hyb.data.flowers.filter((f) => set.has(f['名称'])) : hyb.data.flowers;
+  };
+  const hpTitle = (count) => {
+    const t = HP_TARGETS[hp.target];
+    if (!t) return '';
+    if (hp.target === 'src') return t.title;
+    return hpPairSet() ? `${t.title} · 可与 ${hyb.a} 配对（${count}）` : `${t.title} · 任选（${count}）`;
+  };
   // 面板内图标一次全出，不走懒加载：滚动容器里的 lazy 图标会整片空白
   const hpIcon = (f) => (f.icon
     ? `<img src="${esc(f.icon)}" alt="" width="44" height="44" referrerpolicy="no-referrer">`
@@ -713,18 +734,19 @@
       const name = $(t.sel).value || '';
       const f = hyb.data.byName.get(name);
       const img = $(t.icon);
-      $(t.name).textContent = name || '选择花';
+      $(t.name).textContent = name || t.empty;
       if (f && f.icon) { img.src = f.icon; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
     }
   }
   function renderHybGroups() {
-    const groups = [...new Set(hyb.data.flowers.map((f) => f['分组'] || '其他'))];
+    const groups = [...new Set(hpBase().map((f) => f['分组'] || '其他'))];
     $('#hybGroups').innerHTML = ['全部', ...groups].map((g) => `<button class="hp-chip" type="button" data-g="${esc(g)}" aria-pressed="${String(hp.group === (g === '全部' ? '' : g))}">${esc(g)}</button>`).join('');
   }
   function renderHybGrid() {
     const q = hp.q.trim().toLowerCase();
     const cur = $(HP_TARGETS[hp.target].sel).value;
-    const list = hpList().filter((f) => (!hp.group || (f['分组'] || '其他') === hp.group) && (!q || String(f['名称']).toLowerCase().includes(q)));
+    const list = hpBase().filter((f) => (!hp.group || (f['分组'] || '其他') === hp.group) && (!q || String(f['名称']).toLowerCase().includes(q)));
+    $('#hybPickerTitle').textContent = hpTitle(list.length);
     const grid = $('#hybGrid');
     if (!list.length) { grid.innerHTML = '<div class="hp-empty">没有匹配的花</div>'; return; }
     grid.innerHTML = list.map((f) => {
@@ -733,32 +755,54 @@
       return `<button class="hp-cell" type="button" role="option" aria-selected="${String(on)}" data-n="${esc(name)}" title="${esc(name)}"><span class="hp-ic">${hpIcon(f)}</span><span class="hp-nm">${esc(name)}</span><i class="hp-dot" style="background:${HP_Q[num(f['稀有度'])] || '#DCD6C5'}"></i>${on ? '<i class="hp-ok" aria-hidden="true">✓</i>' : ''}</button>`;
     }).join('');
   }
+  // 锁滚动并补偿滚动条宽度，避免页面内容横向位移
+  let hpPad = '';
+  function lockHybScroll() {
+    if (document.body.classList.contains('hp-open')) return;
+    hpPad = document.body.style.paddingRight;
+    const sb = window.innerWidth - document.documentElement.clientWidth;
+    if (sb > 0) document.body.style.paddingRight = sb + 'px';
+    document.body.classList.add('hp-open');
+  }
+  function unlockHybScroll() {
+    document.body.classList.remove('hp-open');
+    document.body.style.paddingRight = hpPad;
+  }
   function openHybPicker(target) {
     if (!hyb.data) return;
     hp.target = target; hp.q = ''; hp.group = '';
     $('#hybSearch').value = '';
-    $('#hybPickerTitle').textContent = HP_TARGETS[target].title;
     $('#hybPicker').hidden = false;
     for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).setAttribute('aria-expanded', String(k === target));
+    lockHybScroll();
     renderHybGroups(); renderHybGrid();
-    const picker = $('#hybPicker');
-    const headerH = document.querySelector('.top')?.offsetHeight || 72;
-    const panelTop = picker.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: Math.max(0, panelTop - headerH - 8), behavior: 'smooth' });
+    $('#hpPanel').focus({ preventScroll: true });
   }
   function closeHybPicker() {
+    const t = HP_TARGETS[hp.target];
     $('#hybPicker').hidden = true;
-    for (const t of Object.values(HP_TARGETS)) $(t.btn).setAttribute('aria-expanded', 'false');
+    for (const x of Object.values(HP_TARGETS)) $(x.btn).setAttribute('aria-expanded', 'false');
     hp.target = '';
+    unlockHybScroll();
+    if (t) $(t.btn).focus({ preventScroll: true });
   }
   function pickHyb(name) {
     const t = HP_TARGETS[hp.target];
     if (!t) return;
+    const picked = hp.target;
     const sel = $(t.sel);
     sel.value = name;
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     closeHybPicker();
     refreshHybTriggers();
+    if (picked !== 'a') return;
+    // 换 A 后：当前 B 配不上就清空，再自动弹出只含可配种的 B 选择器
+    if (hyb.b && !hyb.data.pairs.get(name)?.has(hyb.b)) {
+      hyb.b = '';
+      $('#hybB').value = '';
+      renderHybParents(); renderHybResult(); refreshHybTriggers();
+    }
+    openHybPicker('b');
   }
   function setHybTab(tab) {
     hyb.tab = tab;
@@ -776,8 +820,8 @@
     setHybTab(hyb.tab);
     const ready = (data) => {
       hyb.data = data;
-      if (!data.byName.has(hyb.a)) hyb.a = '蓝月季';
-      if (!data.byName.has(hyb.b)) hyb.b = '粉月季';
+      if (hyb.a && !data.byName.has(hyb.a)) hyb.a = '蓝月季';
+      if (hyb.b && !data.byName.has(hyb.b)) hyb.b = '粉月季';
       $('#hybA').innerHTML = hybOptions(data.flowers);
       $('#hybB').innerHTML = hybOptions(data.flowers);
       $('#hybSrc').innerHTML = hybOptions(data.withCombo);
@@ -820,6 +864,7 @@
       openHyb(opts);
       window.scrollTo(0, 0);
     } else {
+      if (hp.target) closeHybPicker();
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
       renderAll().then(() => window.scrollTo(0, catScrollY));
     }
@@ -839,6 +884,7 @@
   $('#hybSrc').onchange = () => { renderHybSrc(); refreshHybTriggers(); };
   for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).onclick = () => { if (hp.target === k) closeHybPicker(); else openHybPicker(k); };
   $('#hybPickerClose').onclick = closeHybPicker;
+  $('#hybMask').onclick = closeHybPicker;
   $('#hybSearch').addEventListener('input', (e) => { hp.q = e.target.value; renderHybGrid(); });
   $('#hybGroups').addEventListener('click', (e) => {
     const chip = e.target.closest('.hp-chip');
