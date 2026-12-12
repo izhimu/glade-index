@@ -255,7 +255,7 @@
     const d = $('#detail');
     state.sel = null;
     document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
-    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 与 种星手帐玩家共建，非官方<br>每条详情可回溯原文</small></div>';
+    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 与 种星手帐玩家共建，非官方<br>数据与图片均已本地化</small></div>';
   }
   function closeDetail() {
     const d = $('#detail');
@@ -352,9 +352,7 @@
         ${stats.length ? `<div class="stats">${stats.map(([k, val]) => `<div class="stat"><label>${esc(k)}</label><b>${esc(val)}</b></div>`).join('')}</div>` : ''}
         ${extra}
         ${related}
-        <div class="block src">${c.key === 'habitats'
-          ? `<a href="${esc(it.sourceUrl || '')}" target="_blank" rel="noreferrer">在 种星手帐 查看原文 ↗</a><small class="lic">小栖地数据来自 loomix.fun，CC BY-NC-SA 4.0</small>`
-          : `<a href="https://wiki.biligame.com/xbgd/${encodeURIComponent(it['名称'])}" target="_blank" rel="noreferrer">在 BWIKI 查看原文 ↗</a>`}</div>
+        <div class="block src"><span>数据来自玩家共建资料，非官方</span>${c.key === 'habitats' ? '<small class="lic">小栖地数据来自 loomix.fun，CC BY-NC-SA 4.0</small>' : ''}</div>
       </div>`;
   }
 

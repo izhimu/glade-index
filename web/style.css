@@ -170,6 +170,7 @@ button,select,input{font:inherit;color:inherit}
 .rel .rimg img{width:58px;height:58px;object-fit:contain}
 .rel span{display:block;font-size:10.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .src a{font-size:11.5px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.src span{font-size:11.5px;color:var(--muted)}
 .src .lic{display:block;margin-top:6px;font-size:10.5px;color:var(--muted);opacity:.8}
 
 @keyframes cardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
