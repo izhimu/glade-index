@@ -23,10 +23,10 @@
   const catOf = (k) => CATS.find((c) => c.key === k) || CATS[0];
   const rarOf = (v) => RARITY.find((x) => x[0] === num(v)) || null;
   const icon = (it, cls) => it.icon
-    ? `<img src="${esc(it.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+    ? `<img src="${esc(it.icon)}" alt="" width="78" height="78" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">`
     : `<span class="ph">${esc(String(it['名称'] || '?').slice(0, 1))}</span>`;
 
-  const state = { cat: 'plants', q: '', rarity: 0, sort: 'name', type: '', shown: 60, sel: null };
+  const state = { cat: 'plants', q: '', rarity: 0, sort: 'name', type: '', shown: window.matchMedia('(max-width:640px)').matches ? 24 : 40, sel: null, _builtFor: '', _builtCount: -1 };
   const cache = {};
   let meta = null;
   let renderSeq = 0;
@@ -39,7 +39,7 @@
   async function loadCat(key) {
     if (!cache[key]) {
       const j = await (await fetch('/data/' + key + '.json', { cache: 'no-store' })).json();
-      cache[key] = j.items || [];
+      cache[key] = (j.items || []).map((it) => ({ ...it, _s: haystack(it) }));
     }
     return cache[key];
   }
@@ -56,7 +56,7 @@
       b.innerHTML = `${c.name}<span class="n">${meta?.counts?.[c.key] ?? ''}</span>`;
       b.setAttribute('aria-selected', String(state.cat === c.key));
       b.onclick = () => {
-        state.cat = c.key; state.q = ''; state.rarity = 0; state.type = ''; state.sort = 'name'; state.shown = 60; state.sel = null;
+        state.cat = c.key; state.q = ''; state.rarity = 0; state.type = ''; state.sort = 'name'; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; state.sel = null;
         $('#q').value = ''; $('#clear').hidden = true;
         syncTabs(); renderAll();
       };
@@ -78,13 +78,17 @@
       n.onclick = () => { state.cat = n.dataset.cat; state.q = ''; $('#q').value = ''; $('#clear').hidden = true; syncTabs(); renderAll(); document.querySelector('.filters').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       n.onkeydown = (e) => { if (e.key === 'Enter') n.click(); };
     });
-    for (const c of CATS) {
-      loadCat(c.key).then((items) => {
-        const box = document.querySelector(`[data-peek="${c.key}"]`);
-        if (!box) return;
-        box.innerHTML = items.filter((x) => x.icon).slice(0, 5).map((x) => `<img src="${esc(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('');
-      });
-    }
+    if (window.matchMedia('(max-width:640px)').matches) return;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+    idle(() => {
+      for (const c of CATS) {
+        loadCat(c.key).then((items) => {
+          const box = document.querySelector(`[data-peek="${c.key}"]`);
+          if (!box) return;
+          box.innerHTML = items.filter((x) => x.icon).slice(0, 4).map((x) => `<img src="${esc(x.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`).join('');
+        });
+      }
+    });
   }
 
   function buildRarity() {
@@ -92,14 +96,14 @@
     box.innerHTML = '';
     const all = el('button', 'rbtn'); all.type = 'button'; all.textContent = '全部';
     all.setAttribute('aria-pressed', String(state.rarity === 0));
-    all.onclick = () => { state.rarity = 0; state.shown = 60; renderAll(); };
+    all.onclick = () => { state.rarity = 0; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
     box.appendChild(all);
     for (const [v, label, color] of RARITY) {
       const b = el('button', 'rbtn');
       b.type = 'button';
       b.innerHTML = `<span class="rd" style="background:${color}"></span>${label}`;
       b.setAttribute('aria-pressed', String(state.rarity === v));
-      b.onclick = () => { state.rarity = state.rarity === v ? 0 : v; state.shown = 60; renderAll(); };
+      b.onclick = () => { state.rarity = state.rarity === v ? 0 : v; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
       box.appendChild(b);
     }
   }
@@ -107,7 +111,7 @@
     const s = $('#sort');
     s.innerHTML = (SORTS[state.cat] || SORTS.plants).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
     s.value = state.sort;
-    s.onchange = () => { state.sort = s.value; state.shown = 60; renderAll(); };
+    s.onchange = () => { state.sort = s.value; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
   }
   function buildTypes(items) {
     const sel = $('#type');
@@ -116,11 +120,11 @@
     const arr = [...set.entries()].sort((a, b) => b[1] - a[1]);
     sel.innerHTML = '<option value="">全部类型</option>' + arr.map(([t, n]) => `<option value="${esc(t)}">${esc(t)}（${n}）</option>`).join('');
     sel.value = state.type;
-    sel.onchange = () => { state.type = sel.value; state.shown = 60; renderAll(); };
+    sel.onchange = () => { state.type = sel.value; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
   }
 
   const haystack = (it) => [it['名称'], it['类别'], it['类型'], it['细分'], it['分组'], it['标签'], it['食材配方'], it['职业'], it['星系'], it['喜爱'], it['好感'], it['反感'], it['获得途径'], it['所属套组']].filter(Boolean).join(' ').toLowerCase();
-  const match = (it, q) => !q || q.toLowerCase().split(/\s+/).every((w) => haystack(it).includes(w));
+  const match = (it, q) => !q || (it._s || (it._s = haystack(it))).includes(q.toLowerCase());
 
   function sortItems(items) {
     const r = (x) => num(x['稀有度']) ?? 0, p = (x) => num(x['售价']) ?? -1;
@@ -183,12 +187,12 @@
     const slice = filtered.slice(0, state.shown);
     if (!slice.length) list.appendChild(el('div', 'empty', '没有匹配的条目，换个关键词试试'));
     const frag = document.createDocumentFragment();
-    slice.forEach((it, i) => { const n = card(it); n.style.animationDelay = Math.min(i, 10) * 12 + 'ms'; frag.appendChild(n); });
+    slice.forEach((it, i) => { const n = card(it); if (i < 12) n.style.animationDelay = i * 12 + 'ms'; else n.style.animation = 'none'; frag.appendChild(n); });
     list.appendChild(frag);
     if (filtered.length > slice.length) {
       const b = el('button', 'more', `继续加载 · 还有 ${filtered.length - slice.length} 条`);
       b.type = 'button';
-      b.onclick = () => { state.shown += 80; renderAll(); };
+      b.onclick = () => { state.shown += 48; renderAll(); };
       list.appendChild(b);
     }
     const c = catOf(state.cat);
@@ -305,10 +309,10 @@
     const val = e.target.value.trim();
     $('#clear').hidden = !val;
     clearTimeout(t);
-    t = setTimeout(() => { state.q = val; state.shown = 60; renderAll(); }, 130);
+    t = setTimeout(() => { state.q = val; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); }, 130);
   });
   $('#clear').onclick = () => { $('#q').value = ''; $('#clear').hidden = true; state.q = ''; renderAll(); $('#q').focus(); };
-  $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = 60; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
     if (e.key === 'Escape') closeDetail();
