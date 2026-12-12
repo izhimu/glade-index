@@ -255,7 +255,7 @@
     const d = $('#detail');
     state.sel = null;
     document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
-    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 与 种星手帐玩家共建，非官方<br>数据与图片均已本地化</small></div>';
+    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p></div>';
   }
   function closeDetail() {
     const d = $('#detail');
@@ -352,7 +352,7 @@
         ${stats.length ? `<div class="stats">${stats.map(([k, val]) => `<div class="stat"><label>${esc(k)}</label><b>${esc(val)}</b></div>`).join('')}</div>` : ''}
         ${extra}
         ${related}
-        <div class="block src"><span>数据来自玩家共建资料，非官方</span>${c.key === 'habitats' ? '<small class="lic">小栖地数据来自 loomix.fun，CC BY-NC-SA 4.0</small>' : ''}</div>
+        ${c.key === 'habitats' ? '<div class="block src"><small class="lic">小栖地数据来自 loomix.fun，CC BY-NC-SA 4.0</small></div>' : ''}
       </div>`;
   }
 
