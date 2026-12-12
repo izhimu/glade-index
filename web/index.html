@@ -42,16 +42,22 @@
       </div>
       <div class="hyb-pane" id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
         <div class="hyb-picks">
-          <label for="hybA">亲本 A<select id="hybA"></select></label>
+          <div class="hyb-pick"><span class="hyb-pick-label">亲本 A</span><button class="hyb-pick-btn" id="hybABtn" type="button" aria-haspopup="listbox" aria-expanded="false"><img id="hybAIcon" alt="" width="34" height="34"><span id="hybAName">蓝月季</span><i aria-hidden="true">▾</i></button><select id="hybA" hidden></select></div>
           <span class="hyb-plus" aria-hidden="true">+</span>
-          <label for="hybB">亲本 B<select id="hybB"></select></label>
+          <div class="hyb-pick"><span class="hyb-pick-label">亲本 B</span><button class="hyb-pick-btn" id="hybBBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><img id="hybBIcon" alt="" width="34" height="34"><span id="hybBName">粉月季</span><i aria-hidden="true">▾</i></button><select id="hybB" hidden></select></div>
         </div>
         <div class="hyb-parents" id="hybParents"></div>
         <div class="hyb-result" id="hybResult" aria-live="polite"></div>
       </div>
       <div class="hyb-pane" id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
-        <label class="hyb-src-pick" for="hybSrc">目标花<select id="hybSrc"></select></label>
+        <div class="hyb-pick"><span class="hyb-pick-label">目标花</span><button class="hyb-pick-btn" id="hybSrcBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><img id="hybSrcIcon" alt="" width="34" height="34"><span id="hybSrcName">选择花</span><i aria-hidden="true">▾</i></button><select id="hybSrc" hidden></select></div>
         <div class="hyb-combos" id="hybSrcList" aria-live="polite"></div>
+      </div>
+      <div class="hyb-picker" id="hybPicker" hidden role="dialog" aria-label="选择花">
+        <div class="hp-head"><b id="hybPickerTitle">选择亲本 A</b><button id="hybPickerClose" type="button" aria-label="关闭">×</button></div>
+        <input id="hybSearch" type="search" placeholder="搜花名，如 月季、风铃" autocomplete="off">
+        <div class="hp-groups" id="hybGroups"></div>
+        <div class="hp-grid" id="hybGrid" role="listbox"></div>
       </div>
     </div>
 

@@ -685,15 +685,84 @@
         const [a, b] = combos[Number(btn.dataset.i)];
         hyb.a = a; hyb.b = b;
         $('#hybA').value = a; $('#hybB').value = b;
-        renderHybParents(); renderHybResult();
+        renderHybParents(); renderHybResult(); refreshHybTriggers();
         setHybTab('pair');
-        $('#hybA').focus();
+        $('#hybABtn').focus();
       };
     });
   }
   const syncHybSrc = () => { $('#hybSrc').value = hyb.src; renderHybSrc(); };
+
+  // ---- 花朵选择面板：图标方格矩阵 + 搜索 + 花种筛选 ----
+  const HP_Q = { 1: '#C9C6BB', 3: '#6F9FD8', 4: '#A084A6', 5: '#D3A63C' };
+  const HP_TARGETS = {
+    a: { sel: '#hybA', btn: '#hybABtn', icon: '#hybAIcon', name: '#hybAName', title: '选择亲本 A' },
+    b: { sel: '#hybB', btn: '#hybBBtn', icon: '#hybBIcon', name: '#hybBName', title: '选择亲本 B' },
+    src: { sel: '#hybSrc', btn: '#hybSrcBtn', icon: '#hybSrcIcon', name: '#hybSrcName', title: '选择目标花' },
+  };
+  const hp = { target: '', q: '', group: '' };
+  const hpList = () => (hp.target === 'src' ? hyb.data.withCombo : hyb.data.flowers);
+  // 面板内图标一次全出，不走懒加载：滚动容器里的 lazy 图标会整片空白
+  const hpIcon = (f) => (f.icon
+    ? `<img src="${esc(f.icon)}" alt="" width="44" height="44" referrerpolicy="no-referrer">`
+    : `<span class="ph">${esc(String(f['名称'] || '?').slice(0, 1))}</span>`);
+  // 三个触发按钮的图标/名称始终跟随隐藏 select 的当前值
+  function refreshHybTriggers() {
+    if (!hyb.data) return;
+    for (const t of Object.values(HP_TARGETS)) {
+      const name = $(t.sel).value || '';
+      const f = hyb.data.byName.get(name);
+      const img = $(t.icon);
+      $(t.name).textContent = name || '选择花';
+      if (f && f.icon) { img.src = f.icon; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+    }
+  }
+  function renderHybGroups() {
+    const groups = [...new Set(hyb.data.flowers.map((f) => f['分组'] || '其他'))];
+    $('#hybGroups').innerHTML = ['全部', ...groups].map((g) => `<button class="hp-chip" type="button" data-g="${esc(g)}" aria-pressed="${String(hp.group === (g === '全部' ? '' : g))}">${esc(g)}</button>`).join('');
+  }
+  function renderHybGrid() {
+    const q = hp.q.trim().toLowerCase();
+    const cur = $(HP_TARGETS[hp.target].sel).value;
+    const list = hpList().filter((f) => (!hp.group || (f['分组'] || '其他') === hp.group) && (!q || String(f['名称']).toLowerCase().includes(q)));
+    const grid = $('#hybGrid');
+    if (!list.length) { grid.innerHTML = '<div class="hp-empty">没有匹配的花</div>'; return; }
+    grid.innerHTML = list.map((f) => {
+      const name = f['名称'];
+      const on = name === cur;
+      return `<button class="hp-cell" type="button" role="option" aria-selected="${String(on)}" data-n="${esc(name)}" title="${esc(name)}"><span class="hp-ic">${hpIcon(f)}</span><span class="hp-nm">${esc(name)}</span><i class="hp-dot" style="background:${HP_Q[num(f['稀有度'])] || '#DCD6C5'}"></i>${on ? '<i class="hp-ok" aria-hidden="true">✓</i>' : ''}</button>`;
+    }).join('');
+  }
+  function openHybPicker(target) {
+    if (!hyb.data) return;
+    hp.target = target; hp.q = ''; hp.group = '';
+    $('#hybSearch').value = '';
+    $('#hybPickerTitle').textContent = HP_TARGETS[target].title;
+    $('#hybPicker').hidden = false;
+    for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).setAttribute('aria-expanded', String(k === target));
+    renderHybGroups(); renderHybGrid();
+    const picker = $('#hybPicker');
+    const headerH = document.querySelector('.top')?.offsetHeight || 72;
+    const panelTop = picker.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, panelTop - headerH - 8), behavior: 'smooth' });
+  }
+  function closeHybPicker() {
+    $('#hybPicker').hidden = true;
+    for (const t of Object.values(HP_TARGETS)) $(t.btn).setAttribute('aria-expanded', 'false');
+    hp.target = '';
+  }
+  function pickHyb(name) {
+    const t = HP_TARGETS[hp.target];
+    if (!t) return;
+    const sel = $(t.sel);
+    sel.value = name;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    closeHybPicker();
+    refreshHybTriggers();
+  }
   function setHybTab(tab) {
     hyb.tab = tab;
+    if (hp.target) closeHybPicker();
     $('#hybTabPair').setAttribute('aria-selected', String(tab === 'pair'));
     $('#hybTabSrc').setAttribute('aria-selected', String(tab === 'src'));
     $('#hybPanePair').hidden = tab !== 'pair';
@@ -714,8 +783,8 @@
       $('#hybSrc').innerHTML = hybOptions(data.withCombo);
       $('#hybA').value = hyb.a; $('#hybB').value = hyb.b;
       if (!data.byChild.has(hyb.src)) hyb.src = data.withCombo[0]?.['名称'] || '';
-      renderHybParents(); renderHybResult(); syncHybSrc();
-      if (state.view === 'hybrid') (hyb.tab === 'src' ? $('#hybSrc') : $('#hybA')).focus();
+      renderHybParents(); renderHybResult(); syncHybSrc(); refreshHybTriggers();
+      if (state.view === 'hybrid') (hyb.tab === 'src' ? $('#hybSrcBtn') : $('#hybABtn')).focus();
     };
     if (hyb.data) ready(hyb.data);
     else {
@@ -761,15 +830,26 @@
     if (want !== state.view) showView(want);
   });
 
-  // 「查来源」的 select 标签文案
-  { const lb = $('#hybSrc').closest('label'); const tn = lb && [...lb.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) tn.textContent = '目标花'; }
   $('#navCatalog').onclick = () => showView('catalog');
   $('#navHybrid').onclick = () => showView('hybrid');
   $('#hybTabPair').onclick = () => setHybTab('pair');
   $('#hybTabSrc').onclick = () => setHybTab('src');
-  $('#hybA').onchange = (e) => { hyb.a = e.target.value; renderHybParents(); renderHybResult(); };
-  $('#hybB').onchange = (e) => { hyb.b = e.target.value; renderHybParents(); renderHybResult(); };
-  $('#hybSrc').onchange = renderHybSrc;
+  $('#hybA').onchange = (e) => { hyb.a = e.target.value; renderHybParents(); renderHybResult(); refreshHybTriggers(); };
+  $('#hybB').onchange = (e) => { hyb.b = e.target.value; renderHybParents(); renderHybResult(); refreshHybTriggers(); };
+  $('#hybSrc').onchange = () => { renderHybSrc(); refreshHybTriggers(); };
+  for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).onclick = () => { if (hp.target === k) closeHybPicker(); else openHybPicker(k); };
+  $('#hybPickerClose').onclick = closeHybPicker;
+  $('#hybSearch').addEventListener('input', (e) => { hp.q = e.target.value; renderHybGrid(); });
+  $('#hybGroups').addEventListener('click', (e) => {
+    const chip = e.target.closest('.hp-chip');
+    if (!chip) return;
+    hp.group = chip.dataset.g === '全部' ? '' : chip.dataset.g;
+    renderHybGroups(); renderHybGrid();
+  });
+  $('#hybGrid').addEventListener('click', (e) => {
+    const cell = e.target.closest('.hp-cell');
+    if (cell) pickHyb(cell.dataset.n);
+  });
 
   let t = null;
   $('#q').addEventListener('input', (e) => {
@@ -781,8 +861,11 @@
   $('#clear').onclick = () => { $('#q').value = ''; $('#clear').hidden = true; state.q = ''; renderAll(); $('#q').focus(); };
   $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') { if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail(); }
+    if (e.key === '/' && document.activeElement !== $('#q') && document.activeElement !== $('#hybSearch')) { e.preventDefault(); $('#q').focus(); }
+    if (e.key === 'Escape') {
+      if (hp.target) { closeHybPicker(); return; }
+      if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail();
+    }
   });
   $('#scrim').addEventListener('click', closeDetail);
   $('#detail').addEventListener('click', (e) => {
