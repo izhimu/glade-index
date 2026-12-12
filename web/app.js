@@ -183,7 +183,7 @@
     const slice = filtered.slice(0, state.shown);
     if (!slice.length) list.appendChild(el('div', 'empty', '没有匹配的条目，换个关键词试试'));
     const frag = document.createDocumentFragment();
-    for (const it of slice) frag.appendChild(card(it));
+    slice.forEach((it, i) => { const n = card(it); n.style.animationDelay = Math.min(i, 10) * 12 + 'ms'; frag.appendChild(n); });
     list.appendChild(frag);
     if (filtered.length > slice.length) {
       const b = el('button', 'more', `继续加载 · 还有 ${filtered.length - slice.length} 条`);
