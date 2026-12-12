@@ -110,7 +110,7 @@ button,select,input{font:inherit;color:inherit}
 .d-empty p{margin:0;font-size:13px}
 .d-empty small{font-size:11px;opacity:.85;line-height:1.6}
 
-.d-band{position:relative;padding:20px 20px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,#fff),transparent 72%)}
+.d-band{position:relative;padding:26px 20px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,#fff),transparent 72%)}
 .d-band::after{content:"";pointer-events:none;position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 26%,transparent),transparent 68%)}
 .d-head{display:flex;gap:14px;align-items:center;position:relative;z-index:2}
 .d-icon{width:76px;height:76px;border-radius:20px;background:#fff;border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 24px -16px rgba(20,35,28,.6);display:grid;place-items:center;overflow:hidden;flex:0 0 76px}
@@ -149,10 +149,9 @@ button,select,input{font:inherit;color:inherit}
   .layout{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .cat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .detail{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;border-radius:26px 26px 0 0;max-height:90vh;overflow-y:auto;overflow-x:hidden;background:var(--card);box-shadow:0 -30px 70px rgba(20,35,28,.28);
+  .detail{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;border-radius:26px 26px 0 0;max-height:90vh;overflow-y:auto;overflow-x:hidden;background:var(--card);box-shadow:0 -30px 70px rgba(20,35,28,.28);overscroll-behavior:contain;
     transform:translateY(104%);transition:transform .3s cubic-bezier(.2,.85,.2,1);padding-bottom:env(safe-area-inset-bottom)}
   .detail.open{transform:none}
-  .detail::before{content:"";position:sticky;top:0;z-index:4;display:block;width:40px;height:4px;border-radius:2px;background:#D8CFB4;margin:10px auto 0}
   .d-empty{display:none}
   body.sheet-open{overflow:hidden}
   body.sheet-open::after{content:"";position:fixed;inset:0;background:rgba(18,30,24,.52);z-index:70;backdrop-filter:blur(7px) saturate(120%);-webkit-backdrop-filter:blur(7px) saturate(120%)}
