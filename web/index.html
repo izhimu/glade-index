@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E6">
+<title>谷地档案 · 星布谷地图鉴</title>
+<meta name="description" content="星布谷地图鉴速查：植物、生物、食物、家具、服饰与友邻喜好，一搜即得。">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><b>谷地档案</b><i>GLADE INDEX</i></span>
+    </div>
+    <div class="search" role="search">
+      <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input id="q" type="search" placeholder="搜植物、鱼、菜谱、家具、友邻…" autocomplete="off" spellcheck="false" aria-label="搜索图鉴">
+      <button id="clear" class="s-clear" type="button" aria-label="清空" hidden>×</button>
+      <kbd class="s-kbd">/</kbd>
+    </div>
+  </div>
+  <nav class="cats" id="cats" role="tablist" aria-label="分类"></nav>
+</header>
+
+<main class="wrap">
+  <section class="filters" id="filters">
+    <div class="fgroup" id="rarity" role="group" aria-label="稀有度"></div>
+    <div class="fgroup right">
+      <label class="sel"><span>排序</span><select id="sort"></select></label>
+      <label class="sel"><span>筛选</span><select id="type"></select></label>
+    </div>
+  </section>
+
+  <div class="hint" id="hint"></div>
+
+  <section class="layout">
+    <div class="list" id="list" aria-live="polite"></div>
+    <aside class="detail" id="detail" aria-live="polite">
+      <div class="d-empty">
+        <span class="d-glyph" aria-hidden="true"></span>
+        <p>点任意条目查看详情</p>
+        <small>数据来自 BWIKI 玩家共建，非官方</small>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>数据来源 <a href="https://wiki.biligame.com/xbgd/" target="_blank" rel="noreferrer">星布谷地 BWIKI</a></span>
+  <span id="updated"></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
