@@ -768,23 +768,52 @@
     document.body.classList.remove('hp-open');
     document.body.style.paddingRight = hpPad;
   }
+  // 面板开合动画：开启用 hp-in 触发进场，关闭用 hp-closing 触发退场
+  let hpCloseTimer = null;
+  let hpClosing = false;
+  // 退场时长与 CSS 过渡对齐（减弱动效时几乎瞬时）
+  const hpCloseMs = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 10 : 210);
   function openHybPicker(target) {
     if (!hyb.data) return;
+    const pk = $('#hybPicker');
+    const wasHidden = pk.hidden;           // 从完全关闭状态进场
+    const wasClosing = hpClosing;          // 关闭动画中再次打开：平滑反向，不闪断
+    clearTimeout(hpCloseTimer); hpCloseTimer = null;
+    hpClosing = false;
     hp.target = target; hp.q = ''; hp.group = '';
     $('#hybSearch').value = '';
-    $('#hybPicker').hidden = false;
+    pk.hidden = false;
+    pk.classList.remove('hp-closing');
     for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).setAttribute('aria-expanded', String(k === target));
     lockHybScroll();
     renderHybGroups(); renderHybGrid();
+    if (wasClosing) {
+      pk.classList.add('hp-in');
+    } else if (wasHidden) {
+      pk.classList.remove('hp-in');
+      void pk.offsetWidth;                 // 提交初始态，保证进场有过渡
+      requestAnimationFrame(() => pk.classList.add('hp-in'));
+    }
     $('#hpPanel').focus({ preventScroll: true });
   }
   function closeHybPicker() {
+    const pk = $('#hybPicker');
+    if (pk.hidden || hpClosing) return;
     const t = HP_TARGETS[hp.target];
-    $('#hybPicker').hidden = true;
+    hpClosing = true;
+    pk.classList.remove('hp-in');
+    pk.classList.add('hp-closing');
     for (const x of Object.values(HP_TARGETS)) $(x.btn).setAttribute('aria-expanded', 'false');
-    hp.target = '';
-    unlockHybScroll();
-    if (t) $(t.btn).focus({ preventScroll: true });
+    clearTimeout(hpCloseTimer);
+    hpCloseTimer = setTimeout(() => {
+      hpCloseTimer = null;
+      hpClosing = false;
+      pk.hidden = true;
+      pk.classList.remove('hp-closing');
+      hp.target = '';
+      unlockHybScroll();
+      if (t) $(t.btn).focus({ preventScroll: true });
+    }, hpCloseMs());
   }
   function pickHyb(name) {
     const t = HP_TARGETS[hp.target];
@@ -882,7 +911,7 @@
   $('#hybA').onchange = (e) => { hyb.a = e.target.value; renderHybParents(); renderHybResult(); refreshHybTriggers(); };
   $('#hybB').onchange = (e) => { hyb.b = e.target.value; renderHybParents(); renderHybResult(); refreshHybTriggers(); };
   $('#hybSrc').onchange = () => { renderHybSrc(); refreshHybTriggers(); };
-  for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).onclick = () => { if (hp.target === k) closeHybPicker(); else openHybPicker(k); };
+  for (const [k, t] of Object.entries(HP_TARGETS)) $(t.btn).onclick = () => { if (hp.target === k && !hpClosing) closeHybPicker(); else openHybPicker(k); };
   $('#hybPickerClose').onclick = closeHybPicker;
   $('#hybMask').onclick = closeHybPicker;
   $('#hybSearch').addEventListener('input', (e) => { hp.q = e.target.value; renderHybGrid(); });

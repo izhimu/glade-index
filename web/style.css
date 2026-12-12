@@ -175,6 +175,7 @@ button,select,input{font:inherit;color:inherit}
 
 @keyframes cardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+@media (prefers-reduced-motion: reduce){#hybPicker .hp-mask,#hybPicker .hp-panel{transition-duration:1ms!important}}
 
 .scrim{position:fixed;inset:0;z-index:70;background:rgba(18,30,24,.46);backdrop-filter:blur(8px) saturate(120%);-webkit-backdrop-filter:blur(8px) saturate(120%);opacity:0;pointer-events:none;transition:opacity .22s cubic-bezier(.4,0,.2,1)}
 .scrim.on{opacity:1;pointer-events:auto;transition-duration:.28s}
@@ -267,8 +268,15 @@ body[data-view="hybrid"] .cats,body:has(.wrap[data-view="hybrid"]) .cats{display
 /* 花朵选择面板：fixed 覆盖层，不占文档流 */
 #hybPicker{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
 #hybPicker[hidden]{display:none}
-.hp-mask{position:absolute;inset:0;background:rgba(20,28,18,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.hp-panel{position:relative;width:min(780px,100%);max-height:78vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;border-radius:20px;background:#fff;box-shadow:0 30px 70px rgba(20,35,28,.32)}
+.hp-mask{position:absolute;inset:0;background:rgba(20,28,18,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .18s ease}
+.hp-panel{position:relative;width:min(780px,100%);max-height:78vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;border-radius:20px;background:#fff;box-shadow:0 30px 70px rgba(20,35,28,.32);opacity:0;transform:translateY(8px) scale(.97);transition:opacity .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1)}
+/* 开场：遮罩淡入 180ms，面板淡入 + 上浮 220ms */
+#hybPicker.hp-in .hp-mask{opacity:1}
+#hybPicker.hp-in .hp-panel{opacity:1;transform:none}
+/* 收场：反向过渡 200ms，结束后由 JS 置 hidden */
+#hybPicker.hp-closing{pointer-events:none}
+#hybPicker.hp-closing .hp-mask{opacity:0;transition-duration:.2s}
+#hybPicker.hp-closing .hp-panel{opacity:0;transform:translateY(8px) scale(.97);transition-duration:.2s}
 .hp-panel:focus{outline:none}
 body.hp-open{overflow:hidden}
 .hp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -346,6 +354,9 @@ body.hp-open{overflow:hidden}
 .hyb-src-btn{margin-top:9px}
 
 @media (max-width:640px){
+  /* 移动端底部抽屉：translateY(14px) → 0 */
+  .hp-panel{transform:translateY(14px)}
+  #hybPicker.hp-closing .hp-panel{transform:translateY(14px)}
   .fgroup.right .sel{flex:1 1 0;min-width:0}
   .fgroup.right .sel select{width:100%}
   .top-nav{padding:2px;border-radius:10px;gap:2px}
