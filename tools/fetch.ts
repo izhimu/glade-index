@@ -43,6 +43,64 @@ async function wikitext(page: string) {
   return j?.parse?.wikitext?.['*'] ?? '';
 }
 
+type Json = Record<string, unknown>;
+
+function asRecord(v: unknown): Json | null {
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : null;
+}
+
+function str(v: unknown): string {
+  return typeof v === 'string' ? v : '';
+}
+
+// 批量取页面源码（每批 50 个标题）
+async function rawPages(titles: string[]): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  for (let i = 0; i < titles.length; i += 50) {
+    const batch = titles.slice(i, i + 50);
+    const u = API + '?' + new URLSearchParams({
+      action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', formatversion: '2', format: 'json',
+      titles: batch.join('|'),
+    });
+    try {
+      const res = await fetch(u, { headers: H });
+      const j = asRecord(await res.json());
+      const query = asRecord(j?.query);
+      const pages = query?.pages;
+      const list = Array.isArray(pages) ? pages : Object.values(asRecord(pages) ?? {});
+      for (const p of list) {
+        const page = asRecord(p);
+        if (!page) continue;
+        const revisions = page.revisions;
+        const rev = Array.isArray(revisions) ? asRecord(revisions[0]) : undefined;
+        const slots = asRecord(rev?.slots);
+        const main = asRecord(slots?.main);
+        map.set(str(page.title), str(main?.content));
+      }
+    } catch (e) {
+      process.stderr.write(`raw batch failed ${e}\n`);
+    }
+    process.stderr.write(`raw ${Math.min(i + 50, titles.length)}/${titles.length}\n`);
+    await sleep(400);
+  }
+  return map;
+}
+
+// 家具「制作材料」原文形如「碎木*5、碎石*5」，SMW 只保留名称，故从模板源码取原文
+async function craftMaterials(rows: Record<string, unknown>[]): Promise<void> {
+  const targets = rows.filter((r) => r['制作材料']).map((r) => str(r['名称'])).filter(Boolean);
+  if (!targets.length) return;
+  const pages = await rawPages(targets);
+  for (const r of rows) {
+    if (!r['制作材料']) continue;
+    const text = pages.get(str(r['名称'])) ?? '';
+    const body = extractTemplate(text, '家具') || text;
+    const m = /(?:^|\n)\|\s*制作材料\s*=([^\n]*)/.exec(body);
+    const raw = m ? m[1].trim() : '';
+    if (raw) r['制作材料'] = raw;
+  }
+}
+
 function extractTemplate(text: string, name: string): string {
   const start = text.indexOf('{{' + name);
   if (start < 0) return '';
@@ -99,9 +157,38 @@ const DATASETS = [
   { file: 'plants', cat: '[[分类:植物]]', props: ['名称','稀有度','类别','类型','颜色','产地','获得途径','成熟周期','收获茬数','体力恢复','分组','编号','售价','杂交','果实类型','万象收藏'] },
   { file: 'creatures', cat: '[[分类:生物]]', props: ['名称','稀有度','类别','类型','细分','出没地','出没时间','活跃天气','活跃季节','产地','分组','编号','体长','售价','万象收藏'] },
   { file: 'foods', cat: '[[分类:食物]]', props: ['名称','稀有度','类别','分类','难度','厨具','星系风味','标签','体力恢复','食用效果','调味','秘方','分组','编号','售价','口味','类型','食材配方','万象收藏'] },
-  { file: 'furniture', cat: '[[分类:家具]]', props: ['名称','稀有度','类别','细分','颜色','材质','占地尺寸','所属套组','获得途径','售价','万象收藏'] },
+  { file: 'furniture', cat: '[[分类:家具]]', props: ['名称','稀有度','类别','细分','颜色','材质','制作材料','占地尺寸','所属套组','获得途径','售价','万象收藏'] },
   { file: 'clothes', cat: '[[分类:服饰]]', props: ['名称','稀有度','类别','类型','细分','颜色','材质','风格','获得途径','相关友邻','售价','万象收藏'] },
+  { file: 'materials', cat: '[[分类:杂物]]', props: ['名称','类别','类型','细分','稀有度','获得途径','售价','分组','编号','万象收藏'] },
 ];
+
+// 家具「制作材料」里少数材料不在分类:杂物（如 新春红包封面 在分类:其他），按 类型=材料 补齐
+async function supplementMaterials(rows: Record<string, unknown>[], props: string[]) {
+  const elsewhere = new Set<string>();
+  for (const d of DATASETS) {
+    if (d.file === 'materials') continue;
+    try {
+      const j: unknown = await Bun.file(`data/${d.file}.json`).json();
+      if (j && typeof j === 'object' && 'items' in j && Array.isArray(j.items)) {
+        for (const it of j.items as Record<string, unknown>[]) {
+          if (it && typeof it === 'object' && it['名称']) elsewhere.add(String(it['名称']));
+        }
+      }
+    } catch { /* 缺失文件跳过 */ }
+  }
+  for (const r of await ask('[[类型::材料]]', props)) {
+    const name = r['名称'];
+    if (!name) continue;
+    if (rows.some((x) => x['名称'] === name)) continue;
+    if (elsewhere.has(String(name))) continue;
+    rows.push(r);
+  }
+  // 与其它分类同名的条目（如 竹子）只保留在原分类，避免全站搜索出现重复卡片
+  const kept = rows.filter((r) => !elsewhere.has(String(r['名称'])));
+  if (kept.length !== rows.length) process.stderr.write(`materials: dropped ${rows.length - kept.length} cross-category dupes\n`);
+  rows.length = 0;
+  rows.push(...kept);
+}
 
 async function indexCounts() {
   const counts: Record<string, number> = {};
@@ -128,6 +215,8 @@ async function main() {
     const seen = new Set<string>();
     out[d.file] = rows.filter((r) => (seen.has(r['名称']) ? false : seen.add(r['名称'])));
     process.stderr.write(`${d.file}: ${out[d.file].length}\n`);
+    if (d.file === 'furniture') await craftMaterials(out[d.file]);
+    if (d.file === 'materials') await supplementMaterials(out[d.file], d.props);
     await sleep(only ? 500 : 1500);
   }
   if (only && picked[0] && out[only]?.length === 0) {
@@ -174,17 +263,26 @@ async function main() {
   process.stderr.write(`icons for ${allNames.size} items\n`);
   const iconMap = await icons([...allNames]);
 
+  // 单类模式只重抓该类，其余类别的条数沿用磁盘上已有数据，保持各数据文件 meta.counts 一致
+  const counts: Record<string, number> = {};
+  for (const key of [...DATASETS.map((d) => d.file), 'neighbors']) {
+    try {
+      const j: unknown = await Bun.file(`data/${key}.json`).json();
+      if (j && typeof j === 'object' && 'items' in j && Array.isArray(j.items)) counts[key] = j.items.length;
+    } catch { /* 缺失文件跳过 */ }
+  }
+  for (const [k, rows] of Object.entries(out)) counts[k] = rows.length;
   const meta = {
     updated: new Date().toISOString(),
     source: 'https://wiki.biligame.com/xbgd',
-    counts: Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length])),
+    counts,
   };
   for (const [k, rows] of Object.entries(out)) {
     const items = rows.map((r) => ({ ...r, icon: iconMap[r['名称']] ?? null }));
     await Bun.write(`data/${k}.json`, JSON.stringify({ meta, items }));
   }
-  const counts = await indexCounts();
-  await Bun.write('data/index.json', JSON.stringify({ meta: { ...meta, counts }, counts }));
-  console.log(JSON.stringify(counts, null, 2));
+  const indexMeta = { ...meta, counts: await indexCounts() };
+  await Bun.write('data/index.json', JSON.stringify({ meta: indexMeta, counts: indexMeta.counts }));
+  console.log(JSON.stringify(indexMeta.counts, null, 2));
 }
 main();

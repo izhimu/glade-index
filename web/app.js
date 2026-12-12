@@ -5,6 +5,7 @@
     { key: 'foods', name: '食物', color: '#B4602C', glyph: '◍', fields: [['类别','类别'],['难度','难度'],['厨具','厨具'],['星系风味','星系风味'],['体力恢复','体力恢复'],['售价','售价'],['食材配方','食材配方'],['秘方','秘方'],['编号','编号']] },
     { key: 'furniture', name: '家具', color: '#8A6A3C', glyph: '▤', fields: [['类别','类别'],['细分','细分'],['材质','材质'],['颜色','颜色'],['占地尺寸','占地尺寸'],['所属套组','所属套组'],['获得途径','获得途径'],['售价','售价']] },
     { key: 'clothes', name: '服饰', color: '#8A4C6B', glyph: '❖', fields: [['类别','类别'],['类型','类型'],['细分','细分'],['风格','风格'],['材质','材质'],['颜色','颜色'],['获得途径','获得途径'],['相关友邻','相关友邻'],['售价','售价']] },
+    { key: 'materials', name: '材料', color: '#6B6152', glyph: '◆', fields: [['类型','类型'],['细分','细分'],['获得途径','获得途径'],['售价','售价']] },
     { key: 'neighbors', name: '友邻', color: '#5F5391', glyph: '☉', fields: [['职业','职业'],['星系','星系'],['生日','生日'],['日语CV','日语CV']] },
     { key: 'habitats', name: '小栖地', color: '#2E7D6B', glyph: '⌂', fields: [['类型','类型'],['星级','星级'],['布景范围','布景范围'],['布景位置','布景位置']] },
   ];
@@ -15,6 +16,7 @@
     foods: [['name','名称'],['rarity','稀有度'],['price','售价'],['energy','体力恢复']],
     furniture: [['name','名称'],['rarity','稀有度'],['price','售价']],
     clothes: [['name','名称'],['rarity','稀有度'],['price','售价']],
+    materials: [['name','名称'],['price','售价']],
     neighbors: [['name','名称'],['birthday','生日']],
     habitats: [['name','名称'],['star','星级']],
   };
@@ -74,7 +76,7 @@
       <div class="cat-card" data-cat="${c.key}" style="--c:${c.color}" role="button" tabindex="0">
         <div class="cc-top"><span class="cc-glyph">${c.glyph}</span>${c.name}</div>
         <div class="cc-num">${counts[c.key] ?? '—'}</div>
-        <div class="cc-sub">${({plants:'作物 · 鲜花 · 材料',creatures:'鱼 · 虫 · 海岸生物',foods:'菜肴 · 饮品 · 甜点',furniture:'起居 · 装饰 · 户外',clothes:'上装 · 下装 · 饰品',neighbors:'性格 · 喜好 · 生日',habitats:'布景 · 吸引生物 · 友邻'})[c.key]}</div>
+        <div class="cc-sub">${({plants:'作物 · 鲜花 · 材料',creatures:'鱼 · 虫 · 海岸生物',foods:'菜肴 · 饮品 · 甜点',furniture:'起居 · 装饰 · 户外',clothes:'上装 · 下装 · 饰品',materials:'木材 · 矿石 · 采集物',neighbors:'性格 · 喜好 · 生日',habitats:'布景 · 吸引生物 · 友邻'})[c.key]}</div>
         <div class="cc-peek" data-peek="${c.key}"></div>
       </div>`).join('');
     document.querySelectorAll('.cat-card').forEach((n) => {
@@ -272,7 +274,7 @@
     const c = catOf(it._cat);
     const rar = rarOf(it['稀有度']);
     const stats = [];
-    for (const [label, key] of c.fields) {
+    for (const [label, key] of (it._ph ? [] : c.fields)) {
       if (c.key === 'foods' && key === '食材配方') continue;
       const v = it[key];
       if (v == null || v === '' || v === '—') continue;
@@ -291,6 +293,15 @@
     if (c.key === 'furniture' && it['材质']) {
       const mats = Array.isArray(it['材质']) ? it['材质'] : [it['材质']];
       extra += `<div class="block"><h3>材质 · 点开看同材质</h3><div class="chiplist">${mats.filter(Boolean).map((m) => `<span class="chip mat" role="button" tabindex="0" data-tok="${esc(String(m))}">${esc(String(m))}</span>`).join('')}</div></div>`;
+    }
+    if (c.key === 'furniture' && it['制作材料']) {
+      const mats = String(it['制作材料']).split(/[、,，]/).map((s) => s.trim()).filter(Boolean).map((part) => {
+        const m = /^(.+?)[*×x]\s*(\d+)?$/i.exec(part);
+        return { name: (m ? m[1] : part).trim(), qty: m && m[2] ? m[2] : '' };
+      }).filter((x) => x.name);
+      if (mats.length) {
+        extra += `<div class="block"><h3>制作材料 · 点材料查看</h3><div class="chiplist">${mats.map((m) => `<span class="chip mat" role="button" tabindex="0" data-tok="${esc(m.name)}" data-craft="1">${esc(m.name)}${m.qty ? `<b style="opacity:.6;font-weight:600"> ×${esc(m.qty)}</b>` : ''}</span>`).join('')}</div></div>`;
+      }
     }
     if (c.key === 'habitats') {
       const reqs = Array.isArray(it.requirements) ? it.requirements : [];
@@ -329,9 +340,9 @@
           <div class="d-title">
             <h2>${esc(it['名称'])}</h2>
             <div class="meta">
-              <span class="tag c">${c.name}</span>
+              <span class="tag c">${it._ph ? '材料' : c.name}</span>
               ${rar ? `<span class="tag" style="border-color:${rar[2]}">${rar[1]}</span>` : ''}
-              ${it['类别'] ? `<span class="tag">${esc(it['类别'])}</span>` : ''}
+              ${it['类别'] && !it._ph ? `<span class="tag">${esc(it['类别'])}</span>` : ''}
               ${it['编号'] ? `<span class="tag">#${esc(it['编号'])}</span>` : ''}
             </div>
           </div>
@@ -359,7 +370,7 @@
       rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const tt = relItems.find((x) => x['名称'] === n.dataset.n); if (tt) { const item = { ...tt, _cat: state.sel._cat }; state.sel = item; bindDetail(node, buildDetailHTML(item), onClose, item); } }; });
     }
     node.querySelectorAll('.chip.mat').forEach((chip) => {
-      chip.onclick = (e) => { e.stopPropagation(); openSubByName(chip.dataset.tok); };
+      chip.onclick = (e) => { e.stopPropagation(); openSubByName(chip.dataset.tok, undefined, chip.dataset.craft === '1'); };
     });
     node.querySelectorAll('.chip.req').forEach((chip) => {
       chip.onclick = (e) => {
@@ -393,8 +404,8 @@
     肉: ['采集物'], 蛋: ['采集物'], 奶: ['采集物'],
   };
   const MAT_NARROW = new Set(['肉', '蛋', '奶']);
-  const MAT_CAT_RANK = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, neighbors: 5, habitats: 6 };
-  function openSubByName(tok, candidates) {
+  const MAT_CAT_RANK = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, materials: 5, neighbors: 6, habitats: 7 };
+  function openSubByName(tok, candidates, allowUnknown) {
     const d2 = $('#detail2');
     subState.list = null;
     ensureAll().then(() => {
@@ -471,6 +482,10 @@
       const rank = (x) => MAT_CAT_RANK[x._cat] ?? 9;
       cands.sort((a, b) => score(b) - score(a) || rank(a) - rank(b) || String(a['名称']).localeCompare(String(b['名称']), 'zh'));
       const list = cands.slice(0, 24);
+      // 兜底：本地无此材料（如「碎木」属分类:杂物，未被抓取）时给出占位材料页，带 BWIKI 原文链接
+      if (!list.length && allowUnknown) {
+        return { mode: 'item', item: { 名称: token, 类别: '材料', icon: null, _cat: 'plants', _ph: true } };
+      }
       return { mode: 'list', title: token + (fallback ? '（按类别）' : ''), list };
     }).then((payload) => {
       if (payload.mode === 'item') { subState.mode = 'item'; subState.item = payload.item; }
