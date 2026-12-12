@@ -6,6 +6,7 @@
     { key: 'furniture', name: '家具', color: '#8A6A3C', glyph: '▤', fields: [['类别','类别'],['细分','细分'],['材质','材质'],['颜色','颜色'],['占地尺寸','占地尺寸'],['所属套组','所属套组'],['获得途径','获得途径'],['售价','售价']] },
     { key: 'clothes', name: '服饰', color: '#8A4C6B', glyph: '❖', fields: [['类别','类别'],['类型','类型'],['细分','细分'],['风格','风格'],['材质','材质'],['颜色','颜色'],['获得途径','获得途径'],['相关友邻','相关友邻'],['售价','售价']] },
     { key: 'neighbors', name: '友邻', color: '#5F5391', glyph: '☉', fields: [['职业','职业'],['星系','星系'],['生日','生日'],['日语CV','日语CV']] },
+    { key: 'habitats', name: '小栖地', color: '#2E7D6B', glyph: '⌂', fields: [['类型','类型'],['星级','星级'],['布景范围','布景范围'],['布景位置','布景位置']] },
   ];
   const RARITY = [ [1,'普通','#C9C6BB'], [2,'优良','#9FBE93'], [3,'稀有','#6F9FD8'], [4,'史诗','#A084A6'], [5,'传说','#D3A63C'] ];
   const SORTS = {
@@ -15,6 +16,7 @@
     furniture: [['name','名称'],['rarity','稀有度'],['price','售价']],
     clothes: [['name','名称'],['rarity','稀有度'],['price','售价']],
     neighbors: [['name','名称'],['birthday','生日']],
+    habitats: [['name','名称'],['star','星级']],
   };
   const $ = (s, r = document) => r.querySelector(s);
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
@@ -22,8 +24,9 @@
   const num = (v) => { const n = Number(String(v ?? '').replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : null; };
   const catOf = (k) => CATS.find((c) => c.key === k) || CATS[0];
   const rarOf = (v) => RARITY.find((x) => x[0] === num(v)) || null;
+  const starsOf = (v) => { const n = num(v); return n && n >= 1 && n <= 3 ? '★'.repeat(n) : ''; };
   const icon = (it, cls) => it.icon
-    ? `<img src="${esc(it.icon)}" alt="" width="78" height="78" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">`
+    ? `<img class="${cls || ''}" src="${esc(it.icon)}" alt="" width="78" height="78" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">`
     : `<span class="ph">${esc(String(it['名称'] || '?').slice(0, 1))}</span>`;
 
   const state = { cat: 'plants', q: '', rarity: 0, sort: 'name', type: '', shown: window.matchMedia('(max-width:640px)').matches ? 24 : 40, sel: null, _builtFor: '', _builtCount: -1 };
@@ -71,7 +74,7 @@
       <div class="cat-card" data-cat="${c.key}" style="--c:${c.color}" role="button" tabindex="0">
         <div class="cc-top"><span class="cc-glyph">${c.glyph}</span>${c.name}</div>
         <div class="cc-num">${counts[c.key] ?? '—'}</div>
-        <div class="cc-sub">${({plants:'作物 · 鲜花 · 材料',creatures:'鱼 · 虫 · 海岸生物',foods:'菜肴 · 饮品 · 甜点',furniture:'起居 · 装饰 · 户外',clothes:'上装 · 下装 · 饰品',neighbors:'性格 · 喜好 · 生日'})[c.key]}</div>
+        <div class="cc-sub">${({plants:'作物 · 鲜花 · 材料',creatures:'鱼 · 虫 · 海岸生物',foods:'菜肴 · 饮品 · 甜点',furniture:'起居 · 装饰 · 户外',clothes:'上装 · 下装 · 饰品',neighbors:'性格 · 喜好 · 生日',habitats:'布景 · 吸引生物 · 友邻'})[c.key]}</div>
         <div class="cc-peek" data-peek="${c.key}"></div>
       </div>`).join('');
     document.querySelectorAll('.cat-card').forEach((n) => {
@@ -98,6 +101,19 @@
     all.setAttribute('aria-pressed', String(state.rarity === 0));
     all.onclick = () => { state.rarity = 0; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
     box.appendChild(all);
+    if (state.cat === 'habitats') {
+      for (const v of [1, 2, 3]) {
+        const b = el('button', 'rbtn');
+        b.type = 'button';
+        b.className = 'rbtn star';
+        b.innerHTML = `${'★'.repeat(v)}`;
+        b.setAttribute('aria-label', `星级 ${v}`);
+        b.setAttribute('aria-pressed', String(state.rarity === v));
+        b.onclick = () => { state.rarity = state.rarity === v ? 0 : v; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
+        box.appendChild(b);
+      }
+      return;
+    }
     for (const [v, label, color] of RARITY) {
       const b = el('button', 'rbtn');
       b.type = 'button';
@@ -123,7 +139,7 @@
     sel.onchange = () => { state.type = sel.value; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); };
   }
 
-  const haystack = (it) => [it['名称'], it['类别'], it['类型'], it['细分'], it['分组'], it['标签'], it['食材配方'], it['职业'], it['星系'], it['喜爱'], it['好感'], it['反感'], it['获得途径'], it['所属套组'], it['材质'], it['风格']].filter(Boolean).join(' ').toLowerCase();
+  const haystack = (it) => [it['名称'], it['类别'], it['类型'], it['细分'], it['分组'], it['标签'], it['食材配方'], it['职业'], it['星系'], it['喜爱'], it['好感'], it['反感'], it['获得途径'], it['所属套组'], it['材质'], it['风格'], it['吸引生物'], it['布景要求'], it['布景位置'], it['布景范围'], it['相关友邻']].filter(Boolean).join(' ').toLowerCase();
   const match = (it, q) => !q || (it._s || (it._s = haystack(it))).includes(q.toLowerCase());
 
   function sortItems(items) {
@@ -135,6 +151,8 @@
       size: (a, b) => (num(a['体长']) ?? -1) - (num(b['体长']) ?? -1),
       energy: (a, b) => (num(a['体力恢复']) ?? -1) - (num(b['体力恢复']) ?? -1),
       birthday: (a, b) => String(a['生日'] || '99').localeCompare(String(b['生日'] || '99'), 'zh'),
+      star: (a, b) => (num(a['星级']) ?? 0) - (num(b['星级']) ?? 0) || String(a['名称']).localeCompare(String(b['名称']), 'zh'),
+      unlock: (a, b) => (num(a['解锁等级']) ?? 99) - (num(b['解锁等级']) ?? 99) || String(a['名称']).localeCompare(String(b['名称']), 'zh'),
       name: (a, b) => String(a['名称']).localeCompare(String(b['名称']), 'zh'),
     }[state.sort] || ((a, b) => String(a['名称']).localeCompare(String(b['名称']), 'zh'));
     return [...items].sort(by);
@@ -143,14 +161,16 @@
   function card(it) {
     const c = catOf(it._cat);
     const rar = rarOf(it['稀有度']);
-    const sub = [state.q ? c.name : null, it['类别'], it['类型'] || it['细分']].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 2).join(' · ');
+    const sub = c.key === 'habitats'
+      ? [it['类型'], starsOf(it['星级'])].filter(Boolean).join(' · ')
+      : [state.q ? c.name : null, it['类别'], it['类型'] || it['细分']].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 2).join(' · ');
     const n = el('article', 'ic');
     n.tabIndex = 0;
     n.setAttribute('role', 'button');
     n.style.setProperty('--c', c.color);
     n.style.setProperty('--rc', rar ? rar[2] : '#DCD6C5');
     n.innerHTML = `
-      <div class="thumb">${icon(it)}</div>
+      <div class="thumb">${icon(it, c.key === 'habitats' ? 'cover' : '')}</div>
       <h3>${esc(it['名称'])}</h3>
       <div class="sub">${esc(sub || c.name)}</div>
       <div class="c-foot">${it['售价'] ? `<span class="price">${esc(it['售价'])}<small>碎钱</small></span>` : '<span></span>'}${it['编号'] ? `<span class="no">#${esc(it['编号'])}</span>` : ''}</div>`;
@@ -178,7 +198,7 @@
     buildTypes(items); buildSorts(); buildRarity();
 
     const filtered = sortItems(items
-      .filter((it) => (state.rarity ? num(it['稀有度']) === state.rarity : true))
+      .filter((it) => (state.rarity ? (it._cat === 'habitats' ? num(it['星级']) === state.rarity : num(it['稀有度']) === state.rarity) : true))
       .filter((it) => (state.type ? (it['类别'] || it['类型']) === state.type : true))
       .filter((it) => match(it, state.q)));
 
@@ -198,7 +218,7 @@
     const c = catOf(state.cat);
     $('#hint').innerHTML = searching
       ? `全站搜索「${esc(state.q)}」· <b>${filtered.length}</b> 条`
-      : `${c.name} <b>${filtered.length}</b> 条${state.rarity ? ` · ${rarOf(state.rarity)?.[1] ?? ''}` : ''}`;
+      : `${c.name} <b>${filtered.length}</b> 条${state.rarity ? ` · ${(state.cat === 'habitats' ? `★×${state.rarity}` : rarOf(state.rarity)?.[1] ?? '')}` : ''}`;
     if (state.sel) {
       const again = filtered.find((x) => x['名称'] === state.sel['名称'] && x._cat === state.sel._cat);
       if (again) { state.sel = again; markSelected(); renderDetail(again); }
@@ -233,7 +253,7 @@
     const d = $('#detail');
     state.sel = null;
     document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
-    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 玩家共建，非官方<br>每条详情可回溯原文</small></div>';
+    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 与 种星手帐玩家共建，非官方<br>每条详情可回溯原文</small></div>';
   }
   function closeDetail() {
     const d = $('#detail');
@@ -256,6 +276,7 @@
       if (c.key === 'foods' && key === '食材配方') continue;
       const v = it[key];
       if (v == null || v === '' || v === '—') continue;
+      if (c.key === 'habitats' && key === '星级') { const s = starsOf(v); if (s) stats.push([label, s]); continue; }
       stats.push([label, Array.isArray(v) ? v.join('、') : String(v)]);
     }
     const chips = (v, cls) => (Array.isArray(v) ? v : String(v || '').split('、')).map((x) => String(x).trim()).filter(Boolean).map((x) => `<span class="chip ${cls}">${esc(x)}</span>`).join('');
@@ -271,6 +292,25 @@
       const mats = Array.isArray(it['材质']) ? it['材质'] : [it['材质']];
       extra += `<div class="block"><h3>材质 · 点开看同材质</h3><div class="chiplist">${mats.filter(Boolean).map((m) => `<span class="chip mat" role="button" tabindex="0" data-tok="${esc(String(m))}">${esc(String(m))}</span>`).join('')}</div></div>`;
     }
+    if (c.key === 'habitats') {
+      const reqs = Array.isArray(it.requirements) ? it.requirements : [];
+      if (reqs.length) {
+        const list = reqs.map((r, i) => `<span class="chip req" role="button" tabindex="0" data-req="${i}">${esc(r.label)}<b> ×${esc(String(r.quantity))}</b></span>`).join('');
+        const notes = reqs.map((r) => {
+          const ins = Array.isArray(r.instructions) ? r.instructions : (r.instructions ? [r.instructions] : []);
+          const text = ins.map((x) => String(x).trim()).filter(Boolean);
+          return text.length ? `<small class="req-note">${esc(r.label)}：${esc(text.join('；'))}</small>` : '';
+        }).join('');
+        extra += `<div class="block"><h3>布景要求 · 点条件看材料</h3><div class="chiplist">${list}</div>${notes}</div>`;
+      }
+      for (const key of ['吸引生物', '相关友邻']) {
+        const v = it[key];
+        if (!v) continue;
+        const vals = Array.isArray(v) ? v : String(v).split(/[、,，;；\n]/);
+        const list = vals.map((x) => String(x).trim()).filter(Boolean).map((x) => `<span class="chip mat" role="button" tabindex="0" data-tok="${esc(x)}">${esc(x)}</span>`).join('');
+        if (list) extra += `<div class="block"><h3>${key} · 点名称查看</h3><div class="chiplist">${list}</div></div>`;
+      }
+    }
     if (c.key === 'neighbors') {
       if (it['喜爱'] && String(it['喜爱']).trim()) extra += `<div class="block"><h3>喜爱</h3><div class="chiplist">${chips(it['喜爱'], 'like')}</div></div>`;
       if (it['好感'] && String(it['好感']).trim()) extra += `<div class="block"><h3>好感话题</h3><div class="chiplist">${chips(it['好感'], 'good')}</div></div>`;
@@ -285,7 +325,7 @@
       <div class="d-band" style="--c:${c.color}">
         <button class="d-close" type="button" aria-label="关闭">×</button>
         <div class="d-head">
-          <div class="d-icon">${icon(it)}</div>
+          <div class="d-icon">${icon(it, c.key === 'habitats' ? 'cover' : '')}</div>
           <div class="d-title">
             <h2>${esc(it['名称'])}</h2>
             <div class="meta">
@@ -301,11 +341,13 @@
         ${stats.length ? `<div class="stats">${stats.map(([k, val]) => `<div class="stat"><label>${esc(k)}</label><b>${esc(val)}</b></div>`).join('')}</div>` : ''}
         ${extra}
         ${related}
-        <div class="block src"><a href="https://wiki.biligame.com/xbgd/${encodeURIComponent(it['名称'])}" target="_blank" rel="noreferrer">在 BWIKI 查看原文 ↗</a></div>
+        <div class="block src">${c.key === 'habitats'
+          ? `<a href="${esc(it.sourceUrl || '')}" target="_blank" rel="noreferrer">在 种星手帐 查看原文 ↗</a><small class="lic">小栖地数据来自 loomix.fun，CC BY-NC-SA 4.0</small>`
+          : `<a href="https://wiki.biligame.com/xbgd/${encodeURIComponent(it['名称'])}" target="_blank" rel="noreferrer">在 BWIKI 查看原文 ↗</a>`}</div>
       </div>`;
   }
 
-  function bindDetail(node, html, onClose) {
+  function bindDetail(node, html, onClose, item) {
     node.innerHTML = html;
     const close = node.querySelector('.d-close');
     if (close) close.onclick = (e) => { e.stopPropagation(); onClose(); };
@@ -314,15 +356,22 @@
       const relKey = state.sel['所属套组'] || state.sel['分组'];
       const relItems = relKey ? (cache[state.sel._cat] || []).filter((x) => x['名称'] !== state.sel['名称'] && (x['所属套组'] === relKey || x['分组'] === relKey)).slice(0, 10) : [];
       rel.innerHTML = relItems.map((x) => `<div class="rel" data-n="${esc(x['名称'])}"><div class="rimg">${icon(x)}</div><span>${esc(x['名称'])}</span></div>`).join('');
-      rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const tt = relItems.find((x) => x['名称'] === n.dataset.n); if (tt) { const item = { ...tt, _cat: state.sel._cat }; state.sel = item; bindDetail(node, buildDetailHTML(item), onClose); } }; });
+      rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const tt = relItems.find((x) => x['名称'] === n.dataset.n); if (tt) { const item = { ...tt, _cat: state.sel._cat }; state.sel = item; bindDetail(node, buildDetailHTML(item), onClose, item); } }; });
     }
     node.querySelectorAll('.chip.mat').forEach((chip) => {
       chip.onclick = (e) => { e.stopPropagation(); openSubByName(chip.dataset.tok); };
     });
+    node.querySelectorAll('.chip.req').forEach((chip) => {
+      chip.onclick = (e) => {
+        e.stopPropagation();
+        const r = Array.isArray(item?.requirements) ? item.requirements[Number(chip.dataset.req)] : null;
+        if (r) openSubByName(r.label, r.matches);
+      };
+    });
   }
 
   function renderDetail(it) {
-    bindDetail($('#detail'), buildDetailHTML(it), closeDetail);
+    bindDetail($('#detail'), buildDetailHTML(it), closeDetail, it);
     const band = $('#detail').querySelector('.d-band');
     if (band) band.addEventListener('click', (e) => {
       if (e.target.closest('a,button')) return;
@@ -344,8 +393,8 @@
     肉: ['采集物'], 蛋: ['采集物'], 奶: ['采集物'],
   };
   const MAT_NARROW = new Set(['肉', '蛋', '奶']);
-  const MAT_CAT_RANK = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, neighbors: 5 };
-  function openSubByName(tok) {
+  const MAT_CAT_RANK = { plants: 0, creatures: 1, foods: 2, furniture: 3, clothes: 4, neighbors: 5, habitats: 6 };
+  function openSubByName(tok, candidates) {
     const d2 = $('#detail2');
     subState.list = null;
     ensureAll().then(() => {
@@ -355,6 +404,25 @@
       const flat = (v) => (Array.isArray(v) ? v.join(' ') : v == null ? '' : String(v)).toLowerCase();
       const nameOf = (x) => flat(x['名称']);
       const typesOf = (x) => [flat(x['类型']), flat(x['类别'])].filter(Boolean);
+      // 布景条件的候选材料：直接给出来源列表，不再做模糊搜索
+      if (Array.isArray(candidates) && candidates.length) {
+        const stripVar = (s) => String(s || '').replace(/(株|花苞|幼苗)$/, '');
+        const seen = new Set();
+        const out = [];
+        for (const m of candidates) {
+          if (!m || !m.name) continue;
+          const nm = String(m.name);
+          const bare = stripVar(nm);
+          const local = all.find((x) => nameOf(x) === nm.toLowerCase())
+            || (bare && bare !== nm ? all.find((x) => nameOf(x) === bare.toLowerCase()) : null);
+          const key = local ? `${local._cat}|${local['名称']}` : `ph|${nm}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          if (local) out.push({ ...local, _orig: nm !== local['名称'] ? nm : '' });
+          else out.push({ 名称: nm, 类别: '', icon: null, _cat: 'plants', _byname: true, _ph: true });
+        }
+        return { mode: 'list', title: token, list: out };
+      }
       // 材料解析只看身份字段，绝不看「食材配方」；菜肴/饮品只是用到该材料的成品，一律排除
       const pool0 = all.filter((x) => !MAT_SKIP.has(String(x['类别'] || '').trim()));
 
@@ -418,12 +486,13 @@
     const title = subState.mode === 'list' ? subState.title : (subState.item?.['名称'] || '材料详情');
     const bar = `<div class="sub-bar"><button class="sub-back" type="button">← 返回</button><span class="sub-title">${esc(title)}</span><button class="sub-close" type="button" aria-label="关闭">×</button></div>`;
     if (subState.mode === 'list') {
-      const rows = subState.list.map((x) => `<div class="sub-row" data-n="${esc(x['名称'])}"><div>${icon(x)}</div><div><div class="n">${esc(x['名称'])}</div><div class="s">${esc(catOf(x._cat).name)} · ${esc(x['类别'] || '')}</div></div><div class="c">${x['售价'] ? esc(x['售价']) + ' 碎钱' : ''}</div></div>`).join('');
+      const rows = subState.list.map((x) => `<div class="sub-row" data-n="${esc(x['名称'])}"><div>${icon(x)}</div><div><div class="n">${esc(x['名称'])}</div><div class="s">${x._ph ? '材料' : esc([catOf(x._cat).name, x['类别']].filter(Boolean).join(' · '))}${x._orig ? ` · ${esc(x._orig)}` : ''}</div></div><div class="c">${x['售价'] ? esc(x['售价']) + ' 碎钱' : ''}</div></div>`).join('');
       d2.innerHTML = bar + `<div class="sub-list">${rows || '<div class="empty">没有匹配的材料</div>'}</div>`;
       d2.querySelectorAll('.sub-row').forEach((r) => {
         r.onclick = () => {
           const item = subState.list.find((x) => x['名称'] === r.dataset.n);
           if (!item) return;
+          if (item._byname) { openSubByName(item['名称']); return; }
           subState.mode = 'item'; subState.item = item; renderSub();
         };
       });
@@ -477,5 +546,5 @@
   window.addEventListener('resize', syncTopH);
   window.addEventListener('orientationchange', syncTopH);
 
-  (async () => { await loadIndex(); buildTabs(); buildHero(); await renderAll(); syncTopH(); onScroll(); })();
+  (async () => { await loadIndex(); buildTabs(); buildHero(); resetDetail(); await renderAll(); syncTopH(); onScroll(); })();
 })();

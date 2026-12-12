@@ -103,53 +103,73 @@ const DATASETS = [
   { file: 'clothes', cat: '[[分类:服饰]]', props: ['名称','稀有度','类别','类型','细分','颜色','材质','风格','获得途径','相关友邻','售价','万象收藏'] },
 ];
 
+async function indexCounts() {
+  const counts: Record<string, number> = {};
+  for await (const path of new Bun.Glob('data/*.json').scan('.')) {
+    const file = path.split('/').pop()!.replace(/\.json$/, '');
+    if (file === 'index') continue;
+    try {
+      const j: unknown = await Bun.file(path).json();
+      if (j && typeof j === 'object' && 'items' in j && Array.isArray(j.items)) counts[file] = j.items.length;
+    } catch (e) {
+      process.stderr.write(`count ${file} failed ${e}\n`);
+    }
+  }
+  return counts;
+}
+
 async function main() {
   const only = process.argv[2];
+  const picked = only ? DATASETS.filter((d) => d.file === only) : DATASETS;
+  if (only && !picked.length && only !== 'neighbors') throw new Error(`unknown dataset: ${only}`);
   const out: Record<string, any[]> = {};
-  if (!only || only === 'neighbors') {
-    // 仅补友邻时跳过其它数据集
-  }
-  for (const d of DATASETS) {
-    if (only === 'neighbors') break;
+  for (const d of picked) {
     const rows = (await ask(d.cat, d.props)).filter((r) => r['名称']);
     const seen = new Set<string>();
     out[d.file] = rows.filter((r) => (seen.has(r['名称']) ? false : seen.add(r['名称'])));
     process.stderr.write(`${d.file}: ${out[d.file].length}\n`);
-    await sleep(1500);
+    await sleep(only ? 500 : 1500);
+  }
+  if (only && picked[0] && out[only]?.length === 0) {
+    process.stderr.write(`warning: ${picked[0].cat} returned 0 rows; upstream category may be empty\n`);
   }
 
-  const neighbors: any[] = [];
-  const list = await ask('[[分类:友邻]]', ['名称', '生日']);
-  for (const row of list) {
-    const name = row['名称'];
-    if (!name) continue;
-    const f = fields(await wikitext(name));
-    if (!f['名称']) continue;
-    const pick = (k: string) => (f[k] ? f[k].replace(/<br\s*\/?>/g, '\n').trim() : null);
-    neighbors.push({
-      id: name,
-      名称: f['名称'],
-      英文名: pick('英文名'),
-      职业: pick('职业'),
-      星系: pick('星系'),
-      标语: pick('标语'),
-      介绍: pick('介绍'),
-      生日: pick('生日'),
-      日语CV: pick('日文CV'),
-      喜爱: pick('喜爱'),
-      好感: pick('好感'),
-      反感: pick('反感'),
-      亲密度: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => pick(`亲密度${i}`)).filter(Boolean),
-    });
-    process.stderr.write(`neighbor ${name}\n`);
-    await sleep(600);
+  if (!only || only === 'neighbors') {
+    const neighbors: any[] = [];
+    const list = await ask('[[分类:友邻]]', ['名称', '生日']);
+    for (const row of list) {
+      const name = row['名称'];
+      if (!name) continue;
+      const f = fields(await wikitext(name));
+      if (!f['名称']) continue;
+      const pick = (k: string) => (f[k] ? f[k].replace(/<br\s*\/?>/g, '\n').trim() : null);
+      neighbors.push({
+        id: name,
+        名称: f['名称'],
+        英文名: pick('英文名'),
+        职业: pick('职业'),
+        星系: pick('星系'),
+        标语: pick('标语'),
+        介绍: pick('介绍'),
+        生日: pick('生日'),
+        日语CV: pick('日文CV'),
+        喜爱: pick('喜爱'),
+        好感: pick('好感'),
+        反感: pick('反感'),
+        亲密度: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => pick(`亲密度${i}`)).filter(Boolean),
+      });
+      process.stderr.write(`neighbor ${name}\n`);
+      await sleep(600);
+    }
+    out.neighbors = neighbors;
   }
-  out.neighbors = neighbors;
 
   const allNames = new Set<string>();
   for (const [k, rows] of Object.entries(out)) {
     if (k === 'neighbors') continue;
-    for (const r of rows) allNames.add(r['名称']);
+    for (const r of rows) {
+      allNames.add(r['名称']);
+    }
   }
   process.stderr.write(`icons for ${allNames.size} items\n`);
   const iconMap = await icons([...allNames]);
@@ -163,7 +183,8 @@ async function main() {
     const items = rows.map((r) => ({ ...r, icon: iconMap[r['名称']] ?? null }));
     await Bun.write(`data/${k}.json`, JSON.stringify({ meta, items }));
   }
-  await Bun.write('data/index.json', JSON.stringify({ meta, counts: meta.counts }));
-  console.log(JSON.stringify(meta.counts, null, 2));
+  const counts = await indexCounts();
+  await Bun.write('data/index.json', JSON.stringify({ meta: { ...meta, counts }, counts }));
+  console.log(JSON.stringify(counts, null, 2));
 }
 main();
