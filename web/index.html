@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F5F1E6">
+<meta name="theme-color" content="#F2ECDD">
 <title>谷地档案 · 星布谷地图鉴</title>
 <meta name="description" content="星布谷地图鉴速查：植物、生物、食物、家具、服饰与友邻喜好，一搜即得。">
 <link rel="stylesheet" href="/style.css">
@@ -11,7 +11,7 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <div class="brand">
+    <div class="brand" id="brand">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text"><b>谷地档案</b><i>GLADE INDEX</i></span>
     </div>
@@ -26,6 +26,13 @@
 </header>
 
 <main class="wrap">
+  <section class="hero" id="hero">
+    <h1 class="serif">居谷地，见<em>繁星</em>。</h1>
+    <p>星布谷地的随身图鉴：作物、鱼虫、菜谱、家具、服饰与友邻喜好，全部来自玩家共建的 BWIKI，一搜即得。</p>
+  </section>
+
+  <section class="cat-cards" id="catCards" aria-label="分类概览"></section>
+
   <section class="filters" id="filters">
     <div class="fgroup" id="rarity" role="group" aria-label="稀有度"></div>
     <div class="fgroup right">
@@ -37,12 +44,12 @@
   <div class="hint" id="hint"></div>
 
   <section class="layout">
-    <div class="list" id="list" aria-live="polite"></div>
+    <div class="grid" id="list" aria-live="polite"></div>
     <aside class="detail" id="detail" aria-live="polite">
       <div class="d-empty">
-        <span class="d-glyph" aria-hidden="true"></span>
+        <span class="d-glyph" aria-hidden="true">✿</span>
         <p>点任意条目查看详情</p>
-        <small>数据来自 BWIKI 玩家共建，非官方</small>
+        <small>数据来自 BWIKI 玩家共建，非官方<br>每条详情可回溯原文</small>
       </div>
     </aside>
   </section>
