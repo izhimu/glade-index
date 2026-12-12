@@ -15,6 +15,10 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text"><b>谷地档案</b><i>GLADE INDEX</i></span>
     </div>
+    <nav class="top-nav" aria-label="主导航">
+      <button id="navCatalog" type="button" aria-current="page">图鉴</button>
+      <button id="navHybrid" type="button" aria-current="false">杂交</button>
+    </nav>
     <div class="search" role="search">
       <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
       <input id="q" type="search" placeholder="搜植物、鱼、菜谱、家具、友邻…" autocomplete="off" spellcheck="false" aria-label="搜索图鉴">
@@ -25,7 +29,76 @@
   <nav class="cats" id="cats" role="tablist" aria-label="分类"></nav>
 </header>
 
-<main class="wrap">
+<main class="wrap" data-view="catalog">
+  <section class="hyb-page" id="hybPage" hidden>
+    <header class="hyb-page-head">
+      <h1 class="serif">花卉杂交计算器</h1>
+      <p>选两个亲本看子代，或反查某朵花从哪两朵花配出来。</p>
+    </header>
+    <div class="hyb-card">
+      <div class="hyb-tabs" role="tablist" aria-label="杂交计算器">
+        <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybPanePair">配亲本</button>
+        <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-selected="false" aria-controls="hybPaneSrc">查来源</button>
+      </div>
+      <div class="hyb-pane" id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
+        <div class="hyb-picks">
+          <label for="hybA">亲本 A<select id="hybA"></select></label>
+          <span class="hyb-plus" aria-hidden="true">+</span>
+          <label for="hybB">亲本 B<select id="hybB"></select></label>
+        </div>
+        <div class="hyb-parents" id="hybParents"></div>
+        <div class="hyb-result" id="hybResult" aria-live="polite"></div>
+      </div>
+      <div class="hyb-pane" id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
+        <label class="hyb-src-pick" for="hybSrc">目标花<select id="hybSrc"></select></label>
+        <div class="hyb-combos" id="hybSrcList" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <section class="hyb-forms" aria-labelledby="hybFormsTitle">
+      <h2 id="hybFormsTitle">种植阵型示意</h2>
+      <div class="form-cards">
+        <article class="form-card">
+          <div class="form-grid" role="img" aria-label="两色棋盘格：A B A / B A B / A B A">
+            <i class="fg a">A</i><i class="fg b">B</i><i class="fg a">A</i>
+            <i class="fg b">B</i><i class="fg a">A</i><i class="fg b">B</i>
+            <i class="fg a">A</i><i class="fg b">B</i><i class="fg a">A</i>
+          </div>
+          <h3>两色棋盘格<span>异色杂交</span></h3>
+          <p>A、B 为同种不同色，八格相邻即可</p>
+        </article>
+        <article class="form-card">
+          <div class="form-grid" role="img" aria-label="四角加中心：四角 A、中心 B、其余留空">
+            <i class="fg a">A</i><i class="fg e"></i><i class="fg a">A</i>
+            <i class="fg e"></i><i class="fg b">B</i><i class="fg e"></i>
+            <i class="fg a">A</i><i class="fg e"></i><i class="fg a">A</i>
+          </div>
+          <h3>四角 + 中心<span>异色杂交</span></h3>
+          <p>中心 B 只与四角 A 相邻，适合小面积</p>
+        </article>
+        <article class="form-card">
+          <div class="form-grid" role="img" aria-label="同色自交：九格全 B">
+            <i class="fg b">B</i><i class="fg b">B</i><i class="fg b">B</i>
+            <i class="fg b">B</i><i class="fg b">B</i><i class="fg b">B</i>
+            <i class="fg b">B</i><i class="fg b">B</i><i class="fg b">B</i>
+          </div>
+          <h3>同色自交</h3>
+          <p>同色同种集中，触发自交</p>
+        </article>
+      </div>
+      <div class="hyb-rules">
+        <h3>规则速记</h3>
+        <ul>
+          <li>只有同种、同品质的花才能配对，子代升一档</li>
+          <li>以花为中心八格内有可配对的花即成立</li>
+          <li>必须浇水；好友浇水出花概率更高</li>
+          <li>蓝色品质每日新增上限 10 朵</li>
+          <li>采集退化：蓝 7 次 / 紫 6 次 / 金 5 次后退回普通色</li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
   <section class="hero" id="hero">
     <h1 class="serif">居谷地，见<em>繁星</em>。</h1>
     <p>星布谷地的随身图鉴：作物、鱼虫、菜谱、家具、服饰、材料、小栖地与友邻喜好，全部来自玩家共建资料，一搜即得。</p>
@@ -36,7 +109,6 @@
   <section class="filters" id="filters">
     <div class="fgroup" id="rarity" role="group" aria-label="稀有度"></div>
     <div class="fgroup right">
-      <button id="hybBtn" class="hyb-btn" type="button" aria-haspopup="dialog" aria-controls="hyb">✿ 杂交</button>
       <label class="sel"><span>排序</span><select id="sort"></select></label>
       <label class="sel"><span>筛选</span><select id="type"></select></label>
     </div>
@@ -52,7 +124,6 @@
       <div class="d-empty">
         <span class="d-glyph" aria-hidden="true">✿</span>
         <p>点任意条目查看详情</p>
-        <small>数据来自 BWIKI 玩家共建，非官方<br>每条详情可回溯原文</small>
       </div>
     </aside>
     <aside class="detail sub" id="detail2" aria-live="polite" aria-hidden="true"></aside>
@@ -62,33 +133,6 @@
 <footer class="foot">
   <span id="updated"></span>
 </footer>
-
-<div class="hyb" id="hyb" hidden>
-  <div class="hyb-mask" id="hybMask"></div>
-  <div class="hyb-card" role="dialog" aria-modal="true" aria-labelledby="hybTitle">
-    <div class="hyb-head">
-      <h2 id="hybTitle">花卉杂交计算器</h2>
-      <button class="hyb-x" id="hybX" type="button" aria-label="关闭">×</button>
-    </div>
-    <div class="hyb-tabs" role="tablist" aria-label="杂交计算器">
-      <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybPanePair">配亲本</button>
-      <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-selected="false" aria-controls="hybPaneSrc">查来源</button>
-    </div>
-    <div class="hyb-pane" id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
-      <div class="hyb-picks">
-        <label for="hybA">亲本 A<select id="hybA"></select></label>
-        <span class="hyb-plus" aria-hidden="true">+</span>
-        <label for="hybB">亲本 B<select id="hybB"></select></label>
-      </div>
-      <div class="hyb-parents" id="hybParents"></div>
-      <div class="hyb-result" id="hybResult" aria-live="polite"></div>
-    </div>
-    <div class="hyb-pane" id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
-      <label class="hyb-src-pick" for="hybSrc">花<select id="hybSrc"></select></label>
-      <div class="hyb-combos" id="hybSrcList" aria-live="polite"></div>
-    </div>
-  </div>
-</div>
 
 <script src="/app.js"></script>
 </body>

@@ -233,20 +233,23 @@ button,select,input{font:inherit;color:inherit}
   .sel span{display:none}
 }
 
-/* 花卉杂交计算器 */
-body.hyb-open{overflow:hidden}
-.hyb-btn{height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink);cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:border-color .2s ease,background-color .2s ease,box-shadow .22s ease}
-.hyb-btn:hover{border-color:#D3C8AC;background:#fff}
-.hyb-btn:focus-visible,.hyb-x:focus-visible,.hyb-tab:focus-visible,.hyb-use:focus-visible,.hyb-link:focus-visible,.hyb-src-btn:focus-visible,.chip.hyb-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 顶部主导航 */
+.top-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:3px;border:1px solid var(--line);border-radius:12px;background:rgba(252,250,242,.8)}
+.top-nav button{height:30px;padding:0 13px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .18s ease,background-color .22s ease}
+.top-nav button:hover{color:var(--ink)}
+.top-nav button[aria-current="page"]{background:var(--ink);color:#F6F2E4}
+.top-nav button:focus-visible,.hyb-tab:focus-visible,.hyb-use:focus-visible,.hyb-link:focus-visible,.hyb-src-btn:focus-visible,.chip.hyb-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.hyb{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
-.hyb[hidden]{display:none}
-.hyb-mask{position:absolute;inset:0;background:rgba(18,30,24,.46);backdrop-filter:blur(8px) saturate(120%);-webkit-backdrop-filter:blur(8px) saturate(120%)}
-.hyb-card{position:relative;z-index:1;width:100%;max-width:640px;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px rgba(20,35,28,.32);padding:18px 20px 22px}
-.hyb-head{display:flex;align-items:center;gap:10px}
-.hyb-head h2{margin:0;font-size:17px;letter-spacing:.01em}
-.hyb-x{margin-left:auto;border:1px solid rgba(20,35,28,.14);background:rgba(255,255,255,.85);width:30px;height:30px;border-radius:50%;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
-.hyb-tabs{display:inline-flex;gap:4px;padding:3px;margin:12px 0 14px;border:1px solid var(--line);border-radius:11px;background:rgba(252,250,242,.8)}
+/* 杂交独立页 */
+.wrap[data-view="hybrid"]>.hero,.wrap[data-view="hybrid"]>.cat-cards,.wrap[data-view="hybrid"]>.filters,.wrap[data-view="hybrid"]>.hint,.wrap[data-view="hybrid"]>.layout,.wrap[data-view="hybrid"]>.scrim{display:none}
+body[data-view="hybrid"] .cats,body:has(.wrap[data-view="hybrid"]) .cats{display:none}
+.hyb-page{max-width:1000px;margin:0 auto;padding:24px 0 30px}
+.hyb-page[hidden]{display:none}
+.hyb-page-head{padding:6px 2px 18px}
+.hyb-page-head h1{margin:0;font-size:clamp(22px,2.8vw,30px);letter-spacing:.02em;font-weight:700;line-height:1.2}
+.hyb-page-head p{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:56ch}
+.hyb-card{width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);padding:18px 20px 22px}
+.hyb-tabs{display:inline-flex;gap:4px;padding:3px;margin:0 0 14px;border:1px solid var(--line);border-radius:11px;background:rgba(252,250,242,.8)}
 .hyb-tab{height:30px;padding:0 14px;border:0;border-radius:8px;background:transparent;font-size:12.5px;color:var(--muted);cursor:pointer}
 .hyb-tab[aria-selected="true"]{background:var(--ink);color:#F6F2E4}
 
@@ -281,6 +284,24 @@ body.hyb-open{overflow:hidden}
 .hyb-combo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .hyb-combo .hyb-plus{padding:0}
 
+/* 种植阵型示意 */
+.hyb-forms{max-width:1000px;margin:26px 0 0}
+.hyb-forms h2{margin:0 0 12px;font-size:16px;font-weight:700;letter-spacing:.01em}
+.form-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.form-card{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow-s);padding:16px 14px}
+.form-grid{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:6px}
+.fg{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:700;color:#22303A}
+.fg.a{background:#8AB4FF}
+.fg.b{background:#E9A8C0}
+.fg.e{border:1.5px dashed #CFC5A9;background:rgba(255,255,255,.55)}
+.form-card h3{margin:0;font-size:14px;font-weight:680}
+.form-card h3 span{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.form-card p{margin:0;font-size:12px;line-height:1.6;color:var(--muted)}
+.hyb-rules{margin:14px 0 0;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow-s);padding:14px 18px 16px}
+.hyb-rules h3{margin:0 0 8px;font-size:12px;font-weight:650;letter-spacing:.1em;color:var(--muted)}
+.hyb-rules ul{margin:0;padding-left:18px;font-size:13px;line-height:1.9}
+@media (max-width:720px){.form-cards{grid-template-columns:minmax(0,1fr)}}
+
 /* 详情里的杂交区块 */
 .hyb-rows{display:flex;flex-direction:column;gap:6px}
 .hyb-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -292,8 +313,14 @@ body.hyb-open{overflow:hidden}
 @media (max-width:640px){
   .fgroup.right .sel{flex:1 1 0;min-width:0}
   .fgroup.right .sel select{width:100%}
-  .hyb{padding:0;align-items:flex-end}
-  .hyb-card{max-width:none;max-height:88vh;border:0;border-radius:26px 26px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .top-nav{padding:2px;border-radius:10px;gap:2px}
+  .top-nav button{height:28px;padding:0 8px;font-size:12.5px}
+  .brand-text b{font-size:15px}
+  .s-kbd{display:none}
+  .search input{padding:0 38px 0 40px}
+  .s-clear{right:8px}
+  .brand-text{display:none}
+  .hyb-card{padding:16px}
   .hyb-picks{grid-template-columns:minmax(0,1fr);gap:8px}
   .hyb-picks .hyb-plus{display:none}
   .hyb-combo{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}

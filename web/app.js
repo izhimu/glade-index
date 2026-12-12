@@ -31,7 +31,7 @@
     ? `<img class="${cls || ''}" src="${esc(it.icon)}" alt="" width="78" height="78" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">`
     : `<span class="ph">${esc(String(it['名称'] || '?').slice(0, 1))}</span>`;
 
-  const state = { cat: 'plants', q: '', rarity: 0, sort: 'name', type: '', shown: window.matchMedia('(max-width:640px)').matches ? 24 : 40, sel: null, _builtFor: '', _builtCount: -1 };
+  const state = { cat: 'plants', q: '', rarity: 0, sort: 'name', type: '', shown: window.matchMedia('(max-width:640px)').matches ? 24 : 40, sel: null, view: 'catalog', _builtFor: '', _builtCount: -1 };
   const cache = {};
   let meta = null;
   let renderSeq = 0;
@@ -362,12 +362,12 @@
 
   function bindHybDetail(node) {
     node.querySelectorAll('.chip.hyb-chip').forEach((chip) => {
-      const go = (e) => { e.stopPropagation(); openHyb({ tab: 'pair', a: chip.dataset.hyb }); };
+      const go = (e) => { e.stopPropagation(); gotoHybrid({ tab: 'pair', a: chip.dataset.hyb }); };
       chip.onclick = go;
       chip.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } };
     });
     const srcBtn = node.querySelector('.hyb-src-btn');
-    if (srcBtn) srcBtn.onclick = (e) => { e.stopPropagation(); openHyb({ tab: 'src', src: srcBtn.dataset.src }); };
+    if (srcBtn) srcBtn.onclick = (e) => { e.stopPropagation(); gotoHybrid({ tab: 'src', src: srcBtn.dataset.src }); };
   }
 
   function bindTagChips(node) {
@@ -618,7 +618,7 @@
   // ---- 花卉杂交计算器 ----
   // 「杂交组合」：多条用「、」分隔，每条 `亲本A+亲本B`
   const parseCombos = (v) => String(v || '').split('、').map((s) => s.split('+').map((x) => x.trim()).filter(Boolean)).filter((p) => p.length === 2);
-  const hyb = { data: null, idx: null, open: false, trigger: null, tab: 'pair', a: '蓝月季', b: '粉月季', src: '' };
+  const hyb = { data: null, idx: null, tab: 'pair', a: '蓝月季', b: '粉月季', src: '' };
   const pairKey = (a, b) => [a, b].sort().join('\u0001');
   // 子代→组合[]、无序亲本对→子代[]；ensureAll 后构建一次并缓存
   const hybIndex = () => hyb.idx || (hyb.idx = ensureAll().then(() => {
@@ -700,14 +700,10 @@
     $('#hybPaneSrc').hidden = tab !== 'src';
   }
   function openHyb(opts = {}) {
-    hyb.trigger = document.activeElement;
-    hyb.open = true;
     if (opts.tab) hyb.tab = opts.tab;
     if (opts.a) hyb.a = opts.a;
     if (opts.b) hyb.b = opts.b;
     if (opts.src) hyb.src = opts.src;
-    $('#hyb').hidden = false;
-    document.body.classList.add('hyb-open');
     setHybTab(hyb.tab);
     const ready = (data) => {
       hyb.data = data;
@@ -719,7 +715,7 @@
       $('#hybA').value = hyb.a; $('#hybB').value = hyb.b;
       if (!data.byChild.has(hyb.src)) hyb.src = data.withCombo[0]?.['名称'] || '';
       renderHybParents(); renderHybResult(); syncHybSrc();
-      if (hyb.open) (hyb.tab === 'src' ? $('#hybSrc') : $('#hybA')).focus();
+      if (state.view === 'hybrid') (hyb.tab === 'src' ? $('#hybSrc') : $('#hybA')).focus();
     };
     if (hyb.data) ready(hyb.data);
     else {
@@ -729,19 +725,46 @@
       hybIndex().then(ready);
     }
   }
-  function closeHyb() {
-    if (!hyb.open) return;
-    hyb.open = false;
-    $('#hyb').hidden = true;
-    document.body.classList.remove('hyb-open');
-    const t = hyb.trigger;
-    if (t && document.contains(t) && typeof t.focus === 'function') t.focus();
+
+  // ---- 视图切换：图鉴 / 杂交独立页 ----
+  let catScrollY = 0;
+  // 离开图鉴前收起移动端详情抽屉/二级抽屉，保留已选条目
+  function parkDetail() {
+    if ($('#detail2').classList.contains('open')) closeSub();
+    clearTimeout(closingTimer);
+    $('#detail').classList.remove('open', 'closing');
+    document.body.classList.remove('sheet-open');
+    $('#scrim').classList.remove('on');
   }
+  function showView(view, opts = {}) {
+    document.querySelector('.wrap').dataset.view = view;
+    document.body.dataset.view = view;
+    if (state.view === view) return;
+    const hybrid = view === 'hybrid';
+    if (hybrid) { catScrollY = window.scrollY; parkDetail(); }
+    state.view = view;
+    $('#hybPage').hidden = !hybrid;
+    $('#navCatalog').setAttribute('aria-current', hybrid ? 'false' : 'page');
+    $('#navHybrid').setAttribute('aria-current', hybrid ? 'page' : 'false');
+    if (hybrid) {
+      if (location.hash !== '#hybrid') location.hash = 'hybrid';
+      openHyb(opts);
+      window.scrollTo(0, 0);
+    } else {
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      renderAll().then(() => window.scrollTo(0, catScrollY));
+    }
+  }
+  const gotoHybrid = (opts) => { if (state.view === 'hybrid') openHyb(opts); else showView('hybrid', opts); };
+  window.addEventListener('hashchange', () => {
+    const want = location.hash === '#hybrid' ? 'hybrid' : 'catalog';
+    if (want !== state.view) showView(want);
+  });
+
   // 「查来源」的 select 标签文案
   { const lb = $('#hybSrc').closest('label'); const tn = lb && [...lb.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) tn.textContent = '目标花'; }
-  $('#hybBtn').onclick = () => openHyb();
-  $('#hybX').onclick = closeHyb;
-  $('#hybMask').onclick = closeHyb;
+  $('#navCatalog').onclick = () => showView('catalog');
+  $('#navHybrid').onclick = () => showView('hybrid');
   $('#hybTabPair').onclick = () => setHybTab('pair');
   $('#hybTabSrc').onclick = () => setHybTab('src');
   $('#hybA').onchange = (e) => { hyb.a = e.target.value; renderHybParents(); renderHybResult(); };
@@ -759,7 +782,7 @@
   $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') { if (hyb.open) closeHyb(); else if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail(); }
+    if (e.key === 'Escape') { if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail(); }
   });
   $('#scrim').addEventListener('click', closeDetail);
   $('#detail').addEventListener('click', (e) => {
@@ -782,5 +805,5 @@
   window.addEventListener('resize', syncTopH);
   window.addEventListener('orientationchange', syncTopH);
 
-  (async () => { await loadIndex(); buildTabs(); buildHero(); resetDetail(); await renderAll(); syncTopH(); onScroll(); })();
+  (async () => { await loadIndex(); buildTabs(); buildHero(); resetDetail(); await renderAll(); syncTopH(); onScroll(); if (location.hash === '#hybrid') showView('hybrid'); })();
 })();
