@@ -146,11 +146,10 @@
     n.style.setProperty('--c', c.color);
     n.style.setProperty('--rc', rar ? rar[2] : '#DCD6C5');
     n.innerHTML = `
-      <span class="rarline"></span>
       <div class="thumb">${icon(it)}</div>
       <h3>${esc(it['名称'])}</h3>
       <div class="sub">${esc(sub || c.name)}</div>
-      <div class="foot">${it['售价'] ? `<span class="price">${esc(it['售价'])}<small>碎钱</small></span>` : '<span></span>'}${it['编号'] ? `<span class="no">#${esc(it['编号'])}</span>` : ''}</div>`;
+      <div class="c-foot">${it['售价'] ? `<span class="price">${esc(it['售价'])}<small>碎钱</small></span>` : '<span></span>'}${it['编号'] ? `<span class="no">#${esc(it['编号'])}</span>` : ''}</div>`;
     n.onclick = () => select(it, n);
     n.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(it, n); } };
     return n;
@@ -222,6 +221,14 @@
     }
   }
 
+  function closeDetail() {
+    const d = $('#detail');
+    d.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+    state.sel = null;
+    document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
+    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 玩家共建，非官方<br>每条详情可回溯原文</small></div>';
+  }
   function renderDetail(it) {
     const c = catOf(it._cat);
     const rar = rarOf(it['稀有度']);
@@ -270,7 +277,7 @@
       rel.innerHTML = relItems.map((x) => `<div class="rel" data-n="${esc(x['名称'])}"><div class="rimg">${icon(x)}</div><span>${esc(x['名称'])}</span></div>`).join('');
       rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const t = relItems.find((x) => x['名称'] === n.dataset.n); if (t) select(t, null); }; });
     }
-    $('#detail').querySelector('.d-close').onclick = () => { $('#detail').classList.remove('open'); document.body.classList.remove('sheet-open'); };
+    $('#detail').querySelector('.d-close').onclick = (e) => { e.stopPropagation(); closeDetail(); };
   }
 
   let t = null;
@@ -284,10 +291,10 @@
   $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = 60; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') { $('#detail').classList.remove('open'); document.body.classList.remove('sheet-open'); }
+    if (e.key === 'Escape') closeDetail();
   });
   $('#detail').addEventListener('click', (e) => {
-    if (e.target === $('#detail') && window.matchMedia('(max-width:1080px)').matches) { $('#detail').classList.remove('open'); document.body.classList.remove('sheet-open'); }
+    if (e.target === $('#detail') && window.matchMedia('(max-width:1080px)').matches) closeDetail();
   });
 
   (async () => { await loadIndex(); buildTabs(); buildHero(); await renderAll(); })();
