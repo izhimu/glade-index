@@ -318,5 +318,12 @@
     if (e.target === $('#detail') && window.matchMedia('(max-width:1080px)').matches) closeDetail();
   });
 
-  (async () => { await loadIndex(); buildTabs(); buildHero(); await renderAll(); })();
+  function syncTopH() {
+    const h = document.querySelector('.top')?.offsetHeight || 72;
+    document.documentElement.style.setProperty('--top-h', h + 'px');
+  }
+  window.addEventListener('resize', syncTopH);
+  window.addEventListener('orientationchange', syncTopH);
+
+  (async () => { await loadIndex(); buildTabs(); buildHero(); await renderAll(); syncTopH(); })();
 })();
