@@ -149,9 +149,10 @@ button,select,input{font:inherit;color:inherit}
   .layout{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .cat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .detail{position:fixed;inset:0;z-index:80;border-radius:0;overflow-y:auto;overflow-x:hidden;background:var(--card);overscroll-behavior:contain;
+  .detail{position:fixed;inset:0;z-index:80;border-radius:0;overflow-y:auto;overflow-x:hidden;background:var(--card);overscroll-behavior:contain;transition:transform .32s cubic-bezier(.2,.85,.2,1),opacity .32s ease;
     transform:translateY(104%);transition:transform .3s cubic-bezier(.2,.85,.2,1);padding-bottom:env(safe-area-inset-bottom)}
   .detail.open{transform:none}
+  .detail.closing{transform:translateY(102%);opacity:.55}
   .detail .d-band{padding-top:calc(22px + env(safe-area-inset-top,0px))}
   .detail .d-body{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   .d-empty{display:none}

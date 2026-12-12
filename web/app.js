@@ -216,18 +216,30 @@
     else markSelected();
     renderDetail(it);
     if (window.matchMedia('(max-width:1080px)').matches) {
+      clearTimeout(closingTimer);
+      $('#detail').classList.remove('closing');
       $('#detail').classList.add('open');
       document.body.classList.add('sheet-open');
     }
   }
 
-  function closeDetail() {
+  let closingTimer = null;
+  function resetDetail() {
     const d = $('#detail');
-    d.classList.remove('open');
-    document.body.classList.remove('sheet-open');
     state.sel = null;
     document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
     d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✿</span><p>点任意条目查看详情</p><small>数据来自 BWIKI 玩家共建，非官方<br>每条详情可回溯原文</small></div>';
+  }
+  function closeDetail() {
+    const d = $('#detail');
+    if (!d.classList.contains('open')) { resetDetail(); return; }
+    clearTimeout(closingTimer);
+    d.classList.add('closing');
+    closingTimer = setTimeout(() => {
+      d.classList.remove('open', 'closing');
+      document.body.classList.remove('sheet-open');
+      resetDetail();
+    }, 320);
   }
   function renderDetail(it) {
     const c = catOf(it._cat);
@@ -278,6 +290,12 @@
       rel.querySelectorAll('.rel').forEach((n) => { n.onclick = () => { const t = relItems.find((x) => x['名称'] === n.dataset.n); if (t) select(t, null); }; });
     }
     $('#detail').querySelector('.d-close').onclick = (e) => { e.stopPropagation(); closeDetail(); };
+    const band = $('#detail').querySelector('.d-band');
+    if (band) band.addEventListener('click', (e) => {
+      if (e.target.closest('a,button')) return;
+      const blank = e.target === band || e.target.classList.contains('d-head');
+      if (blank && window.matchMedia('(max-width:1080px)').matches) closeDetail();
+    });
   }
 
   let t = null;
