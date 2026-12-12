@@ -318,12 +318,21 @@
     if (e.target === $('#detail') && window.matchMedia('(max-width:1080px)').matches) closeDetail();
   });
 
+  function onScroll() {
+    const f = document.querySelector('.filters');
+    if (!f) return;
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 72;
+    const r = f.getBoundingClientRect();
+    f.classList.toggle('stuck', r.top <= top + 1 && window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
   function syncTopH() {
     const h = document.querySelector('.top')?.offsetHeight || 72;
     document.documentElement.style.setProperty('--top-h', h + 'px');
+    onScroll();
   }
   window.addEventListener('resize', syncTopH);
   window.addEventListener('orientationchange', syncTopH);
 
-  (async () => { await loadIndex(); buildTabs(); buildHero(); await renderAll(); syncTopH(); })();
+  (async () => { await loadIndex(); buildTabs(); buildHero(); await renderAll(); syncTopH(); onScroll(); })();
 })();
