@@ -18,6 +18,7 @@
     <nav class="top-nav" aria-label="主导航">
       <button id="navCatalog" type="button" aria-current="page">图鉴</button>
       <button id="navHybrid" type="button" aria-current="false">杂交</button>
+      <button id="navStarsea" type="button" aria-current="false">星屿</button>
     </nav>
     <div class="search" role="search">
       <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
@@ -99,6 +100,21 @@
     </section>
   </section>
 
+  <section class="ss-page" id="starseaPage" hidden>
+    <header class="ss-head">
+      <h1 class="serif">星屿地图</h1>
+      <p id="ssSub"></p>
+    </header>
+    <div class="ss-tools">
+      <div class="ss-regions" id="ssRegions" role="group" aria-label="区域"></div>
+      <div class="ss-search" role="search">
+        <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input id="ssQ" type="search" placeholder="搜星屿或物产，如 碎石、独角仙" autocomplete="off" spellcheck="false" aria-label="搜索星屿">
+      </div>
+    </div>
+    <div class="ss-grid" id="ssGrid"></div>
+  </section>
+
   <section class="hero" id="hero">
     <h1 class="serif">居谷地，见<em>繁星</em>。</h1>
     <p>星布谷地的随身图鉴：作物、鱼虫、菜谱、家具、服饰、材料、小栖地与友邻喜好，全部来自玩家共建资料，一搜即得。</p>
@@ -144,6 +160,13 @@
   </div>
 </div>
 
+<div class="ss-picker" id="ssPicker" hidden role="dialog" aria-modal="true" aria-labelledby="ssTitle">
+  <div class="hp-mask" id="ssMask"></div>
+  <div class="hp-panel ss-panel" id="ssPanel" tabindex="-1">
+    <div class="ss-bar"><button class="ss-close" id="ssClose" type="button" aria-label="关闭">×</button></div>
+    <div class="ss-body" id="ssBody"></div>
+  </div>
+</div>
 <script src="/app.js"></script>
 </body>
 </html>

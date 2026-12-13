@@ -868,7 +868,218 @@
     }
   }
 
-  // ---- 视图切换：图鉴 / 杂交独立页 ----
+  // ---- 星屿地图 ----
+  // 存档：{starred:{id:true}, collected:{id:[物产名,…]}}；读写都要容错，坏数据一律重置
+  const SS_KEY = 'glade.starsea.v1';
+  const ssSave = { starred: {}, collected: {} };
+  const ss = { data: null, byId: new Map(), region: '', q: '', promise: null };
+  let ssOpenId = null;
+  let ssClosing = false;
+  let ssCloseTimer = null;
+
+  function ssPersist() {
+    try { localStorage.setItem(SS_KEY, JSON.stringify(ssSave)); } catch { /* 隐私模式/配额满：只丢这次写入 */ }
+  }
+  function ssLoad() {
+    let raw = null;
+    let j = null;
+    try { raw = localStorage.getItem(SS_KEY); j = raw == null ? null : JSON.parse(raw); } catch { j = null; }
+    const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    if (obj(j) && obj(j.starred) && obj(j.collected)) {
+      for (const [k, v] of Object.entries(j.starred)) if (v === true) ssSave.starred[k] = true;
+      for (const [k, v] of Object.entries(j.collected)) if (Array.isArray(v)) ssSave.collected[k] = v.filter((x) => typeof x === 'string');
+      return;
+    }
+    // 没存档就不动；存档存在但结构坏了则清空并写回，避免坏数据反复被读到
+    ssSave.starred = {}; ssSave.collected = {};
+    if (raw != null) ssPersist();
+  }
+  const ssIslet = (id) => ss.byId.get(String(id)) || null;
+  const ssHas = (id, name) => (ssSave.collected[id] || []).includes(name);
+  const ssCountOf = (it) => { let n = 0; for (const p of it.prods) if (ssHas(it.id, p.name)) n++; return n; };
+  const ssCardCount = (it) => `已标记 ${ssCountOf(it)}/${it.prods.length} 种物资`;
+  const ssDetailCount = (it) => `本屿已标记 ${ssCountOf(it)}/${it.prods.length}`;
+
+  function ensureStarsea() {
+    if (!ss.promise) {
+      ss.promise = fetch('/data/starsea.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+        const islets = (j.islets || []).map((it) => ({
+          id: String(it['编号']),
+          name: String(it['名称'] || ''),
+          region: String(it['区域'] || ''),
+          cover: it['插画'] || '',
+          prods: (it['特产'] || []).map((x) => ({ name: String(x['名称'] || ''), icon: x.icon || '' })),
+          creatures: (it['生物'] || []).map((x) => ({ name: String(x['名称'] || ''), icon: x.icon || '' })),
+        })).sort((a, b) => Number(a.id) - Number(b.id));
+        for (const it of islets) {
+          // 搜索命中：星屿名 + 特产名 + 生物名
+          it._s = [it.name, ...it.prods.map((p) => p.name), ...it.creatures.map((c) => c.name)].join(' ').toLowerCase();
+          ss.byId.set(it.id, it);
+        }
+        ss.data = { regions: (j.regions || []).map((r) => String(r.name || '')), islets };
+        return ss.data;
+      });
+    }
+    return ss.promise;
+  }
+
+  function renderSsRegions() {
+    const counts = new Map();
+    for (const it of ss.data.islets) counts.set(it.region, (counts.get(it.region) || 0) + 1);
+    const chips = [['', '全部', ss.data.islets.length], ...ss.data.regions.map((r) => [r, r, counts.get(r) || 0])];
+    $('#ssRegions').innerHTML = chips.map(([v, label, n]) => `<button class="ss-chip" type="button" data-r="${esc(v)}" aria-pressed="${String(ss.region === v)}">${esc(label)}<span class="n">${n}</span></button>`).join('');
+  }
+  function ssCardHTML(it) {
+    const on = !!ssSave.starred[it.id];
+    const icons = it.prods.slice(0, 5).map((p) => `<img src="${esc(p.icon)}" alt="" width="22" height="22" loading="lazy" decoding="async">`).join('');
+    const more = it.prods.length > 5 ? `<span class="ss-more">+${it.prods.length - 5}</span>` : '';
+    return `<article class="ss-card" data-id="${esc(it.id)}" role="button" tabindex="0" aria-label="${esc(it.name)}">
+      <div class="ss-cover">
+        <img src="${esc(it.cover)}" alt="" width="800" height="450" loading="lazy" decoding="async">
+        <span class="ss-region">${esc(it.region)}</span>
+        <button class="ss-star" type="button" data-ss-star="${esc(it.id)}" aria-pressed="${on}" aria-label="收藏 ${esc(it.name)}">${on ? '★' : '☆'}</button>
+        <div class="ss-name">${esc(it.name)}</div>
+      </div>
+      <div class="ss-meta">
+        <div class="ss-prods">${icons}${more}</div>
+        <div class="ss-count" data-ss-count="${esc(it.id)}">${ssCardCount(it)}</div>
+      </div>
+    </article>`;
+  }
+  function renderStarsea() {
+    if (!ss.data) return;
+    $('#ssSub').textContent = `${ss.data.islets.length} 座星屿 · ${ss.data.regions.length} 个区域 · 点开标记物资`;
+    renderSsRegions();
+    const q = ss.q.trim().toLowerCase();
+    const list = ss.data.islets.filter((it) => (!ss.region || it.region === ss.region) && (!q || it._s.includes(q)));
+    const grid = $('#ssGrid');
+    grid.innerHTML = list.length ? list.map(ssCardHTML).join('') : '<div class="ss-empty">没有匹配的星屿，换个关键词试试</div>';
+    grid.querySelectorAll('.ss-card').forEach((card) => {
+      const star = card.querySelector('[data-ss-star]');
+      star.onclick = (e) => { e.stopPropagation(); ssToggleStar(star.dataset.ssStar); };
+      card.onclick = () => ssOpenDetail(card.dataset.id);
+      card.onkeydown = (e) => { if (e.target !== card) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ssOpenDetail(card.dataset.id); } };
+    });
+  }
+
+  // 只改受影响的节点：勾选/收藏不重新渲染整页
+  function ssSync(id) {
+    const it = ssIslet(id);
+    if (!it) return;
+    const on = !!ssSave.starred[id];
+    document.querySelectorAll(`[data-ss-count="${id}"]`).forEach((n) => { n.textContent = ssCardCount(it); });
+    document.querySelectorAll(`[data-ss-dcount="${id}"]`).forEach((n) => { n.textContent = ssDetailCount(it); });
+    document.querySelectorAll(`[data-ss-star="${id}"]`).forEach((n) => {
+      n.setAttribute('aria-pressed', String(on));
+      n.textContent = n.classList.contains('ss-fav') ? (on ? '★ 已收藏' : '☆ 收藏') : (on ? '★' : '☆');
+    });
+  }
+  function ssToggleStar(id) {
+    if (ssSave.starred[id]) delete ssSave.starred[id]; else ssSave.starred[id] = true;
+    ssPersist();
+    ssSync(id);
+  }
+  function ssToggleCollected(id, name, row) {
+    if (!ssIslet(id)) return;
+    const list = ssSave.collected[id] || [];
+    const i = list.indexOf(name);
+    if (i >= 0) list.splice(i, 1); else list.push(name);
+    if (list.length) ssSave.collected[id] = list; else delete ssSave.collected[id];
+    ssPersist();
+    const on = i < 0;
+    if (row) { row.classList.toggle('on', on); row.setAttribute('aria-checked', String(on)); }
+    ssSync(id);
+  }
+
+  function ssDetailHTML(it) {
+    const on = !!ssSave.starred[it.id];
+    const rows = it.prods.map((p) => {
+      const got = ssHas(it.id, p.name);
+      return `<button class="ss-prod${got ? ' on' : ''}" type="button" role="checkbox" aria-checked="${got}" data-n="${esc(p.name)}"><img src="${esc(p.icon)}" alt="" width="34" height="34" decoding="async"><span class="ss-prod-name">${esc(p.name)}</span><i class="ss-box" aria-hidden="true"></i></button>`;
+    }).join('');
+    const creatures = it.creatures.slice(0, 24).map((c) => `<span class="ss-cre"><img src="${esc(c.icon)}" alt="" width="20" height="20" loading="lazy" decoding="async">${esc(c.name)}</span>`).join('');
+    return `<div class="ss-d-cover"><img src="${esc(it.cover)}" alt="" width="800" height="450" decoding="async"></div>
+      <div class="ss-d-head">
+        <div class="ss-d-title"><h2 id="ssTitle">${esc(it.name)}</h2><span class="ss-tag">${esc(it.region)}</span></div>
+        <button class="ss-fav" type="button" data-ss-star="${esc(it.id)}" aria-pressed="${on}">${on ? '★ 已收藏' : '☆ 收藏'}</button>
+      </div>
+      <section class="ss-block"><h3>特产 · 点一下标记已采集</h3><div class="ss-prod-list">${rows}</div></section>
+      <section class="ss-block"><h3>生物</h3><div class="ss-cre-list">${creatures}</div></section>
+      <div class="ss-d-foot" data-ss-dcount="${esc(it.id)}">${ssDetailCount(it)}</div>`;
+  }
+
+  // 面板开合与杂交选择器同一套：hp-in 进场、hp-closing 退场，结束后置 hidden
+  const ssCloseMs = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 10 : 210);
+  function ssShowModal() {
+    const pk = $('#ssPicker');
+    const wasHidden = pk.hidden;
+    const wasClosing = ssClosing;
+    clearTimeout(ssCloseTimer); ssCloseTimer = null;
+    ssClosing = false;
+    pk.hidden = false;
+    pk.classList.remove('hp-closing');
+    lockHybScroll();
+    if (wasClosing) {
+      pk.classList.add('hp-in');
+    } else if (wasHidden) {
+      pk.classList.remove('hp-in');
+      void pk.offsetWidth;
+      requestAnimationFrame(() => pk.classList.add('hp-in'));
+    }
+    const panel = $('#ssPanel');
+    panel.scrollTop = 0;
+    panel.focus({ preventScroll: true });
+  }
+  function ssHideModal() {
+    const pk = $('#ssPicker');
+    if (pk.hidden || ssClosing) return;
+    ssClosing = true;
+    pk.classList.remove('hp-in');
+    pk.classList.add('hp-closing');
+    clearTimeout(ssCloseTimer);
+    ssCloseTimer = setTimeout(() => {
+      ssCloseTimer = null;
+      ssClosing = false;
+      pk.hidden = true;
+      pk.classList.remove('hp-closing');
+      $('#ssBody').innerHTML = '';
+      unlockHybScroll();
+    }, ssCloseMs());
+  }
+  function ssOpenDetail(id) {
+    const it = ssIslet(id);
+    if (!it) return;
+    if (ssOpenId !== it.id) { ssOpenId = it.id; $('#ssBody').innerHTML = ssDetailHTML(it); }
+    ssShowModal();
+    if (location.hash !== '#starsea/' + it.id) location.hash = 'starsea/' + it.id;
+  }
+  function ssCloseDetail(opts = {}) {
+    if (!ssOpenId) return;
+    ssOpenId = null;
+    ssHideModal();
+    if (!opts.skipHash && location.hash.startsWith('#starsea/')) history.replaceState(null, '', '#starsea');
+  }
+  ssLoad();
+
+  $('#navStarsea').onclick = () => showView('starsea');
+  $('#ssRegions').addEventListener('click', (e) => {
+    const chip = e.target.closest('.ss-chip');
+    if (!chip) return;
+    ss.region = chip.dataset.r;
+    renderStarsea();
+  });
+  $('#ssQ').addEventListener('input', (e) => { ss.q = e.target.value; renderStarsea(); });
+  $('#ssBody').addEventListener('click', (e) => {
+    if (!ssOpenId) return;
+    const row = e.target.closest('.ss-prod');
+    if (row) { ssToggleCollected(ssOpenId, row.dataset.n, row); return; }
+    const fav = e.target.closest('[data-ss-star]');
+    if (fav) ssToggleStar(fav.dataset.ssStar);
+  });
+  $('#ssClose').onclick = () => ssCloseDetail();
+  $('#ssMask').onclick = () => ssCloseDetail();
+
+  // ---- 视图切换：图鉴 / 杂交独立页 / 星屿地图 ----
   let catScrollY = 0;
   // 离开图鉴前收起移动端详情抽屉/二级抽屉，保留已选条目
   function parkDetail() {
@@ -882,26 +1093,46 @@
     document.querySelector('.wrap').dataset.view = view;
     document.body.dataset.view = view;
     if (state.view === view) return;
-    const hybrid = view === 'hybrid';
-    if (hybrid) { catScrollY = window.scrollY; parkDetail(); }
+    if (state.view === 'catalog') { catScrollY = window.scrollY; parkDetail(); }
+    else if (hp.target) closeHybPicker();
+    if (ssOpenId) ssCloseDetail({ skipHash: true });
     state.view = view;
+    const hybrid = view === 'hybrid';
+    const starsea = view === 'starsea';
     $('#hybPage').hidden = !hybrid;
-    $('#navCatalog').setAttribute('aria-current', hybrid ? 'false' : 'page');
+    $('#starseaPage').hidden = !starsea;
+    $('#navCatalog').setAttribute('aria-current', view === 'catalog' ? 'page' : 'false');
     $('#navHybrid').setAttribute('aria-current', hybrid ? 'page' : 'false');
+    $('#navStarsea').setAttribute('aria-current', starsea ? 'page' : 'false');
     if (hybrid) {
       if (location.hash !== '#hybrid') location.hash = 'hybrid';
       openHyb(opts);
       window.scrollTo(0, 0);
+    } else if (starsea) {
+      if (location.hash !== '#starsea' && !location.hash.startsWith('#starsea/')) location.hash = 'starsea';
+      ensureStarsea().then(() => { renderStarsea(); window.scrollTo(0, 0); });
     } else {
-      if (hp.target) closeHybPicker();
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
       renderAll().then(() => window.scrollTo(0, catScrollY));
     }
   }
   const gotoHybrid = (opts) => { if (state.view === 'hybrid') openHyb(opts); else showView('hybrid', opts); };
+  // #starsea/<id> 直达对应星屿详情；其余一律图鉴
+  const parseHash = () => {
+    const h = location.hash;
+    if (h === '#starsea' || h.startsWith('#starsea/')) {
+      let id = '';
+      try { id = decodeURIComponent(h.slice('#starsea/'.length)); } catch { id = ''; }
+      return { view: 'starsea', id };
+    }
+    return { view: h === '#hybrid' ? 'hybrid' : 'catalog', id: '' };
+  };
   window.addEventListener('hashchange', () => {
-    const want = location.hash === '#hybrid' ? 'hybrid' : 'catalog';
-    if (want !== state.view) showView(want);
+    const { view, id } = parseHash();
+    if (view !== state.view) showView(view);
+    if (view !== 'starsea') return;
+    if (id) ensureStarsea().then(() => ssOpenDetail(id));
+    else ssCloseDetail();
   });
 
   $('#navCatalog').onclick = () => showView('catalog');
@@ -936,8 +1167,10 @@
   $('#clear').onclick = () => { $('#q').value = ''; $('#clear').hidden = true; state.q = ''; renderAll(); $('#q').focus(); };
   $('#brand').onclick = () => { state.q = ''; $('#q').value = ''; $('#clear').hidden = true; state.shown = window.matchMedia('(max-width:640px)').matches ? 24 : 40; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== $('#q') && document.activeElement !== $('#hybSearch')) { e.preventDefault(); $('#q').focus(); }
+    if (e.key === '/' && document.activeElement !== $('#q') && document.activeElement !== $('#hybSearch') && document.activeElement !== $('#ssQ')) { e.preventDefault(); (state.view === 'starsea' ? $('#ssQ') : $('#q')).focus(); }
     if (e.key === 'Escape') {
+      if (ssOpenId) { ssCloseDetail(); return; }
+      if (state.view !== 'catalog') { if (hp.target) closeHybPicker(); return; }
       if (hp.target) { closeHybPicker(); return; }
       if ($('#detail2').classList.contains('open')) closeSub(); else closeDetail();
     }
@@ -963,5 +1196,10 @@
   window.addEventListener('resize', syncTopH);
   window.addEventListener('orientationchange', syncTopH);
 
-  (async () => { await loadIndex(); buildTabs(); buildHero(); resetDetail(); await renderAll(); syncTopH(); onScroll(); if (location.hash === '#hybrid') showView('hybrid'); })();
+  (async () => {
+    await loadIndex(); buildTabs(); buildHero(); resetDetail(); await renderAll(); syncTopH(); onScroll();
+    const { view, id } = parseHash();
+    if (view !== 'catalog') showView(view);
+    if (view === 'starsea' && id) ensureStarsea().then(() => ssOpenDetail(id));
+  })();
 })();
