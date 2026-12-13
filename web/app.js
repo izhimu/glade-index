@@ -900,9 +900,34 @@
   const ssCardCount = (it) => `已标记 ${ssCountOf(it)}/${it.prods.length} 种物资`;
   const ssDetailCount = (it) => `本屿已标记 ${ssCountOf(it)}/${it.prods.length}`;
 
+  // 星图坐标：只取坐标数值，缺文件时隐藏星图、卡片照常
+  const SS_TYPE_COLOR = { crop: '#7BC67E', ore: '#B8B2A6', fish: '#6FB6E8', riverFish: '#6FB6E8', seaFish: '#4E97C9', shore: '#66C7C7', insect: '#B48CD9', specialty: '#E0B45C', play: '#E08FB0', encounter: '#78C7B0' };
+  const SS_LEGEND = [['作物', '#7BC67E'], ['矿石', '#B8B2A6'], ['鱼', '#6FB6E8'], ['虫', '#B48CD9'], ['特产', '#E0B45C'], ['游乐', '#E08FB0'], ['邂逅', '#78C7B0'], ['岸线', '#66C7C7']];
+  const SS_ATLAS_FALLBACK = '禾夏H83区';
+  const ssMaps = { data: null, promise: null };
+  const ssHover = new Set();
+  function ensureSsMaps() {
+    if (!ssMaps.promise) {
+      ssMaps.promise = fetch('/data/starsea-maps.json', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => { ssMaps.data = j; return j; })
+        .catch(() => null);
+    }
+    return ssMaps.promise;
+  }
+  const ssMapRegion = (name) => (ssMaps.data?.regions || []).find((r) => r['名称'] === name) || null;
+  const ssMappedIds = () => {
+    const set = new Set();
+    for (const r of ssMaps.data?.regions || []) for (const id of Object.keys(r.points || {})) set.add(id);
+    return set;
+  };
+
   function ensureStarsea() {
     if (!ss.promise) {
-      ss.promise = fetch('/data/starsea.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+      ss.promise = Promise.all([
+        fetch('/data/starsea.json', { cache: 'no-store' }).then((r) => r.json()),
+        ensureSsMaps(),
+      ]).then(([j]) => {
         const islets = (j.islets || []).map((it) => ({
           id: String(it['编号']),
           name: String(it['名称'] || ''),
@@ -946,10 +971,144 @@
       </div>
     </article>`;
   }
+  // ---- 星图 ----
+  const ssClamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+  // 移动端 SVG 被缩到约 0.6 倍，内部尺寸要放大，保证名字仍 ≥9px 渲染
+  const ssSmall = window.matchMedia("(max-width:640px)").matches;
+  const SS_FS = ssSmall ? 15 : 9.5;        // 星点名 / gate 标签字号
+  const SS_SW = ssSmall ? 3.5 : 2.5;       // 名字描边
+  const SS_DOT = ssSmall ? 7 : 5.5;        // 星点半径
+  const SS_HIT = ssSmall ? 22 : 14;        // 星点热区半径
+  // 中文按整字宽估算，英文数字按半字宽，够画标签底框
+  const ssTextW = (s, fs) => { let w = 0; for (const ch of String(s)) { const c = ch.codePointAt(0); w += c > 0x2e7f ? fs : c === 32 ? fs * 0.3 : fs * 0.56; } return w; };
+  const ssSeed = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; return h || 1; };
+  // 静态星空：同区域每次都是同一批 80 颗星
+  function ssSkySVG(W, H, seed) {
+    let s = seed >>> 0;
+    const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    let out = '';
+    for (let i = 0; i < 80; i++) {
+      const x = (rnd() * W).toFixed(1), y = (rnd() * H).toFixed(1);
+      const r = (0.35 + rnd() * 0.85).toFixed(2), o = (0.22 + rnd() * 0.6).toFixed(2);
+      const tint = rnd() < 0.3 ? '#BFD8FF' : '#FFFFFF';
+      out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${tint}" opacity="${o}"/>`;
+    }
+    return out;
+  }
+  // 航道口：虚线指向最近的一条边，标签朝图内侧摆，避免出血
+  function ssGateSVG(reg, g) {
+    const [x0, y0, W, H] = reg.crop;
+    const gx = g.at[0] - x0, gy = g.at[1] - y0;
+    const m = Math.min(gx, W - gx, gy, H - gy);
+    const fs = SS_FS, bw = ssTextW(g['名称'], fs) + (ssSmall ? 18 : 12), bh = fs + (ssSmall ? 10 : 7);
+    let ex = gx, ey = gy, lx, ly;
+    if (m === gy) { ey = 0; lx = gx - bw / 2; ly = gy + 7; }
+    else if (m === H - gy) { ey = H; lx = gx - bw / 2; ly = gy - 7 - bh; }
+    else if (m === gx) { ex = 0; lx = gx + 7; ly = gy - bh / 2; }
+    else { ex = W; lx = gx - 7 - bw; ly = gy - bh / 2; }
+    lx = ssClamp(lx, 3, W - bw - 3); ly = ssClamp(ly, 3, H - bh - 3);
+    const cx = (lx + bw / 2).toFixed(1), cy = (ly + bh / 2).toFixed(1);
+    // 整块热区：虚线与标签之间也算点击范围
+    const hx = Math.min(gx, ex, lx) - 4, hy = Math.min(gy, ey, ly) - 4;
+    const hw = Math.max(gx, ex, lx + bw) + 4 - hx, hh = Math.max(gy, ey, ly + bh) + 4 - hy;
+    return `<g class="ss-gate" role="button" tabindex="0" data-ss-gate="${esc(g['名称'])}" aria-label="前往 ${esc(g['名称'])}">
+      <rect class="hit" x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" width="${hw.toFixed(1)}" height="${hh.toFixed(1)}" fill="transparent"/>
+      <line x1="${gx}" y1="${gy}" x2="${ex}" y2="${ey}" stroke="#8FD6E6" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <circle cx="${gx}" cy="${gy}" r="3" fill="#8FD6E6"/>
+      <rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="6" fill="rgba(18,40,54,.92)" stroke="rgba(143,214,230,.55)"/>
+      <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" fill="#D8F2F8">${esc(g['名称'])}</text>
+    </g>`;
+  }
+  function ssStationSVG(reg) {
+    if (!reg.station) return '';
+    const [x0, y0] = reg.crop;
+    const sx = reg.station[0] - x0, sy = reg.station[1] - y0;
+    return `<g class="ss-station" aria-hidden="true"><title>${esc(reg['名称'])} 站点</title>
+      <path d="M${sx - 6} ${sy - 1}L${sx} ${sy - 8}L${sx + 6} ${sy - 1}Z" fill="#FFFFFF"/>
+      <rect x="${sx - 4.5}" y="${sy - 1.5}" width="9" height="7" rx="1" fill="#FFFFFF"/>
+      <rect x="${sx - 1.5}" y="${sy + 1.5}" width="3" height="4" fill="#101A33"/>
+    </g>`;
+  }
+  // 返回 [星点, 名字标签]；名字常驻显示在星点右上，lx/ly 是算好的文字位置
+  function ssPointSVG(reg, id, lx, ly) {
+    const [x0, y0] = reg.crop;
+    const p = reg.points[id];
+    const cx = p[0] - x0, cy = p[1] - y0;
+    const name = (reg.names && reg.names[id]) || ssIslet(id)?.name || '#' + id;
+    const color = SS_TYPE_COLOR[(reg.types || {})[id]] || '#9AA5B1';
+    const fav = !!ssSave.starred[id];
+    const dot = `<g class="ss-pt${fav ? ' fav' : ''}" role="button" tabindex="0" data-ss-pt="${esc(id)}" aria-label="${esc(name)}">
+      <circle class="hit" cx="${cx}" cy="${cy}" r="${SS_HIT}" fill="transparent"/>
+      <circle class="ring" cx="${cx}" cy="${cy}" r="${(SS_DOT + 2.5).toFixed(1)}"/>
+      <circle class="dot" cx="${cx}" cy="${cy}" r="${SS_DOT}" fill="${color}"/>
+    </g>`;
+    const label = `<g class="ss-lb" data-ss-lb="${esc(id)}" aria-hidden="true">
+      <text class="ss-nm" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="${SS_FS}" fill="#E9E4D4" opacity=".92" paint-order="stroke" stroke="#0A1119" stroke-width="${SS_SW}" data-ss-pt="${esc(id)}">${esc(name)}</text>
+    </g>`;
+    return [dot, label];
+  }
+  const ssAtlasRegion = () => {
+    const regions = ssMaps.data?.regions || [];
+    return ssMapRegion(ss.region) || ssMapRegion(SS_ATLAS_FALLBACK) || regions[0] || null;
+  };
+  function renderSsEnc() {
+    const mapped = ssMappedIds();
+    const enc = ss.data.islets.filter((it) => (mapped.size ? !mapped.has(it.id) : it.name.startsWith('邂逅')));
+    $('#ssEnc').innerHTML = `<span class="ss-enc-t">邂逅星屿</span>` + enc.map((it) => `<button class="ss-enc-chip" type="button" data-ss-enc="${esc(it.id)}"><i style="background:${SS_TYPE_COLOR.encounter}"></i>${esc(it.name)}</button>`).join('');
+  }
+  function renderSsAtlas() {
+    const box = $('#ssAtlas');
+    const reg = ssAtlasRegion();
+    if (!reg) { box.hidden = true; return; }
+    box.hidden = false;
+    const [x0, y0, W, H] = reg.crop;
+    const ids = Object.keys(reg.points || {});
+    $('#ssAtlasHint').textContent = ss.region ? `${reg['名称']} · ${ids.length} 座` : `全部 · 显示 ${reg['名称']}`;
+    $('#ssLegend').innerHTML = SS_LEGEND.map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join('');
+    const dots = [], labels = [], placed = [];
+    for (const id of ids) {
+      const p = reg.points[id];
+      const name = (reg.names && reg.names[id]) || ssIslet(id)?.name || '#' + id;
+      const w = ssTextW(name, SS_FS);
+      const lx = p[0] - x0 + (ssSmall ? 14 : 9);
+      const ly0 = p[1] - y0 - (ssSmall ? 9 : 6);
+      // 标签挨太近就把后一个往下挪 10px，星点热区不动
+      let dy = 0;
+      while (dy <= 30 && placed.some((q) => lx < q.x + q.w + 2 && lx + w + 2 > q.x && ly0 + dy < q.y + 3 && ly0 + dy > q.y - SS_FS)) dy += 10;
+      const box = { x: lx, y: ly0 + dy, w };
+      placed.push(box);
+      const [d, l] = ssPointSVG(reg, id, box.x, box.y); dots.push(d); labels.push(l);
+    }
+    const gates = (reg.gates || []).map((g) => ssGateSVG(reg, g)).join('');
+    $('#ssAtlasSvg').innerHTML = `<svg class="ss-atlas-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="--ar:${(W / H).toFixed(4)}" role="group" aria-label="${esc(reg['名称'])} 星图">
+      <defs><radialGradient id="ssSkyGrad" cx="50%" cy="40%" r="78%"><stop offset="0" stop-color="#1D2D52"/><stop offset=".55" stop-color="#111B36"/><stop offset="1" stop-color="#080D1D"/></radialGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#ssSkyGrad)"/>
+      <g class="ss-sky" aria-hidden="true">${ssSkySVG(W, H, ssSeed(reg.key))}</g>
+      ${gates}${ssStationSVG(reg)}
+      <g class="ss-dots">${dots.join('')}</g>
+      <g class="ss-labels">${labels.join('')}</g>
+    </svg>`;
+    ssHover.clear();
+    renderSsEnc();
+    ssSyncSel();
+  }
+  // hover/focus 与弹层打开都算「显示名字」，只改 class 不重画
+  function ssSyncSel() {
+    document.querySelectorAll('#ssAtlasSvg [data-ss-pt]').forEach((n) => n.classList.toggle('on', n.dataset.ssPt === ssOpenId));
+    document.querySelectorAll('#ssAtlasSvg [data-ss-lb]').forEach((n) => n.classList.toggle('show', n.dataset.ssLb === ssOpenId || ssHover.has(n.dataset.ssLb)));
+  }
+  function ssHoverPt(id, on) { if (on) ssHover.add(id); else ssHover.delete(id); ssSyncSel(); }
+  function ssGoRegion(name) {
+    if (!ss.data.regions.includes(name)) return;
+    ss.region = name;
+    renderStarsea();
+  }
+
   function renderStarsea() {
     if (!ss.data) return;
     $('#ssSub').textContent = `${ss.data.islets.length} 座星屿 · ${ss.data.regions.length} 个区域 · 点开标记物资`;
     renderSsRegions();
+    renderSsAtlas();
     const q = ss.q.trim().toLowerCase();
     const list = ss.data.islets.filter((it) => (!ss.region || it.region === ss.region) && (!q || it._s.includes(q)));
     const grid = $('#ssGrid');
@@ -973,6 +1132,7 @@
       n.setAttribute('aria-pressed', String(on));
       n.textContent = n.classList.contains('ss-fav') ? (on ? '★ 已收藏' : '☆ 收藏') : (on ? '★' : '☆');
     });
+    document.querySelectorAll(`#ssAtlasSvg [data-ss-pt="${id}"]`).forEach((n) => n.classList.toggle('fav', on));
   }
   function ssToggleStar(id) {
     if (ssSave.starred[id]) delete ssSave.starred[id]; else ssSave.starred[id] = true;
@@ -1051,12 +1211,14 @@
     if (!it) return;
     if (ssOpenId !== it.id) { ssOpenId = it.id; $('#ssBody').innerHTML = ssDetailHTML(it); }
     ssShowModal();
+    ssSyncSel();
     if (location.hash !== '#starsea/' + it.id) location.hash = 'starsea/' + it.id;
   }
   function ssCloseDetail(opts = {}) {
     if (!ssOpenId) return;
     ssOpenId = null;
     ssHideModal();
+    ssSyncSel();
     if (!opts.skipHash && location.hash.startsWith('#starsea/')) history.replaceState(null, '', '#starsea');
   }
   ssLoad();
@@ -1078,6 +1240,27 @@
   });
   $('#ssClose').onclick = () => ssCloseDetail();
   $('#ssMask').onclick = () => ssCloseDetail();
+  // 星图：点星点/邂逅 chip 开详情，点航道口切区域
+  const ssAtlasAct = (t) => {
+    const pt = t.closest('[data-ss-pt]');
+    if (pt) { ssOpenDetail(pt.dataset.ssPt); return true; }
+    const gate = t.closest('[data-ss-gate]');
+    if (gate) { ssGoRegion(gate.dataset.ssGate); return true; }
+    const enc = t.closest('[data-ss-enc]');
+    if (enc) { ssOpenDetail(enc.dataset.ssEnc); return true; }
+    return false;
+  };
+  $('#ssAtlas').addEventListener('click', (e) => { ssAtlasAct(e.target); });
+  $('#ssAtlas').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (ssAtlasAct(e.target)) e.preventDefault();
+  });
+  for (const [type, on] of [['mouseover', true], ['mouseout', false], ['focusin', true], ['focusout', false]]) {
+    $('#ssAtlas').addEventListener(type, (e) => {
+      const pt = e.target.closest('[data-ss-pt]');
+      if (pt) ssHoverPt(pt.dataset.ssPt, on);
+    });
+  }
 
   // ---- 视图切换：图鉴 / 杂交独立页 / 星屿地图 ----
   let catScrollY = 0;
