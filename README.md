@@ -7,10 +7,9 @@
 **《星布谷地 / Petit Planet》零框架随身星航仪、博物手账与农耕造景中枢**
 
 [![Zero Framework](https://img.shields.io/badge/Architecture-Vanilla_HTML%2FCSS%2FJS-DFB668?style=flat-square)](#项目架构与目录)
-[![Runtime](https://img.shields.io/badge/Runtime-Bun_%2B_SQLite-17213A?style=flat-square&logo=bun)](#本地快速运行)
-[![Cloudflare Ready](https://img.shields.io/badge/Deploy-Cloudflare_Pages_%2B_D1-F38020?style=flat-square&logo=cloudflare)](#cloudflare-pages--d1-免费部署)
-[![PWA Offline](https://img.shields.io/badge/PWA-Standalone_%26_Offline-4C7A3F?style=flat-square)](#移动端-pwa-与绘本分享海报)
-[![Omnidex](https://img.shields.io/badge/档案规模-2%2C931_词条_%C2%B7_45_星屿-5F5391?style=flat-square)](#核心功能矩阵)
+[![Runtime](https://img.shields.io/badge/Runtime-Bun_%2B_SQLite-17213A?style=flat-square&logo=bun)](#快速部署与运行)
+[![PWA Offline](https://img.shields.io/badge/PWA-Standalone_%26_Offline-4C7A3F?style=flat-square)](#移动端-pwa-离线全屏体验--2x-retina-可扫码绘本分享海报)
+[![Omnidex](https://img.shields.io/badge/档案规模-2%2C931_词条_%C2%B7_45_星屿-5F5391?style=flat-square)](#核心功能矩阵与档案规模)
 
 <p align="center">
   <b>实时生态天幕</b> · <b>八大类全生态图鉴</b> · <b>平面花卉杂交 &amp; 果王变异沙盘</b> · <b>星海跳岛航图</b> · <b>谷地工坊</b> · <b>玩家共建热补丁</b>
@@ -22,7 +21,7 @@
 
 ## ✨ 设计理念与亮点
 
-**《谷地档案 · GLADE INDEX》** 是一套专为米哈游生活模拟游戏 **《星布谷地》（Petit Planet）** 打造的轻量级随身伴侣工具。全站坚持 **零前端框架、零打包依赖** 的原生 Web 架构，融合 **「掌上星航仪 (Star-OS) × 植物博物手账 (Botanical Field Journal)」** 双重视觉语言，既能在自建服务器通过 `Bun + SQLite` 单进程极速运行，也可零成本一键发布至 **Cloudflare Pages + D1**。
+**《谷地档案 · GLADE INDEX》** 是一套专为米哈游生活模拟游戏 **《星布谷地》（Petit Planet）** 打造的轻量级随身伴侣工具。全站坚持 **零前端框架、零打包依赖** 的原生 Web 架构，融合 **「掌上星航仪 (Star-OS) × 植物博物手账 (Botanical Field Journal)」** 双重视觉语言，基于 `Bun + SQLite` 单进程极速运行，开箱即用。
 
 ### 🌓 昼夜双生主题 ×「此刻谷地」实时生态天幕
 
@@ -109,7 +108,7 @@
 | **星海浮岛 (`starsea`)** | **45** | 3 大坐标星区 + 邂逅奇遇岛物产与栖息生物打卡、备料车贪心算法自动规划跳岛航线 |
 | **玩家共建 (`/api/contrib`)** | **实时热补丁** | 词条悬赏补缺 (+20✦) / 勘误 (+10✦)、四阶博物官衔、词条永久署名铭牌、`#admin` 共识聚类审核台 |
 
-## 🚀 本地快速运行
+## 🚀 快速部署与运行
 
 项目仅依赖 [Bun](https://bun.sh)（内置 `bun:sqlite` 驱动玩家共建与星辉荣誉激励接口，无需额外安装数据库或 `npm install` 前端包）：
 
@@ -118,70 +117,42 @@
 git clone git@github.com:izhimu/glade-index.git
 cd glade-index
 
-# 2. 启动本地服务（默认监听 http://0.0.0.0:8899，自动初始化 data/.contrib.sqlite 与管理口令）
+# 2. 启动服务（默认监听 http://0.0.0.0:8899，自动初始化 data/.contrib.sqlite 与管理口令）
 bun run tools/serve.ts
 ```
 
-- 访问前台手账：`http://127.0.0.1:8899`
-- 访问站长审核台：`http://127.0.0.1:8899/#admin`（本地首次启动会自动在 `data/.admin-token` 生成随机口令，亦可通过环境变量 `ADMIN_TOKEN` 指定）。
+- 访问前台手账：`http://127.0.0.1:8899`（生产环境可参考 `deploy/nginx-xbgd.conf` 配置 HTTPS 反向代理）。
+- 访问站长审核台：`http://127.0.0.1:8899/#admin`（首次启动会自动在 `data/.admin-token` 生成随机口令，亦可通过环境变量 `ADMIN_TOKEN` 指定）。
 - 将已审核通过的玩家共建热补丁归档合入静态 `data/*.json`（永久保留贡献者署名与星辉积分）：
   ```bash
   bun run tools/archive-patches.ts
   ```
-
-## ☁️ Cloudflare Pages + D1 免费部署
-
-本项目前后端采用 **同构 SQL 适配层 (`functions/_shared/contrib-core.ts`)**，全站静态资源约 25 MB（约 2,820 个文件），完全处于 Cloudflare Pages + D1 免费额度之内：
-
-```bash
-# 1. 创建 Cloudflare D1 数据库并将返回的 database_id 填入 wrangler.toml
-bunx wrangler d1 create glade-index-db
-
-# 2. 初始化远端 D1 共建数据表
-bunx wrangler d1 migrations apply glade-index-db --remote
-
-# 3. 打包前端静态产物与公开 JSON 数据至 dist/（自动注入 _headers 边缘缓存规则并排除本地敏感文件）
-bun run tools/build-pages.ts
-
-# 4. 部署至 Cloudflare Pages
-bunx wrangler pages deploy dist --project-name=glade-index
-```
-
-在 Cloudflare Pages 控制台 **Settings → Environment variables** 中可按需配置：
-
-- `ADMIN_TOKEN`（必填）：`#admin` 博物协力审核台口令
-- `IP_SALT`（可选）：提交限流匿名哈希盐值
-- `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET`（可选）：开启 Cloudflare Turnstile 无感防刷校验
-- `NOTIFY_WEBHOOK_URL`（可选）：收到玩家新勘误投递时自动推送飞书 / 企业微信 / Bark 通知
 
 ## 🗂 项目架构与目录
 
 ```text
 glade-index/
 ├── data/                        # 8 大分类与星海航图结构化 JSON 图鉴数据
+├── deploy/                      # systemd 常驻服务与 Nginx 反向代理参考模板
 ├── docs/screenshots/            # README 多视图与移动端高清实机截图
-├── functions/                   # Cloudflare Pages Functions 无服务器后端
-│   ├── _shared/contrib-core.ts  # Bun SQLite 与 Cloudflare D1 同构共建/积分核心逻辑
-│   └── api/contrib/[[route]].ts # /api/contrib/* 边缘路由入口
+├── functions/_shared/           # 玩家共建、在线热补丁与星辉积分核心逻辑
 ├── migrations/
 │   └── 0001_contrib.sql         # 玩家共建提交、在线热补丁与星辉积分榜表结构
 ├── tools/
-│   ├── serve.ts                 # 本地 / 自建服务器 Bun HTTP + Gzip + SQLite 一体化服务
-│   ├── build-pages.ts           # Cloudflare Pages 静态产物 (dist/) 一键构建脚本
+│   ├── serve.ts                 # Bun HTTP + Gzip + SQLite 一体化服务入口
 │   ├── archive-patches.ts       # 将已采纳玩家热补丁持久化归档至 data/*.json
 │   ├── gen-hero-canopy.ts       # 晴昼/星夜手绘风格生态天幕 WebP 底图生成器
 │   ├── gen-pwa-icons.ts         # 2x 超采样抗锯齿 PWA 多尺寸图标生成器
 │   └── fetch*.ts                # Wiki 与星图原始数据抓取清洗工具集
-├── web/
-│   ├── index.html               # 单页多视图语义化骨架与 PWA 声明
-│   ├── style.css                # 星夜琉璃 / 晨雾羊皮纸双主题与移动全断点样式体系
-│   ├── app.js                   # 图鉴检索、实时生态天幕、平面花卉沙盘、星海航图与玩家共建
-│   ├── toolkit.js               # 谷地工坊（每日打卡/盯盘/备料车/精算器/栖地配装）与高清海报渲染
-│   ├── mutation.js              # 花圃作物变异与梦幻/焕彩果王培育实验室 & 堆肥配比器
-│   ├── qrcode.js                # 零依赖纯 JS ISO/IEC 18004 二维码编码器
-│   ├── sw.js                    # PWA 离线缓存 Service Worker
-│   └── manifest.webmanifest     # PWA 桌面安装清单与快捷入口
-└── wrangler.toml                # Cloudflare Pages + D1 部署配置
+└── web/
+    ├── index.html               # 单页多视图语义化骨架与 PWA 声明
+    ├── style.css                # 星夜琉璃 / 晨雾羊皮纸双主题与移动全断点样式体系
+    ├── app.js                   # 图鉴检索、实时生态天幕、平面花卉沙盘、星海航图与玩家共建
+    ├── toolkit.js               # 谷地工坊（每日打卡/盯盘/备料车/精算器/栖地配装）与高清海报渲染
+    ├── mutation.js              # 花圃作物变异与梦幻/焕彩果王培育实验室 & 堆肥配比器
+    ├── qrcode.js                # 零依赖纯 JS ISO/IEC 18004 二维码编码器
+    ├── sw.js                    # PWA 离线缓存 Service Worker
+    └── manifest.webmanifest     # PWA 桌面安装清单与快捷入口
 ```
 
 ## 📜 数据来源与声明
