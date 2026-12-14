@@ -6,3 +6,4 @@ migrations/
 wrangler.toml
 data/.contrib.sqlite*
 data/.admin-token
+dist/
