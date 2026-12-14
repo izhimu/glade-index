@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo skip-npm-install",
+  "buildCommand": "node tools/build-static.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/contrib/:path*",
+      "destination": "https://glade-index.pages.dev/api/contrib/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/(index\\.html|sw\\.js|manifest\\.webmanifest|app\\.js|toolkit\\.js|mutation\\.js|qrcode\\.js|style\\.css)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
+}

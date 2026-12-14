@@ -5,3 +5,6 @@ dist/
 .dev.vars
 data/.contrib.sqlite*
 data/.admin-token
+
+.vercel
+.vercel/

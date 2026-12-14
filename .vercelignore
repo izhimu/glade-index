@@ -1,0 +1,8 @@
+docs/
+deploy/
+functions/
+migrations/
+.wrangler/
+wrangler.toml
+data/.contrib.sqlite*
+data/.admin-token

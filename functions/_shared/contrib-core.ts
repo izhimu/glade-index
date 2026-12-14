@@ -82,6 +82,8 @@ async function hashIp(ip: string, salt: string): Promise<string> {
 }
 
 function getClientIp(req: Request, fallbackIp?: string): string {
+  const vercelFwd = (req.headers.get('x-vercel-forwarded-for') || '').split(',')[0].trim();
+  if (vercelFwd) return vercelFwd;
   return (
     req.headers.get('cf-connecting-ip') ||
     req.headers.get('x-real-ip') ||
