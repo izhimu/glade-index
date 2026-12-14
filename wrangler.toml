@@ -1,0 +1,18 @@
+# 《谷地档案 · GLADE INDEX》Cloudflare Pages + D1 免费部署配置
+# 首次初始化 D1 数据库步骤：
+#   1) bunx wrangler d1 create glade-index-db
+#   2) 将返回的 database_id 填入下方 [[d1_databases]]
+#   3) bunx wrangler d1 migrations apply glade-index-db --remote
+#   4) 在 Cloudflare Pages 后台 Settings -> Environment variables 设置 ADMIN_TOKEN (审核台口令)
+#      可选：TURNSTILE_SITE_KEY / TURNSTILE_SECRET (无感防刷) / NOTIFY_WEBHOOK_URL (飞书/企微/Bark新提交推送)
+#   5) 构建并发布：bun run tools/build-pages.ts && bunx wrangler pages deploy dist --project-name=glade-index
+
+name = "glade-index"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "glade-index-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"

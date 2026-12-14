@@ -1,2 +1,7 @@
 node_modules
 .DS_Store
+dist/
+.wrangler/
+.dev.vars
+data/.contrib.sqlite*
+data/.admin-token

@@ -3,171 +3,566 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F2ECDD">
-<title>谷地档案 · 星布谷地图鉴</title>
-<meta name="description" content="星布谷地图鉴速查：植物、生物、食物、家具、服饰、材料、小栖地与友邻喜好，一搜即得。">
+<meta name="theme-color" content="#151E34" id="metaThemeColor">
+<title>谷地档案 · GLADE INDEX | 星布谷地随身星航图鉴</title>
+<meta name="description" content="星布谷地随身星航仪与博物手账：此刻谷地实时生态天幕、植物、生物、菜谱、家具、服饰、小栖地、交互式花圃杂交沙盘、星海航图与谷地工坊。">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="谷地档案">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-view="catalog" data-theme="star">
+
+<!-- 背景深空星轨与星盘几何层 -->
+<div class="cosmos-bg" aria-hidden="true">
+  <svg class="cosmos-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="nebulaGlow" cx="72%" cy="18%" r="55%">
+        <stop offset="0%" stop-color="#3B4F84" stop-opacity="0.32"/>
+        <stop offset="55%" stop-color="#1E2949" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#11182B" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="duskGlow" cx="85%" cy="88%" r="48%">
+        <stop offset="0%" stop-color="#C88D68" stop-opacity="0.18"/>
+        <stop offset="60%" stop-color="#6B4E57" stop-opacity="0.06"/>
+        <stop offset="100%" stop-color="#11182B" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#nebulaGlow)"/>
+    <rect width="1440" height="900" fill="url(#duskGlow)"/>
+    <g stroke="#DFC084" fill="none" stroke-opacity="0.14">
+      <circle cx="1290" cy="120" r="240" stroke-width="1"/>
+      <circle cx="1290" cy="120" r="340" stroke-width="0.8" stroke-dasharray="4 7"/>
+      <circle cx="110" cy="790" r="210" stroke-width="1"/>
+      <circle cx="110" cy="790" r="295" stroke-width="0.8" stroke-dasharray="3 6"/>
+      <path d="M1060 20 L1420 260 M1220 -40 L1350 380 M-30 640 L310 890" stroke-width="0.7"/>
+    </g>
+    <g fill="#F3DCAA" fill-opacity="0.42">
+      <circle cx="164" cy="132" r="1.4"/><circle cx="298" cy="76" r="1"/>
+      <circle cx="1178" cy="212" r="1.8"/><circle cx="1346" cy="318" r="1.3"/>
+      <circle cx="88" cy="524" r="1.5"/><circle cx="212" cy="742" r="2"/>
+      <circle cx="1286" cy="716" r="1.5"/><circle cx="1388" cy="596" r="1.1"/>
+      <path d="M236 734 L240 744 L250 748 L240 752 L236 762 L232 752 L222 748 L232 744 Z" fill-opacity="0.32"/>
+      <path d="M1196 196 L1199 203 L1206 206 L1199 209 L1196 216 L1193 209 L1186 206 L1193 203 Z" fill-opacity="0.35"/>
+    </g>
+  </svg>
+</div>
+
+<!-- 顶部悬浮星航导航舱 -->
 <header class="top">
-  <div class="top-inner">
-    <div class="brand" id="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-text"><b>谷地档案</b><i>GLADE INDEX</i></span>
-    </div>
-    <nav class="top-nav" aria-label="主导航">
-      <button id="navCatalog" type="button" aria-current="page">图鉴</button>
-      <button id="navHybrid" type="button" aria-current="false">杂交</button>
-      <button id="navStarsea" type="button" aria-current="false">星屿</button>
-    </nav>
-    <div class="search" role="search">
-      <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-      <input id="q" type="search" placeholder="搜植物、鱼、菜谱、家具、友邻…" autocomplete="off" spellcheck="false" aria-label="搜索图鉴">
-      <button id="clear" class="s-clear" type="button" aria-label="清空" hidden>×</button>
-      <kbd class="s-kbd">/</kbd>
+  <div class="top-shell">
+    <div class="top-inner">
+      <div class="brand" id="brand" role="button" tabindex="0" aria-label="谷地档案首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 3L21.6 13.4L32 17L21.6 20.6L18 31L14.4 20.6L4 17L14.4 13.4L18 3Z" fill="url(#bmGrad)" stroke="#F6E3B4" stroke-width="1.1"/>
+            <circle cx="18" cy="17" r="3.2" fill="#FFF9EA"/>
+            <circle cx="28" cy="8" r="1.5" fill="#9EE6D8"/>
+            <circle cx="8" cy="26" r="1.3" fill="#F3C979"/>
+            <defs>
+              <linearGradient id="bmGrad" x1="6" y1="5" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8CE0D2"/>
+                <stop offset="0.52" stop-color="#E9C77B"/>
+                <stop offset="1" stop-color="#D98B6C"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <b>谷地档案</b>
+          <i>GLADE INDEX · PETIT PLANET</i>
+        </span>
+      </div>
+
+      <nav class="top-nav" aria-label="主导航">
+        <button id="navRadar" type="button" aria-current="page">此刻谷地</button>
+        <button id="navCatalog" type="button" aria-current="false">博物图鉴</button>
+        <button id="navHybrid" type="button" aria-current="false">花圃沙盘</button>
+        <button id="navStarsea" type="button" aria-current="false">星海航图</button>
+        <button id="navToolkit" type="button" aria-current="false">谷地工坊<span class="nav-badge" id="navCartBadge" hidden>0</span></button>
+      </nav>
+
+      <div class="search" role="search">
+        <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input id="q" type="search" placeholder="搜索植物、鱼类、菜谱、家具、岛屿…" autocomplete="off" spellcheck="false" aria-label="搜索图鉴">
+        <button id="clear" class="s-clear" type="button" aria-label="清空" hidden>×</button>
+        <kbd class="s-kbd" title="按 / 或 ⌘K 快速搜索">⌘K</kbd>
+      </div>
+
+      <div class="env-wrap">
+        <button class="env-pill" id="envPill" type="button" aria-haspopup="true" aria-expanded="false" title="切换星历时段、天气模拟与主题">
+          <span class="env-ico" id="envIcon" aria-hidden="true">🌙</span>
+          <span class="env-txt" id="envText">星历 -- · --:--</span>
+          <span class="env-wth" id="envWeatherIcon" aria-hidden="true">🌤</span>
+        </button>
+        <div class="env-menu" id="envMenu" hidden>
+          <div class="env-sec">
+            <span class="env-lbl">出没时段模拟</span>
+            <div class="env-chips" id="envTimeChips">
+              <button type="button" data-time="auto" aria-pressed="true">实时同步</button>
+              <button type="button" data-time="白天" aria-pressed="false">☀ 白天</button>
+              <button type="button" data-time="夜晚" aria-pressed="false">🌙 夜晚</button>
+            </div>
+          </div>
+          <div class="env-sec">
+            <span class="env-lbl">天气环境模拟</span>
+            <div class="env-chips" id="envWeatherChips">
+              <button type="button" data-wth="任意天气" aria-pressed="true">🌤 晴/任意</button>
+              <button type="button" data-wth="雨天" aria-pressed="false">🌧 雨天</button>
+              <button type="button" data-wth="雪天" aria-pressed="false">❄ 雪天</button>
+            </div>
+          </div>
+          <div class="env-sec">
+            <span class="env-lbl">界面天色</span>
+            <div class="env-chips" id="envThemeChips">
+              <button type="button" data-theme-pick="auto" aria-pressed="true">🌗 自动</button>
+              <button type="button" data-theme-pick="star" aria-pressed="false">🌌 星夜</button>
+              <button type="button" data-theme-pick="paper" aria-pressed="false">📜 晨雾</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="passport-btn" id="passportBtn" type="button" aria-label="万象收集护照" title="查看我的万象收集进度">
+        <span class="pp-avatar" id="ppAvatar">✦</span>
+        <span class="pp-badge" id="ppBadge">0</span>
+      </button>
     </div>
   </div>
-  <nav class="cats" id="cats" role="tablist" aria-label="分类"></nav>
 </header>
 
 <main class="wrap" data-view="catalog">
-  <section class="hyb-page" id="hybPage" hidden>
-    <header class="hyb-page-head">
-      <h1 class="serif">花卉杂交计算器</h1>
-      <p>选两个亲本看子代，或反查某朵花从哪两朵花配出来。</p>
-    </header>
-    <div class="hyb-card">
-      <div class="hyb-tabs" role="tablist" aria-label="杂交计算器">
-        <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybPanePair">配亲本</button>
-        <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-selected="false" aria-controls="hybPaneSrc">查来源</button>
+
+  <!-- ==================== 视图 1：此刻谷地（方案 A+D 昼夜天气联动生态天幕） + 博物图鉴 ==================== -->
+  <section class="radar-panel" id="hero" data-period="day" data-weather="clear" aria-label="此刻谷地实时生态天幕">
+    <!-- 方案 D：本地高清手绘绘本双景底图（晴昼花谷 / 星夜潮汐平滑切换） -->
+    <div class="radar-scenery" aria-hidden="true">
+      <div class="radar-art radar-art-day"></div>
+      <div class="radar-art radar-art-night"></div>
+      <div class="radar-veil"></div>
+    </div>
+
+    <!-- 方案 A：昼夜与天气模拟实时联动微景层（纯 CSS/SVG 轻量氛围粒子） -->
+    <div class="radar-fx" aria-hidden="true">
+      <!-- 白天晴昼：随风轻扬的蒲公英绒毛 -->
+      <svg class="fx-dandelions" viewBox="0 0 920 220" preserveAspectRatio="xMidYMid slice">
+        <g class="dandelion-seed ds-1" transform="translate(318, 56)">
+          <path d="M0,18 Q4,8 10,-2" stroke="#8C7A5B" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+          <ellipse cx="-1" cy="19" rx="1.3" ry="2.4" transform="rotate(24 -1 19)" fill="#7A6548"/>
+          <g transform="translate(10, -2)" stroke="#FFFDF6" stroke-width="0.95" stroke-opacity="0.88" stroke-linecap="round">
+            <line x1="0" y1="0" x2="-8" y2="-8"/><line x1="0" y1="0" x2="-3" y2="-11"/>
+            <line x1="0" y1="0" x2="3" y2="-11"/><line x1="0" y1="0" x2="8" y2="-8"/>
+            <line x1="0" y1="0" x2="-10" y2="-3"/><line x1="0" y1="0" x2="10" y2="-3"/>
+            <circle cx="0" cy="-6" r="7.5" fill="#FFFDF7" fill-opacity="0.22" stroke="none"/>
+          </g>
+        </g>
+        <g class="dandelion-seed ds-2" transform="translate(476, 82) scale(0.78)">
+          <path d="M0,16 Q3,7 8,-2" stroke="#8C7A5B" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+          <ellipse cx="-0.8" cy="17" rx="1.2" ry="2.2" transform="rotate(20 -0.8 17)" fill="#7A6548"/>
+          <g transform="translate(8, -2)" stroke="#FFFDF6" stroke-width="1" stroke-opacity="0.82" stroke-linecap="round">
+            <line x1="0" y1="0" x2="-7" y2="-7"/><line x1="0" y1="0" x2="-2" y2="-10"/>
+            <line x1="0" y1="0" x2="3" y2="-10"/><line x1="0" y1="0" x2="8" y2="-7"/>
+            <circle cx="0" cy="-5" r="6.8" fill="#FFFDF7" fill-opacity="0.2" stroke="none"/>
+          </g>
+        </g>
+        <circle class="ds-mote dm-1" cx="272" cy="86" r="2.2" fill="#FFF8DA" fill-opacity="0.72"/>
+        <circle class="ds-mote dm-2" cx="394" cy="48" r="1.8" fill="#FFF9E2" fill-opacity="0.68"/>
+        <circle class="ds-mote dm-3" cx="548" cy="66" r="2.1" fill="#FFF8DA" fill-opacity="0.62"/>
+      </svg>
+
+      <!-- 夜晚星尘：呼吸闪烁的谷地萤火 -->
+      <div class="fx-fireflies">
+        <i style="--x:7%;--y:68%;--s:6px;--d:4.2s;--dl:0s"></i>
+        <i style="--x:19%;--y:38%;--s:5px;--d:5.1s;--dl:-1.4s"></i>
+        <i style="--x:33%;--y:78%;--s:7px;--d:4.6s;--dl:-2.6s"></i>
+        <i style="--x:47%;--y:30%;--s:5px;--d:5.5s;--dl:-0.9s"></i>
+        <i style="--x:59%;--y:82%;--s:6.5px;--d:4.3s;--dl:-3.1s"></i>
+        <i style="--x:73%;--y:34%;--s:5.5px;--d:5.3s;--dl:-1.8s"></i>
+        <i style="--x:86%;--y:72%;--s:6px;--d:4.7s;--dl:-2.3s"></i>
+        <i style="--x:94%;--y:44%;--s:5px;--d:5.0s;--dl:-0.5s"></i>
       </div>
-      <div class="hyb-pane" id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
-        <div class="hyb-picks">
-          <div class="hyb-pick"><span class="hyb-pick-label">亲本 A</span><button class="hyb-pick-btn" id="hybABtn" type="button" aria-haspopup="listbox" aria-expanded="false"><img id="hybAIcon" alt="" width="34" height="34"><span id="hybAName">蓝月季</span><i aria-hidden="true">▾</i></button><select id="hybA" hidden></select></div>
-          <span class="hyb-plus" aria-hidden="true">+</span>
-          <div class="hyb-pick"><span class="hyb-pick-label">亲本 B</span><button class="hyb-pick-btn" id="hybBBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><img id="hybBIcon" alt="" width="34" height="34"><span id="hybBName">粉月季</span><i aria-hidden="true">▾</i></button><select id="hybB" hidden></select></div>
+
+      <!-- 雨天模拟：轻柔微雨粒子 -->
+      <div class="fx-rain">
+        <i style="--x:6%;--d:0.95s;--dl:-0.15s"></i>
+        <i style="--x:14%;--d:1.08s;--dl:-0.62s"></i>
+        <i style="--x:23%;--d:0.92s;--dl:-0.38s"></i>
+        <i style="--x:31%;--d:1.12s;--dl:-0.84s"></i>
+        <i style="--x:40%;--d:0.98s;--dl:-0.22s"></i>
+        <i style="--x:49%;--d:1.05s;--dl:-0.71s"></i>
+        <i style="--x:58%;--d:0.94s;--dl:-0.45s"></i>
+        <i style="--x:67%;--d:1.10s;--dl:-0.12s"></i>
+        <i style="--x:76%;--d:0.96s;--dl:-0.56s"></i>
+        <i style="--x:85%;--d:1.06s;--dl:-0.31s"></i>
+        <i style="--x:93%;--d:0.93s;--dl:-0.78s"></i>
+      </div>
+
+      <!-- 雪天模拟：飘落雪花粒子 -->
+      <div class="fx-snow">
+        <i style="--x:7%;--s:4.5px;--d:5.4s;--dl:-0.6s"></i>
+        <i style="--x:17%;--s:6px;--d:6.6s;--dl:-2.3s"></i>
+        <i style="--x:28%;--s:3.8px;--d:5.0s;--dl:-3.7s"></i>
+        <i style="--x:39%;--s:5.2px;--d:6.0s;--dl:-1.4s"></i>
+        <i style="--x:51%;--s:4.6px;--d:6.3s;--dl:-4.2s"></i>
+        <i style="--x:63%;--s:3.8px;--d:5.2s;--dl:-2.8s"></i>
+        <i style="--x:74%;--s:5.8px;--d:6.8s;--dl:-1.0s"></i>
+        <i style="--x:84%;--s:4.2px;--d:5.6s;--dl:-3.3s"></i>
+        <i style="--x:93%;--s:5px;--d:6.1s;--dl:-1.9s"></i>
+      </div>
+    </div>
+
+    <!-- 顶部横幅标题与时段模式胶囊栏 -->
+    <div class="radar-head">
+      <div class="radar-title-wrap">
+        <span class="radar-emblem" aria-hidden="true">
+          <!-- 白天态徽章：晨光初阳 + 谷地嫩芽 -->
+          <svg class="emblem-day" viewBox="0 0 44 44" fill="none">
+            <defs>
+              <linearGradient id="embSun" x1="12" y1="10" x2="32" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFE484"/>
+                <stop offset="1" stop-color="#E7A53C"/>
+              </linearGradient>
+              <linearGradient id="embLeaf" x1="12" y1="24" x2="30" y2="38" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#9BD464"/>
+                <stop offset="1" stop-color="#559445"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#E9AA42" stroke-width="2.1" stroke-linecap="round">
+              <line x1="22" y1="5.5" x2="22" y2="9.2"/>
+              <line x1="11.2" y1="9.8" x2="13.8" y2="12.4"/>
+              <line x1="32.8" y1="9.8" x2="30.2" y2="12.4"/>
+              <line x1="6.5" y1="20" x2="10.2" y2="20"/>
+              <line x1="33.8" y1="20" x2="37.5" y2="20"/>
+            </g>
+            <path d="M13 22.5 A9 9 0 0 1 31 22.5 Z" fill="url(#embSun)" stroke="#DF9B32" stroke-width="1.2"/>
+            <path d="M8.5 23.2 H35.5" stroke="#DDA03D" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M22 37.5 V26.5" stroke="#538D42" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22 31.5 C16 31.5 12.5 28 12.5 24.5 C16.8 24.5 21 27 22 31.5 Z" fill="url(#embLeaf)" stroke="#4C853C" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="M22 30.2 C27.2 29.8 30.5 26.5 30.8 23.4 C26.6 23.5 23 25.8 22 30.2 Z" fill="url(#embLeaf)" stroke="#4C853C" stroke-width="1.1" stroke-linejoin="round"/>
+          </svg>
+          <!-- 夜晚态徽章：暖金弯月 + 星芒 -->
+          <svg class="emblem-night" viewBox="0 0 44 44" fill="none">
+            <defs>
+              <linearGradient id="embMoon" x1="10" y1="8" x2="33" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFF2B6"/>
+                <stop offset="0.55" stop-color="#F1C76E"/>
+                <stop offset="1" stop-color="#D79E44"/>
+              </linearGradient>
+            </defs>
+            <path d="M26.8 9.2 A13.6 13.6 0 1 0 35.2 28.4 A11.2 11.2 0 1 1 26.8 9.2 Z" fill="url(#embMoon)" stroke="#F9E29F" stroke-width="1.1"/>
+            <path d="M31.5 11.5 L32.6 14.4 L35.5 15.5 L32.6 16.6 L31.5 19.5 L30.4 16.6 L27.5 15.5 L30.4 14.4 Z" fill="#FFF3C2"/>
+            <circle cx="35.8" cy="22.4" r="1.35" fill="#FCE59E"/>
+            <circle cx="26.2" cy="18.6" r="1.1" fill="#BCE4FF" fill-opacity="0.85"/>
+          </svg>
+        </span>
+        <div class="radar-title-group">
+          <h1 class="radar-title">此刻谷地 · 实时生态天幕</h1>
+          <span class="radar-sub" id="radarSub">正在同步星历时段与生态活跃名录…</span>
         </div>
-        <div class="hyb-parents" id="hybParents"></div>
-        <div class="hyb-result" id="hybResult" aria-live="polite"></div>
       </div>
-      <div class="hyb-pane" id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
-        <div class="hyb-pick"><span class="hyb-pick-label">目标花</span><button class="hyb-pick-btn" id="hybSrcBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><img id="hybSrcIcon" alt="" width="34" height="34"><span id="hybSrcName">选择花</span><i aria-hidden="true">▾</i></button><select id="hybSrc" hidden></select></div>
-        <div class="hyb-combos" id="hybSrcList" aria-live="polite"></div>
+
+      <div class="radar-modes" id="radarModes" role="group" aria-label="生态天幕筛选">
+        <button type="button" data-rm="now" aria-pressed="true">当前活跃</button>
+        <button type="button" data-rm="night" aria-pressed="false">夜晚限定</button>
+        <button type="button" data-rm="day" aria-pressed="false">白天限定</button>
+        <button type="button" data-rm="weather" aria-pressed="false">雨雪稀有</button>
       </div>
     </div>
 
-    <section class="hyb-forms" aria-labelledby="hybFormsTitle">
-      <h2 id="hybFormsTitle">种植阵型示意</h2>
-      <div class="form-cards">
-        <article class="form-card">
-          <div class="form-grid" role="img" aria-label="两色棋盘格：A B A / B A B / A B A">
-            <i class="fg a">A</i><i class="fg b">B</i><i class="fg a">A</i>
-            <i class="fg b">B</i><i class="fg a">A</i><i class="fg b">B</i>
-            <i class="fg a">A</i><i class="fg b">B</i><i class="fg a">A</i>
-          </div>
-          <h3>两色棋盘格<span>异色杂交</span></h3>
-          <p>A、B 为同种不同色，八格相邻即可</p>
-        </article>
-        <article class="form-card">
-          <div class="form-grid" role="img" aria-label="四角加中心：四角 A、中心 B、其余留空">
-            <i class="fg a">A</i><i class="fg e"></i><i class="fg a">A</i>
-            <i class="fg e"></i><i class="fg b">B</i><i class="fg e"></i>
-            <i class="fg a">A</i><i class="fg e"></i><i class="fg a">A</i>
-          </div>
-          <h3>四角 + 中心<span>异色杂交</span></h3>
-          <p>中心 B 只与四角 A 相邻，适合小面积</p>
-        </article>
-        <article class="form-card">
-          <div class="form-grid" role="img" aria-label="同色自交：九格全 B">
-            <i class="fg b">B</i><i class="fg b">B</i><i class="fg b">B</i>
-            <i class="fg b">B</i><i class="fg b">B</i><i class="fg b">B</i>
-            <i class="fg b">B</i><i class="fg b">B</i><i class="fg b">B</i>
-          </div>
-          <h3>同色自交</h3>
-          <p>同色同种集中，触发自交</p>
-        </article>
-      </div>
-      <div class="hyb-rules">
-        <h3>规则速记</h3>
-        <ul>
-          <li>只有同种、同品质的花才能配对，子代升一档</li>
-          <li>以花为中心八格内有可配对的花即成立</li>
-          <li>必须浇水；好友浇水出花概率更高</li>
-          <li>蓝色品质每日新增上限 10 朵</li>
-          <li>采集退化：蓝 7 次 / 紫 6 次 / 金 5 次后退回普通色</li>
-        </ul>
-      </div>
-    </section>
-  </section>
-
-  <section class="ss-page" id="starseaPage" hidden>
-    <header class="ss-head">
-      <h1 class="serif">星屿地图</h1>
-      <p id="ssSub"></p>
-    </header>
-    <div class="ss-tools">
-      <div class="ss-regions" id="ssRegions" role="group" aria-label="区域"></div>
-      <div class="ss-search" role="search">
-        <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-        <input id="ssQ" type="search" placeholder="搜星屿或物产，如 碎石、独角仙" autocomplete="off" spellcheck="false" aria-label="搜索星屿">
-      </div>
+    <!-- 底部卡片列：4张毛玻璃活跃生物卡 + 1张暖木相框近期寿星卡 -->
+    <div class="radar-deck">
+      <div class="radar-creatures" id="radarCreatures" aria-live="polite"></div>
+      <aside class="radar-bday" id="radarBday" aria-label="友邻寿星提醒"></aside>
     </div>
-    <section class="ss-atlas" id="ssAtlas" hidden aria-label="星图">
-      <div class="ss-atlas-head">
-        <div class="ss-atlas-title"><b>星图</b><span id="ssAtlasHint"></span></div>
-        <ul class="ss-legend" id="ssLegend" aria-label="图例"></ul>
-      </div>
-      <div class="ss-atlas-map" id="ssAtlasSvg"></div>
-      <div class="ss-enc" id="ssEnc"></div>
-    </section>
-    <div class="ss-grid" id="ssGrid"></div>
   </section>
 
-  <section class="hero" id="hero">
-    <h1 class="serif">居谷地，见<em>繁星</em>。</h1>
-    <p>星布谷地的随身图鉴：作物、鱼虫、菜谱、家具、服饰、材料、小栖地与友邻喜好，全部来自玩家共建资料，一搜即得。</p>
+  <!-- 8大分类手账索引条 -->
+  <section class="cat-strip-wrap" id="catCardsWrap" aria-label="档案分类">
+    <nav class="cats" id="cats" role="tablist" aria-label="分类"></nav>
+    <div class="cat-cards" id="catCards" hidden></div>
   </section>
 
-  <section class="cat-cards" id="catCards" aria-label="分类概览"></section>
-
+  <!-- 筛选控制栏 -->
   <section class="filters" id="filters">
     <div class="fgroup" id="rarity" role="group" aria-label="稀有度"></div>
     <div class="fgroup right">
+      <button class="stamp-filter-btn" id="onlyCollectedBtn" type="button" aria-pressed="false">
+        <span class="sf-seal">印</span>仅看已收录
+      </button>
+      <label class="sel"><span>类型</span><select id="type"></select></label>
       <label class="sel"><span>排序</span><select id="sort"></select></label>
-      <label class="sel"><span>筛选</span><select id="type"></select></label>
     </div>
   </section>
 
-  <div class="hint" id="hint"></div>
+  <div class="hint-row">
+    <div class="hint" id="hint"></div>
+  </div>
 
   <div class="scrim" id="scrim" aria-hidden="true"></div>
 
+  <!-- 图鉴双栏主工作台：左侧暖棉纸标本网格 + 右侧流金生态详情卡 -->
   <section class="layout">
     <div class="grid" id="list" aria-live="polite"></div>
+
     <aside class="detail" id="detail" aria-live="polite">
       <div class="d-empty">
-        <span class="d-glyph" aria-hidden="true">✿</span>
-        <p>点任意条目查看详情</p>
+        <span class="d-glyph" aria-hidden="true">✦</span>
+        <p>点选任意标本卡片</p>
+        <small>展开稀有特产手账、产地星屿、配方与喜爱友邻生态链路</small>
       </div>
     </aside>
+
     <aside class="detail sub" id="detail2" aria-live="polite" aria-hidden="true"></aside>
   </section>
+
+  <!-- ==================== 视图 2：花圃沙盘（花卉杂交 + 作物变异与梦幻果王培育） ==================== -->
+  <section class="hyb-page" id="hybPage" hidden>
+    <div class="hyb-journal-shell">
+      <header class="hyb-page-head">
+        <div class="hyb-head-titles">
+          <div class="hyb-eyebrow" id="hybEyebrow">🌱 谷地档案 · 温室育种与农田变异手账</div>
+          <h1 class="serif" id="hybMainTitle">花圃沙盘 <small>Flower &amp; Crop Breeding Lab</small></h1>
+          <span class="hyb-lvl-pill" id="hybSubPill">温室杂交实验室 · 八格邻接实时推演</span>
+        </div>
+        <div class="hyb-head-right">
+          <div class="hyb-share-bar">
+            <button class="hyb-act-pill" id="hybShareLinkBtn" type="button" title="复制当前配种或作物变异沙盘直达链接">🔗 配方深链</button>
+            <button class="hyb-act-pill gold" id="hybSharePosterBtn" type="button" title="生成当前花卉杂交或作物果王布阵手账分享海报">🖼 配方海报</button>
+          </div>
+          <div class="hyb-tabs" role="tablist" aria-label="花圃模式切换">
+            <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybFlowerWorkbench">🌸 花卉配种</button>
+            <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-controls="hybFlowerWorkbench" aria-selected="false">🔍 反查花源</button>
+            <button class="hyb-tab" id="hybTabCrop" type="button" role="tab" aria-controls="hybCropWorkbench" aria-selected="false">👑 作物变异培育</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="hyb-workbench" id="hybFlowerWorkbench">
+        <!-- 左栏：等距 3x3 泥土花圃沙盘 + 亲本选择器 -->
+        <div class="hyb-sandbox-card">
+          <div id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
+            <div class="hyb-picks">
+              <div class="hyb-pick">
+                <span class="hyb-pick-label">亲本 A（点格子栽种）</span>
+                <button class="hyb-pick-btn" id="hybABtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                  <img id="hybAIcon" alt="" width="34" height="34">
+                  <span id="hybAName">蓝月季</span>
+                  <i aria-hidden="true">▾</i>
+                </button>
+                <select id="hybA" hidden></select>
+              </div>
+              <span class="hyb-plus" aria-hidden="true">×</span>
+              <div class="hyb-pick">
+                <span class="hyb-pick-label">亲本 B（同种配对）</span>
+                <button class="hyb-pick-btn" id="hybBBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                  <img id="hybBIcon" alt="" width="34" height="34">
+                  <span id="hybBName">粉月季</span>
+                  <i aria-hidden="true">▾</i>
+                </button>
+                <select id="hybB" hidden></select>
+              </div>
+            </div>
+
+            <!-- 阵型预设与画笔工具条 -->
+            <div class="iso-toolbar">
+              <div class="iso-brushes" id="isoBrushes" role="group" aria-label="栽种画笔">
+                <button type="button" data-brush="A" aria-pressed="true"><i class="b-dot a"></i>种 A</button>
+                <button type="button" data-brush="B" aria-pressed="false"><i class="b-dot b"></i>种 B</button>
+                <button type="button" data-brush="E" aria-pressed="false">铲除留空</button>
+              </div>
+              <div class="iso-presets" id="isoPresets" role="group" aria-label="推荐阵型一键布阵">
+                <button type="button" data-preset="corners" class="active">四角+中心</button>
+                <button type="button" data-preset="checker">棋盘混种</button>
+                <button type="button" data-preset="self">九格自交</button>
+              </div>
+            </div>
+
+            <!-- 平面俯视 3x3 花圃泥土沙盘 -->
+            <div class="iso-stage" aria-label="3×3 平面花圃沙盘">
+              <div class="iso-board" id="isoBoard"></div>
+            </div>
+            <p class="iso-caption" id="isoCaption">点任意泥土格切换植株；金色星芒格代表周围八格已满足杂交邻接条件。</p>
+
+            <div class="hyb-parents" id="hybParents" hidden></div>
+            <div class="hyb-result" id="hybResult" aria-live="polite"></div>
+          </div>
+
+          <div id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
+            <div class="hyb-pick">
+              <span class="hyb-pick-label">选择目标花（反查所有培育配方）</span>
+              <button class="hyb-pick-btn" id="hybSrcBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <img id="hybSrcIcon" alt="" width="34" height="34">
+                <span id="hybSrcName">选择花</span>
+                <i aria-hidden="true">▾</i>
+              </button>
+              <select id="hybSrc" hidden></select>
+            </div>
+            <div class="hyb-combos" id="hybSrcList" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- 右栏：可视化花卉杂交基因谱系树 + 育种规则 -->
+        <div class="hyb-lineage-card">
+          <div class="hyb-lineage-head">
+            <div>
+              <h2>杂交谱系 <small>Genealogy Tree</small></h2>
+              <p>点选任一谱系配方可直接载入左侧 3×3 花圃沙盘</p>
+            </div>
+            <div class="hyb-species-bar" id="hybSpeciesBar" role="tablist" aria-label="花种谱系"></div>
+          </div>
+
+          <div class="hyb-tree" id="hybTree" aria-live="polite"></div>
+
+          <div class="hyb-rules">
+            <h3>育种规则速记</h3>
+            <ul>
+              <li>同花种邻接八格内浇水即可触发杂交或自交，好友帮忙浇水出花率更高</li>
+              <li>蓝色品质花每日新增上限 <b>10 朵</b></li>
+              <li>采集退化阈值：蓝品质 <b>7 次</b> / 紫品质 <b>6 次</b> / 金品质 <b>5 次</b>后退回基础色</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作物变异培育工坊（丰硕 / 奇异 / 梦幻果王 / 焕彩果王 + 堆肥箱 + 90格跨区规划） -->
+      <div class="hyb-workbench mut-workbench" id="hybCropWorkbench" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 3：星海航图 + 登岛手账 ==================== -->
+  <section class="ss-page" id="starseaPage" hidden>
+    <div class="ss-observatory">
+      <div class="ss-topbar">
+        <div class="ss-mode-tabs" id="ssModes" role="tablist" aria-label="星图视图模式">
+          <button type="button" data-ssm="galaxy" aria-selected="false">全域星图</button>
+          <button type="button" data-ssm="sector" aria-selected="true">星区星轨</button>
+          <button type="button" data-ssm="route" aria-selected="false">航线规划</button>
+        </div>
+
+        <div class="ss-regions" id="ssRegions" role="group" aria-label="星海区域"></div>
+
+        <div class="ss-search" role="search">
+          <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+          <input id="ssQ" type="search" placeholder="搜星屿或物产点亮航线，如 小丽花、独角仙…" autocomplete="off" spellcheck="false" aria-label="搜索星屿或特产">
+        </div>
+      </div>
+
+      <section class="ss-atlas" id="ssAtlas" aria-label="星海航图与登岛手账">
+        <div class="ss-stage">
+          <div class="ss-canvas-col">
+            <div class="ss-atlas-head">
+              <div class="ss-atlas-title">
+                <b id="ssAtlasTitle">星海航图</b>
+                <span id="ssAtlasHint"></span>
+              </div>
+              <div class="ss-route-tools" id="ssRouteTools" hidden>
+                <span id="ssRouteCount">已选 0 站</span>
+                <button type="button" id="ssRouteClear">清空航线</button>
+              </div>
+              <ul class="ss-legend" id="ssLegend" aria-label="物产图例"></ul>
+            </div>
+            <div class="ss-atlas-map" id="ssAtlasSvg"></div>
+            <div class="ss-enc" id="ssEnc"></div>
+          </div>
+
+          <!-- 右侧常驻毛玻璃「登岛手账」面板 -->
+          <aside class="ss-journal" id="ssJournal" aria-label="登岛手账">
+            <div class="ss-j-empty">
+              <span>🪐</span>
+              <p>点选星图上的浮岛节点或下方星屿卡，展开登岛手账与物资采集打卡</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <header class="ss-head">
+      <h2 class="serif">全部星屿档案</h2>
+      <p id="ssSub"></p>
+    </header>
+    <div class="ss-grid" id="ssGrid"></div>
+  </section>
+
+  <!-- ==================== 视图 4：谷地工坊（每日待办 / 备料购物车 / 致富精算 / 栖地配装&套组） ==================== -->
+  <section class="tk-page" id="toolkitPage" hidden aria-label="谷地工坊">
+    <div class="tk-shell">
+      <header class="tk-head">
+        <div class="tk-head-titles">
+          <div class="tk-eyebrow">🛠 谷地档案 · 随身经营与造景中枢</div>
+          <h1 class="serif">谷地工坊 <small>Glade Toolkit &amp; Planner</small></h1>
+          <p class="tk-sub">把友邻每日问候、稀有鱼虫盯盘、造景烹饪备料清单、种田料理精算与小栖地差件核验收纳进同一本随身手账。</p>
+        </div>
+        <div class="tk-tabs" id="tkTabs" role="tablist" aria-label="工坊功能切换">
+          <button type="button" class="tk-tab" role="tab" data-tk-tab="daily" aria-selected="true">
+            <span>📅 每日待办 &amp; 盯盘</span>
+            <i class="tk-pill-num" id="tkDailyBadge" hidden>0</i>
+          </button>
+          <button type="button" class="tk-tab" role="tab" data-tk-tab="cart" aria-selected="false">
+            <span>🧺 备料购物车</span>
+            <i class="tk-pill-num" id="tkCartTabBadge" hidden>0</i>
+          </button>
+          <button type="button" class="tk-tab" role="tab" data-tk-tab="calc" aria-selected="false">
+            <span>💰 致富 &amp; 料理精算</span>
+          </button>
+          <button type="button" class="tk-tab" role="tab" data-tk-tab="habitat" aria-selected="false">
+            <span>🏡 栖地配装 &amp; 套组</span>
+            <i class="tk-pill-num" id="tkHabBadge" hidden>0</i>
+          </button>
+        </div>
+      </header>
+
+      <div class="tk-body" id="tkBody" aria-live="polite"></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot">
+  <span>谷地档案 · GLADE INDEX · 星布谷地玩家共建博物终端 · <button type="button" class="foot-link" id="footHonorBtn">🏆 博物协力荣誉榜</button></span>
   <span id="updated"></span>
 </footer>
 
+<!-- 移动端单手悬浮胶囊导航（与设计稿一致） -->
+<nav class="mob-dock" id="mobDock" aria-label="底部快捷导航">
+  <button type="button" data-dock="starsea">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-22 12 12)"/></svg>
+    <span>星图</span>
+  </button>
+  <button type="button" data-dock="hybrid">
+    <svg viewBox="0 0 24 24"><path d="M12 21V11M12 11C12 7 8.5 5 5 5C5 8.5 7 11 12 11ZM12 13C12 9.5 15.5 7 19 7C19 10.5 16.5 13 12 13Z"/><path d="M7 21H17"/></svg>
+    <span>花圃</span>
+  </button>
+  <button type="button" data-dock="radar" aria-current="page">
+    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8H15M9 12H15M9 16H12"/></svg>
+    <span>图鉴</span>
+  </button>
+  <button type="button" data-dock="toolkit">
+    <svg viewBox="0 0 24 24"><path d="M6 7H18L17 20H7L6 7Z"/><path d="M9 7V5.5A3 3 0 0 1 15 5.5V7"/><path d="M9.5 12H14.5"/></svg>
+    <span>工坊</span>
+    <i class="mob-dock-dot" id="mobCartBadge" hidden>0</i>
+  </button>
+  <button type="button" data-dock="passport">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M5 19.5C5.8 15.8 8.5 14 12 14C15.5 14 18.2 15.8 19 19.5"/></svg>
+    <span>我的</span>
+  </button>
+</nav>
+
+<!-- 花朵选择弹窗 -->
 <div class="hyb-picker" id="hybPicker" hidden role="dialog" aria-modal="true" aria-labelledby="hybPickerTitle">
   <div class="hp-mask" id="hybMask"></div>
   <div class="hp-panel" id="hpPanel" tabindex="-1">
     <div class="hp-head"><b id="hybPickerTitle">选择亲本 A</b><button id="hybPickerClose" type="button" aria-label="关闭">×</button></div>
-    <input id="hybSearch" type="search" placeholder="搜花名，如 月季、风铃" autocomplete="off">
+    <input id="hybSearch" type="search" placeholder="搜花名，如 月季、冰凌花、雏菊" autocomplete="off">
     <div class="hp-groups" id="hybGroups"></div>
     <div class="hp-grid" id="hybGrid" role="listbox"></div>
   </div>
 </div>
 
+<!-- 移动端/卡片点选星屿详情弹窗 -->
 <div class="ss-picker" id="ssPicker" hidden role="dialog" aria-modal="true" aria-labelledby="ssTitle">
   <div class="hp-mask" id="ssMask"></div>
   <div class="hp-panel ss-panel" id="ssPanel" tabindex="-1">
@@ -175,6 +570,81 @@
     <div class="ss-body" id="ssBody"></div>
   </div>
 </div>
+
+<!-- 万象收集护照 & 博物协力荣誉弹窗 -->
+<div class="hyb-picker" id="passportModal" hidden role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
+  <div class="hp-mask" id="ppMask"></div>
+  <div class="hp-panel pp-panel" id="ppPanel" tabindex="-1">
+    <div class="hp-head">
+      <b id="ppModalTitle">✦ 万象收集护照 · GLADE PASSPORT</b>
+      <button id="ppClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="pp-tabs" id="ppTabs" role="tablist">
+      <button type="button" role="tab" data-pp-tab="collect" aria-selected="true">📖 万象收集进度</button>
+      <button type="button" role="tab" data-pp-tab="honor" aria-selected="false">🏆 星谷博物协力榜</button>
+    </div>
+    <div id="ppContent"></div>
+  </div>
+</div>
+
+<!-- 玩家共建补充 / 纠错抽屉 -->
+<div class="hyb-picker" id="contribModal" hidden role="dialog" aria-modal="true" aria-labelledby="cbModalTitle">
+  <div class="hp-mask" id="cbMask"></div>
+  <div class="hp-panel cb-panel" id="cbPanel" tabindex="-1">
+    <div class="hp-head">
+      <b id="cbModalTitle">✎ 谷地博物协力投递</b>
+      <button id="cbClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="cbContent"></div>
+  </div>
+</div>
+
+<!-- 站长极简交叉印证审核台 (#admin) -->
+<div class="hyb-picker" id="adminModal" hidden role="dialog" aria-modal="true" aria-labelledby="admModalTitle">
+  <div class="hp-mask" id="admMask"></div>
+  <div class="hp-panel adm-panel" id="admPanel" tabindex="-1">
+    <div class="hp-head">
+      <b id="admModalTitle">⚙ 星谷博物协力审核台</b>
+      <button id="admClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="admContent"></div>
+  </div>
+</div>
+
+<!-- 绘本手账高清分享海报弹窗 -->
+<div class="hyb-picker" id="posterModal" hidden role="dialog" aria-modal="true" aria-labelledby="pstModalTitle">
+  <div class="hp-mask" id="pstMask"></div>
+  <div class="hp-panel pst-panel" id="pstPanel" tabindex="-1">
+    <div class="hp-head">
+      <b id="pstModalTitle">🖼 谷地博物手账分享海报</b>
+      <button id="pstClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="pst-toolbar">
+      <span class="pst-skin-lbl">海报卡面：</span>
+      <div class="pst-skins" id="pstSkins" role="group" aria-label="海报卡面主题">
+        <button type="button" data-pst-skin="paper" aria-pressed="false">📜 晨雾羊皮纸</button>
+        <button type="button" data-pst-skin="star" aria-pressed="true">🌌 星夜琉璃匣</button>
+      </div>
+    </div>
+    <div class="pst-stage">
+      <canvas id="posterCanvas" width="840" height="1180" hidden></canvas>
+      <img id="posterImg" alt="谷地档案分享海报预览（手机端可长按保存图片）">
+    </div>
+    <p class="pst-tip">手机端可直接<b>长按上方海报保存至相册</b>，扫码即可直达当前词条或花圃配种沙盘</p>
+    <div class="pst-actions">
+      <button type="button" class="pst-btn primary" id="pstDownloadBtn">⬇ 保存高清 PNG</button>
+      <button type="button" class="pst-btn" id="pstNativeShareBtn" hidden>📤 系统分享</button>
+      <button type="button" class="pst-btn" id="pstCopyLinkBtn">🔗 复制直达链接</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全局轻提示胶囊 -->
+<div class="glade-toast" id="gladeToast" hidden role="status" aria-live="polite"></div>
+
+<script src="/qrcode.js"></script>
 <script src="/app.js"></script>
+<script src="/toolkit.js"></script>
+<script src="/mutation.js"></script>
 </body>
 </html>
