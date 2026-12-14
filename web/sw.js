@@ -1,11 +1,12 @@
 // 《谷地档案 · GLADE INDEX》PWA 离线缓存 Service Worker
-const SHELL_CACHE = 'glade-shell-v4';
-const IMG_CACHE = 'glade-img-v1';
+const SHELL_CACHE = 'glade-shell-v5';
+const IMG_CACHE = 'glade-img-v2';
 
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/style.css',
+  '/icons.js',
   '/qrcode.js',
   '/app.js',
   '/toolkit.js',
@@ -15,6 +16,16 @@ const PRECACHE_URLS = [
   '/img/hero-day.webp',
   '/img/hero-night.webp',
   '/img/pwa-192.png',
+  '/img/art/rank-0.webp',
+  '/img/art/rank-1.webp',
+  '/img/art/rank-2.webp',
+  '/img/art/rank-3.webp',
+  '/img/art/rank-4.webp',
+  '/img/art/soil-pit.webp',
+  '/img/art/bday-cake.webp',
+  '/img/art/starsea-planet.webp',
+  '/img/art/specimen-book.webp',
+  '/img/art/craft-basket.webp',
   '/data/index.json',
 ];
 

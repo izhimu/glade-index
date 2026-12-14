@@ -95,40 +95,40 @@
 
       <div class="env-wrap">
         <button class="env-pill" id="envPill" type="button" aria-haspopup="true" aria-expanded="false" title="切换星历时段、天气模拟与主题">
-          <span class="env-ico" id="envIcon" aria-hidden="true">🌙</span>
+          <span class="env-ico" id="envIcon" aria-hidden="true" data-gi="moon" data-gi-size="16"></span>
           <span class="env-txt" id="envText">星历 -- · --:--</span>
-          <span class="env-wth" id="envWeatherIcon" aria-hidden="true">🌤</span>
+          <span class="env-wth" id="envWeatherIcon" aria-hidden="true" data-gi="cloud-sun" data-gi-size="16"></span>
         </button>
         <div class="env-menu" id="envMenu" hidden>
           <div class="env-sec">
             <span class="env-lbl">出没时段模拟</span>
             <div class="env-chips" id="envTimeChips">
               <button type="button" data-time="auto" aria-pressed="true">实时同步</button>
-              <button type="button" data-time="白天" aria-pressed="false">☀ 白天</button>
-              <button type="button" data-time="夜晚" aria-pressed="false">🌙 夜晚</button>
+              <button type="button" data-time="白天" aria-pressed="false"><i data-gi="sun" data-gi-size="14"></i> 白天</button>
+              <button type="button" data-time="夜晚" aria-pressed="false"><i data-gi="moon" data-gi-size="14"></i> 夜晚</button>
             </div>
           </div>
           <div class="env-sec">
             <span class="env-lbl">天气环境模拟</span>
             <div class="env-chips" id="envWeatherChips">
-              <button type="button" data-wth="任意天气" aria-pressed="true">🌤 晴/任意</button>
-              <button type="button" data-wth="雨天" aria-pressed="false">🌧 雨天</button>
-              <button type="button" data-wth="雪天" aria-pressed="false">❄ 雪天</button>
+              <button type="button" data-wth="任意天气" aria-pressed="true"><i data-gi="cloud-sun" data-gi-size="14"></i> 晴/任意</button>
+              <button type="button" data-wth="雨天" aria-pressed="false"><i data-gi="cloud-rain" data-gi-size="14"></i> 雨天</button>
+              <button type="button" data-wth="雪天" aria-pressed="false"><i data-gi="snowflake" data-gi-size="14"></i> 雪天</button>
             </div>
           </div>
           <div class="env-sec">
             <span class="env-lbl">界面天色</span>
             <div class="env-chips" id="envThemeChips">
-              <button type="button" data-theme-pick="auto" aria-pressed="true">🌗 自动</button>
-              <button type="button" data-theme-pick="star" aria-pressed="false">🌌 星夜</button>
-              <button type="button" data-theme-pick="paper" aria-pressed="false">📜 晨雾</button>
+              <button type="button" data-theme-pick="auto" aria-pressed="true"><i data-gi="theme-auto" data-gi-size="14"></i> 自动</button>
+              <button type="button" data-theme-pick="star" aria-pressed="false"><i data-gi="theme-star" data-gi-size="14"></i> 星夜</button>
+              <button type="button" data-theme-pick="paper" aria-pressed="false"><i data-gi="theme-paper" data-gi-size="14"></i> 晨雾</button>
             </div>
           </div>
         </div>
       </div>
 
       <button class="passport-btn" id="passportBtn" type="button" aria-label="万象收集护照" title="查看我的万象收集进度">
-        <span class="pp-avatar" id="ppAvatar">✦</span>
+        <span class="pp-avatar" id="ppAvatar"><img class="gi-art gi-rank-art lv-0" src="/img/art/rank-0.webp" alt="" width="24" height="24" decoding="async"></span>
         <span class="pp-badge" id="ppBadge">0</span>
       </button>
     </div>
@@ -310,7 +310,7 @@
 
     <aside class="detail" id="detail" aria-live="polite">
       <div class="d-empty">
-        <span class="d-glyph" aria-hidden="true">✦</span>
+        <span class="d-glyph" aria-hidden="true"><img class="gi-art gi-art-specimen-book" src="/img/art/specimen-book.webp" alt="" width="68" height="68" decoding="async"></span>
         <p>点选任意标本卡片</p>
         <small>展开稀有特产手账、产地星屿、配方与喜爱友邻生态链路</small>
       </div>
@@ -324,19 +324,19 @@
     <div class="hyb-journal-shell">
       <header class="hyb-page-head">
         <div class="hyb-head-titles">
-          <div class="hyb-eyebrow" id="hybEyebrow">🌱 谷地档案 · 温室育种与农田变异手账</div>
+          <div class="hyb-eyebrow" id="hybEyebrow"><i data-gi="sprout" data-gi-size="15"></i> 谷地档案 · 温室育种与农田变异手账</div>
           <h1 class="serif" id="hybMainTitle">花圃沙盘 <small>Flower &amp; Crop Breeding Lab</small></h1>
           <span class="hyb-lvl-pill" id="hybSubPill">温室杂交实验室 · 八格邻接实时推演</span>
         </div>
         <div class="hyb-head-right">
           <div class="hyb-share-bar">
-            <button class="hyb-act-pill" id="hybShareLinkBtn" type="button" title="复制当前配种或作物变异沙盘直达链接">🔗 配方深链</button>
-            <button class="hyb-act-pill gold" id="hybSharePosterBtn" type="button" title="生成当前花卉杂交或作物果王布阵手账分享海报">🖼 配方海报</button>
+            <button class="hyb-act-pill" id="hybShareLinkBtn" type="button" title="复制当前配种或作物变异沙盘直达链接"><i data-gi="link" data-gi-size="15"></i> 配方深链</button>
+            <button class="hyb-act-pill gold" id="hybSharePosterBtn" type="button" title="生成当前花卉杂交或作物果王布阵手账分享海报"><i data-gi="image" data-gi-size="15"></i> 配方海报</button>
           </div>
           <div class="hyb-tabs" role="tablist" aria-label="花圃模式切换">
-            <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybFlowerWorkbench">🌸 花卉配种</button>
-            <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-controls="hybFlowerWorkbench" aria-selected="false">🔍 反查花源</button>
-            <button class="hyb-tab" id="hybTabCrop" type="button" role="tab" aria-controls="hybCropWorkbench" aria-selected="false">👑 作物变异培育</button>
+            <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybFlowerWorkbench"><i data-gi="flower" data-gi-size="16"></i> 花卉配种</button>
+            <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-controls="hybFlowerWorkbench" aria-selected="false"><i data-gi="search" data-gi-size="16"></i> 反查花源</button>
+            <button class="hyb-tab" id="hybTabCrop" type="button" role="tab" aria-controls="hybCropWorkbench" aria-selected="false"><i data-gi="crown" data-gi-size="16"></i> 作物变异培育</button>
           </div>
         </div>
       </header>
@@ -351,7 +351,7 @@
                 <button class="hyb-pick-btn" id="hybABtn" type="button" aria-haspopup="listbox" aria-expanded="false">
                   <img id="hybAIcon" alt="" width="34" height="34">
                   <span id="hybAName">蓝月季</span>
-                  <i aria-hidden="true">▾</i>
+                  <i aria-hidden="true" data-gi="caret-down" data-gi-size="13"></i>
                 </button>
                 <select id="hybA" hidden></select>
               </div>
@@ -361,7 +361,7 @@
                 <button class="hyb-pick-btn" id="hybBBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
                   <img id="hybBIcon" alt="" width="34" height="34">
                   <span id="hybBName">粉月季</span>
-                  <i aria-hidden="true">▾</i>
+                  <i aria-hidden="true" data-gi="caret-down" data-gi-size="13"></i>
                 </button>
                 <select id="hybB" hidden></select>
               </div>
@@ -397,7 +397,7 @@
               <button class="hyb-pick-btn" id="hybSrcBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
                 <img id="hybSrcIcon" alt="" width="34" height="34">
                 <span id="hybSrcName">选择花</span>
-                <i aria-hidden="true">▾</i>
+                <i aria-hidden="true" data-gi="caret-down" data-gi-size="13"></i>
               </button>
               <select id="hybSrc" hidden></select>
             </div>
@@ -472,7 +472,7 @@
           <!-- 右侧常驻毛玻璃「登岛手账」面板 -->
           <aside class="ss-journal" id="ssJournal" aria-label="登岛手账">
             <div class="ss-j-empty">
-              <span>🪐</span>
+              <span class="ss-j-art" aria-hidden="true"><img class="gi-art gi-art-starsea-planet" src="/img/art/starsea-planet.webp" alt="" width="72" height="72" decoding="async"></span>
               <p>点选星图上的浮岛节点或下方星屿卡，展开登岛手账与物资采集打卡</p>
             </div>
           </aside>
@@ -492,24 +492,24 @@
     <div class="tk-shell">
       <header class="tk-head">
         <div class="tk-head-titles">
-          <div class="tk-eyebrow">🛠 谷地档案 · 随身经营与造景中枢</div>
+          <div class="tk-eyebrow"><i data-gi="toolbox" data-gi-size="15"></i> 谷地档案 · 随身经营与造景中枢</div>
           <h1 class="serif">谷地工坊 <small>Glade Toolkit &amp; Planner</small></h1>
           <p class="tk-sub">把友邻每日问候、稀有鱼虫盯盘、造景烹饪备料清单、种田料理精算与小栖地差件核验收纳进同一本随身手账。</p>
         </div>
         <div class="tk-tabs" id="tkTabs" role="tablist" aria-label="工坊功能切换">
           <button type="button" class="tk-tab" role="tab" data-tk-tab="daily" aria-selected="true">
-            <span>📅 每日待办 &amp; 盯盘</span>
+            <span><i data-gi="calendar" data-gi-size="16"></i> 每日待办 &amp; 盯盘</span>
             <i class="tk-pill-num" id="tkDailyBadge" hidden>0</i>
           </button>
           <button type="button" class="tk-tab" role="tab" data-tk-tab="cart" aria-selected="false">
-            <span>🧺 备料购物车</span>
+            <span><i data-gi="basket" data-gi-size="16"></i> 备料购物车</span>
             <i class="tk-pill-num" id="tkCartTabBadge" hidden>0</i>
           </button>
           <button type="button" class="tk-tab" role="tab" data-tk-tab="calc" aria-selected="false">
-            <span>💰 致富 &amp; 料理精算</span>
+            <span><i data-gi="coins" data-gi-size="16"></i> 致富 &amp; 料理精算</span>
           </button>
           <button type="button" class="tk-tab" role="tab" data-tk-tab="habitat" aria-selected="false">
-            <span>🏡 栖地配装 &amp; 套组</span>
+            <span><i data-gi="house" data-gi-size="16"></i> 栖地配装 &amp; 套组</span>
             <i class="tk-pill-num" id="tkHabBadge" hidden>0</i>
           </button>
         </div>
@@ -522,7 +522,7 @@
 </main>
 
 <footer class="foot">
-  <span>谷地档案 · GLADE INDEX · 星布谷地玩家共建博物终端 · <button type="button" class="foot-link" id="footHonorBtn">🏆 博物协力荣誉榜</button></span>
+  <span>谷地档案 · GLADE INDEX · 星布谷地玩家共建博物终端 · <button type="button" class="foot-link" id="footHonorBtn"><i data-gi="trophy" data-gi-size="14"></i> 博物协力荣誉榜</button></span>
   <span id="updated"></span>
 </footer>
 
@@ -576,12 +576,12 @@
   <div class="hp-mask" id="ppMask"></div>
   <div class="hp-panel pp-panel" id="ppPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="ppModalTitle">✦ 万象收集护照 · GLADE PASSPORT</b>
+      <b id="ppModalTitle"><i data-gi="sparkle" data-gi-size="17"></i> 万象收集护照 · GLADE PASSPORT</b>
       <button id="ppClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="pp-tabs" id="ppTabs" role="tablist">
-      <button type="button" role="tab" data-pp-tab="collect" aria-selected="true">📖 万象收集进度</button>
-      <button type="button" role="tab" data-pp-tab="honor" aria-selected="false">🏆 星谷博物协力榜</button>
+      <button type="button" role="tab" data-pp-tab="collect" aria-selected="true"><i data-gi="book-open" data-gi-size="15"></i> 万象收集进度</button>
+      <button type="button" role="tab" data-pp-tab="honor" aria-selected="false"><i data-gi="trophy" data-gi-size="15"></i> 星谷博物协力榜</button>
     </div>
     <div id="ppContent"></div>
   </div>
@@ -592,7 +592,7 @@
   <div class="hp-mask" id="cbMask"></div>
   <div class="hp-panel cb-panel" id="cbPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="cbModalTitle">✎ 谷地博物协力投递</b>
+      <b id="cbModalTitle"><i data-gi="pencil" data-gi-size="17"></i> 谷地博物协力投递</b>
       <button id="cbClose" type="button" aria-label="关闭">×</button>
     </div>
     <div id="cbContent"></div>
@@ -604,7 +604,7 @@
   <div class="hp-mask" id="admMask"></div>
   <div class="hp-panel adm-panel" id="admPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="admModalTitle">⚙ 星谷博物协力审核台</b>
+      <b id="admModalTitle"><i data-gi="gear" data-gi-size="17"></i> 星谷博物协力审核台</b>
       <button id="admClose" type="button" aria-label="关闭">×</button>
     </div>
     <div id="admContent"></div>
@@ -616,14 +616,14 @@
   <div class="hp-mask" id="pstMask"></div>
   <div class="hp-panel pst-panel" id="pstPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="pstModalTitle">🖼 谷地博物手账分享海报</b>
+      <b id="pstModalTitle"><i data-gi="image" data-gi-size="17"></i> 谷地博物手账分享海报</b>
       <button id="pstClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="pst-toolbar">
       <span class="pst-skin-lbl">海报卡面：</span>
       <div class="pst-skins" id="pstSkins" role="group" aria-label="海报卡面主题">
-        <button type="button" data-pst-skin="paper" aria-pressed="false">📜 晨雾羊皮纸</button>
-        <button type="button" data-pst-skin="star" aria-pressed="true">🌌 星夜琉璃匣</button>
+        <button type="button" data-pst-skin="paper" aria-pressed="false"><i data-gi="theme-paper" data-gi-size="14"></i> 晨雾羊皮纸</button>
+        <button type="button" data-pst-skin="star" aria-pressed="true"><i data-gi="theme-star" data-gi-size="14"></i> 星夜琉璃匣</button>
       </div>
     </div>
     <div class="pst-stage">
@@ -632,9 +632,9 @@
     </div>
     <p class="pst-tip">手机端可直接<b>长按上方海报保存至相册</b>，扫码即可直达当前词条或花圃配种沙盘</p>
     <div class="pst-actions">
-      <button type="button" class="pst-btn primary" id="pstDownloadBtn">⬇ 保存高清 PNG</button>
-      <button type="button" class="pst-btn" id="pstNativeShareBtn" hidden>📤 系统分享</button>
-      <button type="button" class="pst-btn" id="pstCopyLinkBtn">🔗 复制直达链接</button>
+      <button type="button" class="pst-btn primary" id="pstDownloadBtn"><i data-gi="download" data-gi-size="16"></i> 保存高清 PNG</button>
+      <button type="button" class="pst-btn" id="pstNativeShareBtn" hidden><i data-gi="share" data-gi-size="16"></i> 系统分享</button>
+      <button type="button" class="pst-btn" id="pstCopyLinkBtn"><i data-gi="link" data-gi-size="16"></i> 复制直达链接</button>
     </div>
   </div>
 </div>
@@ -642,6 +642,7 @@
 <!-- 全局轻提示胶囊 -->
 <div class="glade-toast" id="gladeToast" hidden role="status" aria-live="polite"></div>
 
+<script src="/icons.js"></script>
 <script src="/qrcode.js"></script>
 <script src="/app.js"></script>
 <script src="/toolkit.js"></script>

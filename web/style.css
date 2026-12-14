@@ -1240,10 +1240,16 @@ body[data-theme="paper"] .hint b { color: var(--ink); }
   opacity: 0.94;
 }
 .sp-callout::before {
-  content: "↙ ";
-  font-style: normal;
-  font-size: 9px;
-  opacity: 0.65;
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  opacity: 0.68;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M12.5 3.5L4.5 11.5M4.5 6v5.5H10' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M12.5 3.5L4.5 11.5M4.5 6v5.5H10' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
 /* 家具尺寸轴测标线装饰 */
@@ -6754,4 +6760,286 @@ body[data-theme="star"] .mut-lv-row { background: rgba(18, 28, 52, 0.72); }
   .mut-left-card,
   .mut-right-card { padding: 14px 12px 16px; }
   .mut-tile { min-height: 78px; }
+}
+
+/* ==================== 统一矢量图标库 (.gi) & 绘本美术素材 (.gi-art) ==================== */
+[data-gi],
+[data-gi-art] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: -0.15em;
+}
+svg.gi {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.17em;
+  overflow: visible;
+}
+.gi-live-dot {
+  color: #48C774;
+  filter: drop-shadow(0 0 4px rgba(72, 199, 116, 0.55));
+}
+.gi-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5px;
+  vertical-align: middle;
+}
+.gi-stars svg.gi { vertical-align: 0; }
+.gi-stars svg.gi.dim { opacity: 0.28; }
+.ic-stars .gi-stars { color: #D9A23B; }
+body[data-theme="star"] .ic-stars .gi-stars { color: #F5CA69; }
+.wax-stamp .ws-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.wax-stamp .ws-stars svg.gi { vertical-align: 0; }
+
+img.gi-art {
+  display: inline-block;
+  object-fit: contain;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 顶部护照头衔徽章与荣誉殿堂徽章 */
+.pp-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+.pp-avatar img.gi-rank-art {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: block;
+}
+.cb-me-badge img.gi-rank-art {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+.cb-lb-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+}
+.cb-lb-rank img.gi-medal-art {
+  width: 25px;
+  height: 25px;
+  display: block;
+}
+.cb-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cb-rank-pill img.gi-rank-art {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+.cb-rank-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cb-rank-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.cb-rank-legend img.gi-rank-art {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+
+/* 友邻寿星相框蛋糕徽章（覆盖 .rb-frame img 50x50 规则） */
+.rb-frame .rb-cake img.gi-art {
+  width: 17px;
+  height: 17px;
+  border-radius: 0;
+  display: block;
+}
+@media (max-width: 720px) {
+  .rb-frame .rb-cake img.gi-art {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* 详情空状态、星海登岛手账空状态、工坊备料车空状态与沙盘空土坑插画 */
+.d-glyph {
+  width: 76px;
+  height: 76px;
+  border: none;
+  background: radial-gradient(circle, rgba(223, 182, 104, 0.16), transparent 72%);
+}
+.d-glyph img.gi-art {
+  width: 70px;
+  height: 70px;
+}
+.ss-j-empty .ss-j-art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.ss-j-empty .ss-j-art img.gi-art {
+  width: 74px;
+  height: 74px;
+}
+.tk-empty-art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.tk-empty-art img.gi-art {
+  width: 72px;
+  height: 72px;
+}
+.iso-orb.empty-orb {
+  opacity: 0.92;
+  display: grid;
+  place-items: center;
+}
+.iso-orb.empty-orb img.gi-art-soil-pit {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+.mt-hole {
+  opacity: 0.92;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mut-tile .mt-orb .mt-hole img.gi-art-soil-pit {
+  width: 38px;
+  height: 38px;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+}
+
+/* 分类标签、按钮、徽章与轻提示内图标间距对齐 */
+.cat .c-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.env-ico,
+.env-wth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.env-chips button,
+.hyb-act-pill,
+.hyb-tab,
+.tk-tab > span,
+.tk-subtab,
+.tk-f-pill,
+.d-qbtn,
+.d-stamp-btn,
+.ss-j-star,
+.ss-fav,
+.ss-cb-btn,
+.rb-gift,
+.pst-btn,
+.pst-skins button,
+.pp-tabs button,
+.foot-link,
+.cb-bounty-jump,
+.cb-admin-link,
+.cb-submit,
+.cb-fpill,
+.adm-act,
+.adm-btn-lite,
+.mut-cpill,
+.mut-presets button,
+.mut-brushes button,
+.mut-btn-gold,
+.mut-btn-sub,
+.mut-rtabs button,
+.tk-cta-gold,
+.tk-inline-cta,
+.tk-link-btn,
+.tk-sug-chip,
+.tk-isl-chip,
+.tk-btn-lite,
+.tnb-check,
+.thc-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.rc-timer,
+.ic-badge,
+.sp-watch-pin,
+.eco-pill,
+.hab-pill,
+.heb-badge,
+.twc-st,
+.tnb-bday,
+.tk-tag-lite,
+.tk-tag-buff,
+.tk-tag-live,
+.adm-badge,
+.mt-lock,
+.mt-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.hp-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.glade-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.glade-toast[hidden] {
+  display: none;
+}
+.glade-toast .gt-ico {
+  display: inline-flex;
+  align-items: center;
+  color: #F6D588;
+}
+.mut-log-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.mut-log-line svg.gi {
+  margin-top: 2px;
+  color: #DFB668;
+}
+.tk-sel-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tk-sel-wrap > svg.gi {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+  opacity: 0.78;
+}
+.tk-sel-wrap > select {
+  padding-left: 30px !important;
 }

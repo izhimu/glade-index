@@ -14,6 +14,10 @@
   const DAILY_KEY = 'glade.daily.v1';
   const WATCH_KEY = 'glade.watch.v1';
 
+  const gi = (name, size = 15, cls = '') => window.GladeIcons?.svg(name, size, cls) || '';
+  const giStars = (filled, max = 5, size = 11) => window.GladeIcons?.starsHTML(filled, max, size) || '';
+  const giArt = (name, size = 64, cls = '') => window.GladeIcons?.art(name, size, cls) || '';
+
   const tk = {
     inited: false,
     tab: 'daily', // 'daily' | 'cart' | 'calc' | 'habitat'
@@ -286,7 +290,7 @@
       const activeWatched = creatures.filter((c) => tk.watch.has(c['名称']) && isCreatureActiveNow(c)).length;
       if (activeWatched > 0) {
         tabDailyB.hidden = false;
-        tabDailyB.textContent = `🔔${activeWatched}`;
+        tabDailyB.innerHTML = `${gi('bell-ringing', 11)} ${activeWatched}`;
       } else if (giftedCount > 0 && giftedCount < 12) {
         tabDailyB.hidden = false;
         tabDailyB.textContent = `${giftedCount}/12`;
@@ -323,7 +327,7 @@
     saveCart();
     if (!silent && A) {
       const q = cartQtyOf(cat, name);
-      A.showToast(q > 0 ? `🧺 已加入备料车：${name} ×${q}` : `已从备料车移除「${name}」`);
+      A.showToast(q > 0 ? `已加入备料车：${name} ×${q}` : `已从备料车移除「${name}」`, 3000, 'basket');
     }
     if (A && A.state.view === 'toolkit' && tk.tab === 'cart') renderToolkitBody();
   }
@@ -346,7 +350,7 @@
     if (!A || !A.cache.furniture) return '';
     const ev = evaluateHabitat(hab);
     if (!ev.total) return '';
-    if (ev.ready) return `<span class="hab-pill ok">✓ 已齐 ${ev.metCount}/${ev.total}</span>`;
+    if (ev.ready) return `<span class="hab-pill ok">${gi('check', 11)}<span>已齐 ${ev.metCount}/${ev.total}</span></span>`;
     if (ev.missingCount === 1) return `<span class="hab-pill near">差 1 项 (${ev.metCount}/${ev.total})</span>`;
     return `<span class="hab-pill">已齐 ${ev.metCount}/${ev.total}</span>`;
   }
@@ -359,8 +363,8 @@
     const rows = ev.details.map((d) => {
       const statusCls = d.met ? 'ok' : 'miss';
       const statusTxt = d.met
-        ? `✓ 已收录（${A.esc(d.ownedMatches[0].name)}${d.ownedMatches.length > 1 ? ` 等${d.ownedMatches.length}款` : ''}）`
-        : (d.craft ? `○ 待凑齐 · 可手工制作` : `○ 待收录（共${d.totalCandidates}款候选）`);
+        ? `${gi('check-circle', 13)} 已收录（${A.esc(d.ownedMatches[0].name)}${d.ownedMatches.length > 1 ? ` 等${d.ownedMatches.length}款` : ''}）`
+        : (d.craft ? `${gi('circle-dashed', 13)} 待凑齐 · 可手工制作` : `${gi('circle-dashed', 13)} 待收录（共${d.totalCandidates}款候选）`);
       return `<div class="hab-chk-row ${statusCls}">
         <span class="hcr-name">${A.esc(d.label)} <b>×${d.qty}</b></span>
         <span class="hcr-st">${statusTxt}</span>
@@ -368,18 +372,22 @@
     }).join('');
 
     const addMissBtn = ev.missingCraftables.length
-      ? `<button type="button" class="tk-inline-cta" data-tk-act="hab-add-missing">🧺 一键将 ${ev.missingCraftables.length} 项所缺可造家具加入备料车</button>`
+      ? `<button type="button" class="tk-inline-cta" data-tk-act="hab-add-missing">${gi('basket', 15)}<span>一键将 ${ev.missingCraftables.length} 项所缺可造家具加入备料车</span></button>`
       : '';
 
     return `<div class="block hab-eval-box ${ev.ready ? 'is-ready' : ''}">
       <div class="heb-head">
-        <h3>🏡 我的小栖地配装满足度</h3>
-        <span class="heb-badge ${ev.ready ? 'ok' : ''}">${ev.ready ? `🎉 已集齐 ${ev.metCount}/${ev.total} · 可直接布景` : `已满足 ${ev.metCount}/${ev.total} · 还差 ${ev.missingCount} 项`}</span>
+        <h3>${gi('house', 16)} 我的小栖地配装满足度</h3>
+        <span class="heb-badge ${ev.ready ? 'ok' : ''}">${ev.ready ? `${gi('confetti', 13)}<span>已集齐 ${ev.metCount}/${ev.total} · 可直接布景</span>` : `已满足 ${ev.metCount}/${ev.total} · 还差 ${ev.missingCount} 项`}</span>
       </div>
       <div class="hab-chk-list">${rows}</div>
       ${addMissBtn}
     </div>`;
   }
+
+  const watchBtnInner = (on) => `${gi(on ? 'bell-ringing' : 'bell', 14)}<span>${on ? '已盯盘出没' : '盯盘提醒'}</span>`;
+  const cartBtnInner = (q) => `${gi('basket', 14)}<span>${q ? `备料车 ×${q} (+1)` : '加入备料车'}</span>`;
+  const giftBtnInner = (done) => `${gi(done ? 'check-circle' : 'gift', 14)}<span>${done ? '今日已送礼' : '打卡今日送礼'}</span>`;
 
   function detailActionsHTML(it) {
     const A = app();
@@ -390,23 +398,23 @@
 
     if (cat === 'creatures') {
       const on = tk.watch.has(name);
-      btns.push(`<button type="button" class="d-qbtn${on ? ' active-watch' : ''}" data-tk-act="toggle-watch">${on ? '🔔 已盯盘出没' : '🔔 盯盘提醒'}</button>`);
+      btns.push(`<button type="button" class="d-qbtn${on ? ' active-watch' : ''}" data-tk-act="toggle-watch">${watchBtnInner(on)}</button>`);
     }
     if ((cat === 'furniture' && it['制作材料']) || (cat === 'foods' && it['食材配方'])) {
       const q = cartQtyOf(cat, name);
-      btns.push(`<button type="button" class="d-qbtn${q ? ' active-cart' : ''}" data-tk-act="add-cart">${q ? `🧺 备料车 ×${q} (+1)` : '🧺 加入备料车'}</button>`);
+      btns.push(`<button type="button" class="d-qbtn${q ? ' active-cart' : ''}" data-tk-act="add-cart">${cartBtnInner(q)}</button>`);
     }
     if (cat === 'furniture' && it['所属套组']) {
-      btns.push(`<button type="button" class="d-qbtn" data-tk-act="goto-set">🛋 套组进度</button>`);
+      btns.push(`<button type="button" class="d-qbtn" data-tk-act="goto-set">${gi('couch', 14)}<span>套组进度</span></button>`);
     }
     if (cat === 'neighbors') {
       if (tk.daily.date !== localDateStr()) { tk.daily.date = localDateStr(); tk.daily.gifted = {}; }
       const done = !!tk.daily.gifted[name];
-      btns.push(`<button type="button" class="d-qbtn${done ? ' active-gift' : ''}" data-tk-act="toggle-gift">${done ? '🎁 今日已送礼 ✓' : '🎁 打卡今日送礼'}</button>`);
+      btns.push(`<button type="button" class="d-qbtn${done ? ' active-gift' : ''}" data-tk-act="toggle-gift">${giftBtnInner(done)}</button>`);
     }
 
-    btns.push(`<button type="button" class="d-qbtn" data-tk-act="copy-link" title="复制该词条直达深链">🔗 直达链接</button>`);
-    btns.push(`<button type="button" class="d-qbtn gold" data-tk-act="poster" title="生成高清绘本手账分享海报">🖼 手账海报</button>`);
+    btns.push(`<button type="button" class="d-qbtn" data-tk-act="copy-link" title="复制该词条直达深链">${gi('link', 14)}<span>直达链接</span></button>`);
+    btns.push(`<button type="button" class="d-qbtn gold" data-tk-act="poster" title="生成高清绘本手账分享海报">${gi('image', 14)}<span>手账海报</span></button>`);
 
     return `<div class="d-quick-bar">${btns.join('')}</div>`;
   }
@@ -419,7 +427,7 @@
 
     if (act === 'copy-link') {
       const url = buildItemShareUrl(item);
-      await copyText(url, `🔗 已复制「${name}」直达链接`);
+      await copyText(url, `已复制「${name}」直达链接`);
       return;
     }
     if (act === 'poster') {
@@ -431,7 +439,7 @@
       if (btn) {
         const on = tk.watch.has(name);
         btn.classList.toggle('active-watch', on);
-        btn.textContent = on ? '🔔 已盯盘出没' : '🔔 盯盘提醒';
+        btn.innerHTML = watchBtnInner(on);
       }
       return;
     }
@@ -440,7 +448,7 @@
       if (btn) {
         const q = cartQtyOf(cat, name);
         btn.classList.add('active-cart');
-        btn.textContent = `🧺 备料车 ×${q} (+1)`;
+        btn.innerHTML = cartBtnInner(q);
       }
       return;
     }
@@ -456,7 +464,7 @@
       if (btn) {
         const done = !!tk.daily.gifted[name];
         btn.classList.toggle('active-gift', done);
-        btn.textContent = done ? '🎁 今日已送礼 ✓' : '🎁 打卡今日送礼';
+        btn.innerHTML = giftBtnInner(done);
       }
       return;
     }
@@ -464,13 +472,13 @@
       await A.ensureAll();
       const ev = evaluateHabitat(item);
       if (!ev.missingCraftables.length) {
-        A.showToast('当前小栖地没有可手工制作的缺失家具');
+        A.showToast('当前小栖地没有可手工制作的缺失家具', 3000, 'lightbulb');
         return;
       }
       for (const c of ev.missingCraftables) {
         addToCart(c.cat, c.name, c.qty, true);
       }
-      A.showToast(`🧺 已将 ${ev.missingCraftables.length} 项所缺家具加入备料车！`);
+      A.showToast(`已将 ${ev.missingCraftables.length} 项所缺家具加入备料车！`, 3200, 'basket');
       A.showView('toolkit', { tab: 'cart' });
     }
   }
@@ -480,10 +488,10 @@
     if (!name) return;
     if (tk.watch.has(name)) {
       tk.watch.delete(name);
-      A?.showToast(`已取消盯盘「${name}」`);
+      A?.showToast(`已取消盯盘「${name}」`, 2800, 'bell');
     } else {
       tk.watch.add(name);
-      A?.showToast(`🔔 已盯盘「${name}」：出没时段将自动置顶至首页生态天幕！`);
+      A?.showToast(`已盯盘「${name}」：出没时段将自动置顶至首页生态天幕！`, 3400, 'bell-ringing');
     }
     saveWatch();
     A?.renderRadar?.();
@@ -509,9 +517,9 @@
       if (doneCount >= totalNb && tk.daily.lastFullDate !== today) {
         tk.daily.streak = (tk.daily.lastFullDate === yesterdayStr() ? tk.daily.streak : 0) + 1;
         tk.daily.lastFullDate = today;
-        A?.showToast(`🎉 今日 ${totalNb} 位谷地友邻全部问候完毕！连续满勤 ${tk.daily.streak} 天`);
+        A?.showToast(`今日 ${totalNb} 位谷地友邻全部问候完毕！连续满勤 ${tk.daily.streak} 天`, 3600, 'confetti');
       } else {
-        A?.showToast(`🎁 已打卡今日送礼：${name} (${doneCount}/${totalNb})`);
+        A?.showToast(`已打卡今日送礼：${name} (${doneCount}/${totalNb})`, 3000, 'gift');
       }
     }
     saveDaily();
@@ -563,9 +571,9 @@
         document.execCommand('copy');
         ta.remove();
       }
-      A?.showToast(toastMsg || '🔗 已复制到剪贴板');
+      A?.showToast(toastMsg || '已复制到剪贴板', 3000, 'link');
     } catch {
-      A?.showToast('复制失败，请手动复制地址栏链接');
+      A?.showToast('复制失败，请手动复制地址栏链接', 3200, 'warning');
     }
   }
 
@@ -611,7 +619,7 @@
     ctx.fillText(str.slice(0, Math.max(1, lo)) + '…', x, y);
   }
 
-  function drawPosterFrame(ctx, W, H, isStar, accentColor) {
+  async function drawPosterFrame(ctx, W, H, isStar, accentColor) {
     // 1. 基底渐变
     const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
     if (isStar) {
@@ -657,10 +665,14 @@
     ctx.stroke();
 
     // 4. 顶部品牌铭牌
-    ctx.fillStyle = isStar ? '#F4D799' : '#8C6527';
+    const brandCol = isStar ? '#F4D799' : '#8C6527';
+    if (window.GladeIcons?.drawToCanvas) {
+      await window.GladeIcons.drawToCanvas(ctx, 'sparkle-fill', 60, 58, 22, brandCol);
+    }
+    ctx.fillStyle = brandCol;
     ctx.font = '700 22px "PingFang SC", "Noto Sans CJK SC", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('✦ 谷地档案 · GLADE INDEX', 62, 78);
+    ctx.fillText('谷地档案 · GLADE INDEX', 88, 78);
 
     ctx.fillStyle = isStar ? 'rgba(188, 200, 226, 0.78)' : 'rgba(118, 106, 86, 0.85)';
     ctx.font = '500 18px "PingFang SC", "Noto Sans CJK SC", sans-serif';
@@ -729,7 +741,7 @@
       tk.poster.shareUrl = shareUrl;
       tk.poster.title = `谷地档案-${it['名称']}`;
 
-      drawPosterFrame(ctx, W, H, isStar, c.color);
+      await drawPosterFrame(ctx, W, H, isStar, c.color);
 
       // 舞台圆环与插画
       const cx = W / 2, cy = 266;
@@ -796,10 +808,11 @@
       // 分类胶囊 + 星级 + 名称
       const starsN = c.key === 'habitats' ? (A.num(it['星级']) || 1) : (A.num(it['稀有度']) || 3);
       const starsMax = c.key === 'habitats' ? 3 : 5;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = rar ? rar[2] : '#DFB668';
-      ctx.font = '700 24px sans-serif';
-      ctx.fillText('★'.repeat(Math.min(starsMax, starsN)) + '☆'.repeat(Math.max(0, starsMax - starsN)), cx, 434);
+      const starCol = rar ? rar[2] : '#DFB668';
+      const starDim = isStar ? 'rgba(223, 182, 104, 0.30)' : 'rgba(148, 120, 72, 0.30)';
+      if (window.GladeIcons?.drawStarsToCanvas) {
+        await window.GladeIcons.drawStarsToCanvas(ctx, cx, 426, Math.min(starsMax, starsN), starsMax, 24, starCol, starDim);
+      }
 
       ctx.fillStyle = isStar ? '#FFF8E8' : '#241D14';
       ctx.font = '700 44px "Songti SC", "Noto Serif SC", serif';
@@ -852,12 +865,12 @@
       // 生态关联摘要横幅（星屿产地 / 配方 / 喜爱友邻）
       const ecoLines = [];
       const islets = A.eco.isletsByItem.get(it['名称']) || [];
-      if (islets.length) ecoLines.push(`🪐 产地星屿：${islets.slice(0, 4).map((x) => x.name).join('、')}${islets.length > 4 ? ` 等${islets.length}岛` : ''}`);
-      if (it['食材配方']) ecoLines.push(`🍳 食材配方：${it['食材配方']}`);
-      if (it['制作材料']) ecoLines.push(`🔨 制作材料：${it['制作材料']}`);
-      if (c.key === 'neighbors' && it['喜爱']) ecoLines.push(`🎁 最爱礼物：${it['喜爱']}`);
+      if (islets.length) ecoLines.push({ ico: 'planet', txt: `产地星屿：${islets.slice(0, 4).map((x) => x.name).join('、')}${islets.length > 4 ? ` 等${islets.length}岛` : ''}` });
+      if (it['食材配方']) ecoLines.push({ ico: 'cooking-pot', txt: `食材配方：${it['食材配方']}` });
+      if (it['制作材料']) ecoLines.push({ ico: 'hammer', txt: `制作材料：${it['制作材料']}` });
+      if (c.key === 'neighbors' && it['喜爱']) ecoLines.push({ ico: 'gift', txt: `最爱礼物：${it['喜爱']}` });
       const nbs = A.eco.neighborsByLike.get(it['名称']) || [];
-      if (nbs.length && ecoLines.length < 2) ecoLines.push(`💛 喜爱友邻：${nbs.slice(0, 4).map((x) => `${x.neighbor['名称']}(${x.kind})`).join('、')}`);
+      if (nbs.length && ecoLines.length < 2) ecoLines.push({ ico: 'heart-fill', txt: `喜爱友邻：${nbs.slice(0, 4).map((x) => `${x.neighbor['名称']}(${x.kind})`).join('、')}` });
 
       if (ecoLines.length) {
         const ey = 834;
@@ -868,13 +881,21 @@
         ctx.stroke();
 
         ctx.textAlign = 'left';
-        ctx.fillStyle = isStar ? '#E9D29C' : '#6A4E1D';
+        const col1 = isStar ? '#E9D29C' : '#6A4E1D';
+        if (window.GladeIcons?.drawToCanvas) {
+          await window.GladeIcons.drawToCanvas(ctx, ecoLines[0].ico, 78, ey + 20, 20, col1);
+        }
+        ctx.fillStyle = col1;
         ctx.font = '600 19px "PingFang SC", sans-serif';
-        drawTruncText(ctx, ecoLines[0], 80, ey + 38, W - 160);
+        drawTruncText(ctx, ecoLines[0].txt, 105, ey + 38, W - 185);
         if (ecoLines[1]) {
-          ctx.fillStyle = isStar ? '#C8D3EA' : '#5C503E';
+          const col2 = isStar ? '#C8D3EA' : '#5C503E';
+          if (window.GladeIcons?.drawToCanvas) {
+            await window.GladeIcons.drawToCanvas(ctx, ecoLines[1].ico, 78, ey + 53, 19, col2);
+          }
+          ctx.fillStyle = col2;
           ctx.font = '500 18px "PingFang SC", sans-serif';
-          drawTruncText(ctx, ecoLines[1], 80, ey + 70, W - 160);
+          drawTruncText(ctx, ecoLines[1].txt, 105, ey + 70, W - 185);
         }
       }
 
@@ -889,12 +910,18 @@
       tk.poster.shareUrl = shareUrl;
       tk.poster.title = `谷地果王培育阵-${ms.cropA}`;
 
-      drawPosterFrame(ctx, W, H, isStar, '#8E6B2E');
+      await drawPosterFrame(ctx, W, H, isStar, '#8E6B2E');
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = isStar ? '#F6D98E' : '#7C581D';
+      const cropHdrCol = isStar ? '#F6D98E' : '#7C581D';
       ctx.font = '700 21px "PingFang SC", sans-serif';
-      ctx.fillText('👑 农田变异实验室 · 梦幻与焕彩果王培育手账', W / 2, 148);
+      if (window.GladeIcons?.drawCenteredTitleWithIcon) {
+        await window.GladeIcons.drawCenteredTitleWithIcon(ctx, 'crown', '农田变异实验室 · 梦幻与焕彩果王培育手账', W / 2, 148, 22, 8, cropHdrCol);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cropHdrCol;
+        ctx.fillText('农田变异实验室 · 梦幻与焕彩果王培育手账', W / 2, 148);
+      }
+      ctx.textAlign = 'center';
 
       ctx.fillStyle = isStar ? '#FFF8E8' : '#241D14';
       ctx.font = '700 40px "Songti SC", "Noto Serif SC", serif';
@@ -998,12 +1025,18 @@
       tk.poster.shareUrl = shareUrl;
       tk.poster.title = `谷地花圃配方-${aName}x${bName}`;
 
-      drawPosterFrame(ctx, W, H, isStar, '#4C7A3F');
+      await drawPosterFrame(ctx, W, H, isStar, '#4C7A3F');
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = isStar ? '#9BE8D8' : '#437347';
+      const flwHdrCol = isStar ? '#9BE8D8' : '#437347';
       ctx.font = '700 21px "PingFang SC", sans-serif';
-      ctx.fillText('🌱 温室育种实验室 · 花圃杂交手账', W / 2, 148);
+      if (window.GladeIcons?.drawCenteredTitleWithIcon) {
+        await window.GladeIcons.drawCenteredTitleWithIcon(ctx, 'sprout', '温室育种实验室 · 花圃杂交手账', W / 2, 148, 22, 8, flwHdrCol);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = flwHdrCol;
+        ctx.fillText('温室育种实验室 · 花圃杂交手账', W / 2, 148);
+      }
+      ctx.textAlign = 'center';
 
       ctx.fillStyle = isStar ? '#FFF8E8' : '#241D14';
       ctx.font = '700 40px "Songti SC", "Noto Serif SC", serif';
@@ -1071,6 +1104,7 @@
       const startX = (W - (cellS * 3 + gap * 2)) / 2;
       const startY = boardY + 66;
       const board = A.hyb.board || ['A', '', 'A', '', 'B', '', 'A', '', 'A'];
+      const sproutIco = await window.GladeIcons?.loadCanvasIcon?.('sparkle-fill', isStar ? '#F6D98E' : '#9B7026', 48);
 
       board.forEach((slot, idx) => {
         const r = Math.floor(idx / 3), cIdx = idx % 3;
@@ -1092,9 +1126,8 @@
           ctx.font = '600 14px "PingFang SC", sans-serif';
           drawTruncText(ctx, slot === 'A' ? aName : bName, bx + cellS / 2, by + 84, cellS - 10);
         } else {
+          if (sproutIco) ctx.drawImage(sproutIco, bx + cellS / 2 - 11, by + 24, 22, 22);
           ctx.fillStyle = isStar ? '#F6D98E' : '#9B7026';
-          ctx.font = '700 22px sans-serif';
-          ctx.fillText('✦', bx + cellS / 2, by + 46);
           ctx.font = '600 14px "PingFang SC", sans-serif';
           ctx.fillText('出花位', bx + cellS / 2, by + 72);
         }
@@ -1165,7 +1198,7 @@
     syncTkTabsUI();
     const box = A.$('#tkBody');
     if (box && !A.eco.built) {
-      box.innerHTML = '<div class="tk-loading">✦ 正在装载谷地工坊全物产索引与星屿航线数据…</div>';
+      box.innerHTML = `<div class="tk-loading">${gi('sparkle', 16)} 正在装载谷地工坊全物产索引与星屿航线数据…</div>`;
     }
     await A.buildEcoIndex();
     syncBadges();
@@ -1188,7 +1221,7 @@
     else if (tk.tab === 'habitat') renderHabitatTab(box);
   }
 
-  // -------------------- Tab 1: 📅 每日待办手账（友邻送礼打卡 + 稀有鱼虫盯盘雷达） --------------------
+  // -------------------- Tab 1: 每日待办手账（友邻送礼打卡 + 稀有鱼虫盯盘雷达） --------------------
   function recommendEasyGifts(nb) {
     const A = app();
     const likes = String(nb['喜爱'] || '').split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
@@ -1222,7 +1255,7 @@
     const activeWatched = watchedList.filter((c) => isCreatureActiveNow(c, info));
     const waitingWatched = watchedList.filter((c) => !isCreatureActiveNow(c, info));
 
-    // 推荐一键盯盘的 5★ 限时/雨雪稀有生物（方便新玩家一键体验）
+    // 推荐一键盯盘的 5星 限时/雨雪稀有生物（方便新玩家一键体验）
     const suggestedRares = creatures
       .filter((c) => !tk.watch.has(c['名称']) && (A.num(c['稀有度']) || 0) >= 4 && (c['出没时间'] !== '全天' || c['活跃天气'] !== '任意天气'))
       .sort((a, b) => (A.num(b['售价']) || 0) - (A.num(a['售价']) || 0))
@@ -1235,9 +1268,9 @@
         <div class="twc-main" data-jump-item="creatures:${A.esc(c['名称'])}">
           <div class="twc-top">
             <b>${A.esc(c['名称'])}</b>
-            <span class="twc-st ${isNow ? 'on' : ''}">${isNow ? '🟢 此刻出没中 · 已置顶首页' : '⏳ 等待出没窗口'}</span>
+            <span class="twc-st ${isNow ? 'on' : ''}">${isNow ? `${gi('live-dot', 11)}<span>此刻出没中 · 已置顶首页</span>` : `${gi('hourglass', 12)}<span>等待出没窗口</span>`}</span>
           </div>
-          <div class="twc-sub">${A.esc(cond)}${c['售价'] ? ` · 💰 ${A.esc(c['售价'])} 碎钱` : ''}</div>
+          <div class="twc-sub">${A.esc(cond)}${c['售价'] ? ` · ${gi('coins', 13)} ${A.esc(c['售价'])} 碎钱` : ''}</div>
         </div>
         <button type="button" class="twc-rm" data-unwatch="${A.esc(c['名称'])}" title="取消盯盘">取消</button>
       </div>`;
@@ -1246,17 +1279,17 @@
     box.innerHTML = `
       <div class="tk-summary-strip">
         <div class="tk-kpi">
-          <span>📅 今日星历手账 (${A.esc(today)})</span>
+          <span>${gi('calendar', 14)} 今日星历手账 (${A.esc(today)})</span>
           <b>已问候 ${giftedCount} / ${neighbors.length} 位友邻</b>
           <div class="tk-prog"><i style="width:${pct}%"></i></div>
         </div>
         <div class="tk-kpi">
-          <span>🔥 满勤问候连击</span>
+          <span>${gi('fire', 14)} 满勤问候连击</span>
           <b>${tk.daily.streak} <small>天连续满勤</small></b>
           <small class="tk-muted">每日 00:00 自动刷新送礼打卡</small>
         </div>
         <div class="tk-kpi">
-          <span>🔔 稀有鱼虫盯盘雷达</span>
+          <span>${gi('bell-ringing', 14)} 稀有鱼虫盯盘雷达</span>
           <b>${activeWatched.length} <small>只此刻出没</small> / 共 ${watchedList.length} 只</b>
           <small class="tk-muted">当前环境：${A.esc(info.activePeriod)} · ${A.esc(A.state.simWeather)}</small>
         </div>
@@ -1265,10 +1298,10 @@
       <section class="tk-panel">
         <div class="tk-panel-head">
           <div>
-            <h2>🔔 稀有鱼虫盯盘雷达 <small>出没时自动置顶至首页「此刻谷地」天幕</small></h2>
-            <p>在任意生物详情卡或下方高价狩猎榜点击「🔔 盯盘」，一旦当前时段或天气满足条件即刻置顶提醒。</p>
+            <h2>${gi('bell-ringing', 18)} 稀有鱼虫盯盘雷达 <small>出没时自动置顶至首页「此刻谷地」天幕</small></h2>
+            <p>在任意生物详情卡或下方高价狩猎榜点击「${gi('bell', 13)} 盯盘」，一旦当前时段或天气满足条件即刻置顶提醒。</p>
           </div>
-          <button type="button" class="tk-link-btn" data-goto-hunt="1">🦋 去高价鱼虫榜挑目标 →</button>
+          <button type="button" class="tk-link-btn" data-goto-hunt="1">${gi('butterfly', 15)}<span>去高价鱼虫榜挑目标 →</span></button>
         </div>
         ${watchedList.length ? `
           <div class="tk-watch-grid">
@@ -1279,7 +1312,7 @@
           <div class="tk-empty-box">
             <p>还没有添加盯盘物种。点选下方传说 / 限定稀有生物即可一键开启实时出没盯盘：</p>
             <div class="tk-sug-chips">
-              ${suggestedRares.map((c) => `<button type="button" class="tk-sug-chip" data-add-watch="${A.esc(c['名称'])}">🔔 + ${A.esc(c['名称'])} <small>(${A.esc(c['出没时间'] !== '全天' ? c['出没时间'] : c['活跃天气'])}${c['售价'] ? ` · ${A.esc(c['售价'])}碎钱` : ''})</small></button>`).join('')}
+              ${suggestedRares.map((c) => `<button type="button" class="tk-sug-chip" data-add-watch="${A.esc(c['名称'])}">${gi('bell', 13)}<span>+ ${A.esc(c['名称'])}</span><small>(${A.esc(c['出没时间'] !== '全天' ? c['出没时间'] : c['活跃天气'])}${c['售价'] ? ` · ${A.esc(c['售价'])}碎钱` : ''})</small></button>`).join('')}
             </div>
           </div>
         `}
@@ -1288,12 +1321,12 @@
       <section class="tk-panel">
         <div class="tk-panel-head">
           <div>
-            <h2>🎁 12 友邻每日送礼打卡 <small>自动置顶最易获取的高好感最爱礼</small></h2>
+            <h2>${gi('gift', 18)} 12 友邻每日送礼打卡 <small>自动置顶最易获取的高好感最爱礼</small></h2>
             <p>点礼物标签可直接查看菜谱配方或采集产地；满 12 人自动累计满勤天数。</p>
           </div>
           <div class="tk-head-acts">
-            ${giftedCount < neighbors.length ? `<button type="button" class="tk-btn-lite" id="tkMarkAllGift">✓ 一键全部打卡</button>` : ''}
-            ${giftedCount > 0 ? `<button type="button" class="tk-btn-lite" id="tkResetGift">↺ 重置今日</button>` : ''}
+            ${giftedCount < neighbors.length ? `<button type="button" class="tk-btn-lite" id="tkMarkAllGift">${gi('check', 13)}<span>一键全部打卡</span></button>` : ''}
+            ${giftedCount > 0 ? `<button type="button" class="tk-btn-lite" id="tkResetGift">${gi('undo', 13)}<span>重置今日</span></button>` : ''}
           </div>
         </div>
 
@@ -1310,16 +1343,16 @@
                 <div class="tnb-info" data-jump-item="neighbors:${A.esc(nm)}">
                   <div class="tnb-name-row">
                     <b>${A.esc(nm)}</b>
-                    ${nb['生日'] ? `<span class="tnb-bday">🎂 ${A.esc(nb['生日'])}</span>` : ''}
+                    ${nb['生日'] ? `<span class="tnb-bday">${gi('cake', 12)}<span>${A.esc(nb['生日'])}</span></span>` : ''}
                   </div>
                   <span class="tnb-meta">${A.esc([nb['星系'], nb['职业']].filter(Boolean).join(' · ') || '谷地友邻')}</span>
                 </div>
                 <button type="button" class="tnb-check ${done ? 'on' : ''}" data-gift-nb="${A.esc(nm)}" aria-pressed="${done}">
-                  ${done ? '✓ 已送礼' : '🎁 打卡'}
+                  ${done ? `${gi('check', 12)}<span>已送礼</span>` : `${gi('gift', 13)}<span>打卡</span>`}
                 </button>
               </div>
               <div class="tnb-gifts">
-                <span class="tnb-glbl">★ 最爱速递：</span>
+                <span class="tnb-glbl">${gi('star-fill', 11)} 最爱速递：</span>
                 ${gifts.length ? gifts.map((g, gi) => {
                   const craftFood = g.item && g.item._cat === 'foods' && g.item['食材配方'];
                   return `<span class="tnb-gchip ${gi === 0 ? 'best' : ''}" role="button" tabindex="0" data-gift-tok="${A.esc(g.name)}" title="${craftFood ? '点击查看菜谱，可加入备料车' : '点击查看获取途径'}">${gi === 0 ? '荐·' : ''}${A.esc(g.name)}</span>`;
@@ -1372,7 +1405,7 @@
           tk.daily.lastFullDate = today;
         }
         saveDaily();
-        A.showToast(`🎉 今日 ${neighbors.length} 位友邻已全部打卡！`);
+        A.showToast(`今日 ${neighbors.length} 位友邻已全部打卡！`, 3400, 'confetti');
         renderToolkitBody();
       };
     }
@@ -1386,7 +1419,7 @@
     }
   }
 
-  // -------------------- Tab 2: 🧺 造景 / 烹饪「备料购物车」+ 星海自动采集航线 --------------------
+  // -------------------- Tab 2: 造景 / 烹饪「备料购物车」+ 星海自动采集航线 --------------------
   function aggregateCartMaterials() {
     const A = app();
     const furn = A.cache.furniture || [];
@@ -1544,7 +1577,7 @@
     A.renderStarsea();
     const coveredTotal = pending.length - uncovered.size;
     const regionNote = byRegion.size > 1 ? `（跨 ${byRegion.size} 个星区，切换星区标签可看其余航段）` : '';
-    A.showToast(`🪐 已自动串联 ${orderedAll.length} 座采集星屿，覆盖 ${coveredTotal} 种待采原料${regionNote}`, 4500);
+    A.showToast(`已自动串联 ${orderedAll.length} 座采集星屿，覆盖 ${coveredTotal} 种待采原料${regionNote}`, 4500, 'planet');
   }
 
   function renderCartTab(box) {
@@ -1577,7 +1610,7 @@
     box.innerHTML = `
       <div class="tk-cart-search-bar">
         <div class="tk-search-input-wrap">
-          <span>🔍</span>
+          <span>${gi('search', 16)}</span>
           <input type="search" id="tkCartSearch" value="${A.esc(tk.cart.q)}" placeholder="快速搜可制作家具、套组名或菜谱加入备料车（如：篝火、寒梅、外婆菜饭）…" autocomplete="off">
           ${tk.cart.q ? '<button type="button" id="tkCartSearchClear" class="tk-s-clr">×</button>' : ''}
         </div>
@@ -1599,10 +1632,11 @@
 
       ${!validEntries.length ? `
         <div class="tk-panel tk-empty-box">
-          <h3>🧺 备料购物车还是空的</h3>
-          <p>在图鉴中浏览<b>可制作家具</b>、<b>料理菜谱</b>或<b>小栖地缺件</b>时点「🧺 加入备料车」，或在上方直接搜索名称，即可自动汇总全部底层木材、矿石与食材，并一键生成星海跳岛采集航线！</p>
+          <div class="tk-empty-art" aria-hidden="true">${giArt('craft-basket', 72)}</div>
+          <h3>备料购物车还是空的</h3>
+          <p>在图鉴中浏览<b>可制作家具</b>、<b>料理菜谱</b>或<b>小栖地缺件</b>时点「${gi('basket', 14)} 加入备料车」，或在上方直接搜索名称，即可自动汇总全部底层木材、矿石与食材，并一键生成星海跳岛采集航线！</p>
           <div class="tk-sug-chips">
-            ${sampleCrafts.map((s) => `<button type="button" class="tk-sug-chip" data-cart-add="${s.cat}:${A.esc(s.name)}">🧺 + ${A.esc(s.name)} <small>(${s.tag})</small></button>`).join('')}
+            ${sampleCrafts.map((s) => `<button type="button" class="tk-sug-chip" data-cart-add="${s.cat}:${A.esc(s.name)}">${gi('basket', 13)}<span>+ ${A.esc(s.name)}</span><small>(${s.tag})</small></button>`).join('')}
           </div>
         </div>
       ` : `
@@ -1611,7 +1645,7 @@
           <section class="tk-panel">
             <div class="tk-panel-head">
               <div>
-                <h2>📋 待制作清单 (${validEntries.length} 款 · 共 ${validEntries.reduce((s, x) => s + x.qty, 0)} 件)</h2>
+                <h2>${gi('clipboard', 18)} 待制作清单 (${validEntries.length} 款 · 共 ${validEntries.reduce((s, x) => s + x.qty, 0)} 件)</h2>
                 <p>自由增减制作份数，右侧原材料总表实时重算</p>
               </div>
               <button type="button" class="tk-btn-lite danger" id="tkCartClearBtn">清空清单</button>
@@ -1638,7 +1672,7 @@
           <section class="tk-panel tk-mat-panel">
             <div class="tk-panel-head">
               <div>
-                <h2>🪨 底层原料汇总 (${checkedCount} / ${materials.length} 已备齐)</h2>
+                <h2>${gi('ore', 18)} 底层原料汇总 (${checkedCount} / ${materials.length} 已备齐)</h2>
                 <p>点选原料右侧勾选框可划掉背包已有存货</p>
               </div>
               ${checkedCount > 0 ? `<button type="button" class="tk-btn-lite" id="tkUncheckMats">重置勾选</button>` : ''}
@@ -1646,11 +1680,11 @@
 
             <div class="tk-route-banner">
               <div class="trb-txt">
-                <b>🪐 星海浮岛自动配货航线</b>
+                <b>${gi('planet', 16)} 星海浮岛自动配货航线</b>
                 <span>${starseaMatCount > 0 ? `检测到 ${starseaMatCount} 种待采原料产自星海浮岛，可自动计算最少跳岛站数` : '当前未备齐原料均可在谷地本岛种植/采集，或已全部备齐'}</span>
               </div>
               <button type="button" class="tk-cta-gold" id="tkPlanRouteBtn" ${starseaMatCount === 0 ? 'disabled' : ''}>
-                🪐 一键生成星海采集航线
+                ${gi('planet', 16)}<span>一键生成星海采集航线</span>
               </button>
             </div>
 
@@ -1659,7 +1693,7 @@
                 const done = !!tk.cart.checkedMats[m.name];
                 return `<div class="tk-mat-row ${done ? 'done' : ''}">
                   <button type="button" class="tk-mat-chk ${done ? 'on' : ''}" data-mat-chk="${A.esc(m.name)}" aria-pressed="${done}" title="标记已备齐">
-                    ${done ? '✓' : ''}
+                    ${done ? gi('check', 12) : ''}
                   </button>
                   <div class="tk-mat-ic" ${m.matItem ? `data-jump-item="${m.matItem._cat}:${A.esc(m.matItem['名称'])}"` : ''}>
                     ${A.icon(m.matItem || { 名称: m.name })}
@@ -1672,8 +1706,8 @@
                     <div class="tk-mat-src">用于：${A.esc(m.sources.join('；'))}</div>
                     <div class="tk-mat-where">
                       ${m.islets.length
-                        ? m.islets.slice(0, 4).map((isl) => `<button type="button" class="tk-isl-chip" data-goto-isl="${A.esc(isl.id)}">🪐 ${A.esc(isl.name)}</button>`).join('') + (m.islets.length > 4 ? `<small>+${m.islets.length - 4}岛</small>` : '')
-                        : `<small class="tk-muted">📍 ${A.esc(m.hint)}</small>`}
+                        ? m.islets.slice(0, 4).map((isl) => `<button type="button" class="tk-isl-chip" data-goto-isl="${A.esc(isl.id)}">${gi('planet', 12)}<span>${A.esc(isl.name)}</span></button>`).join('') + (m.islets.length > 4 ? `<small>+${m.islets.length - 4}岛</small>` : '')
+                        : `<small class="tk-muted">${gi('map-pin', 12)} ${A.esc(m.hint)}</small>`}
                     </div>
                   </div>
                 </div>`;
@@ -1764,7 +1798,7 @@
     }
   }
 
-  // -------------------- Tab 3: 💰 谷地致富 & 料理溢价精算器 --------------------
+  // -------------------- Tab 3: 谷地致富 & 料理溢价精算器 --------------------
   function renderCalcTab(box) {
     const A = app();
     const mode = tk.calc.mode;
@@ -1809,7 +1843,7 @@
       bodyHTML = `
         <div class="tk-calc-controls">
           <div class="tk-pill-group">
-            ${fruitModes.map((fm) => `<button type="button" class="tk-f-pill" data-crop-fruit="${fm}" aria-pressed="${tk.calc.cropFruit === fm}">${fm === '普通' ? '🌱 普通基准' : fm === '梦幻果王' ? '👑 梦幻果王' : fm === '焕彩果王' ? '🌟 焕彩果王' : `✨ ${fm}果实`}</button>`).join('')}
+            ${fruitModes.map((fm) => `<button type="button" class="tk-f-pill" data-crop-fruit="${fm}" aria-pressed="${tk.calc.cropFruit === fm}">${fm === '普通' ? `${gi('sprout', 14)}<span>普通基准</span>` : fm === '梦幻果王' ? `${gi('crown', 14)}<span>梦幻果王</span>` : fm === '焕彩果王' ? `${gi('shooting-star', 14)}<span>焕彩果王</span>` : `${gi('sparkle', 14)}<span>${fm}果实</span>`}</button>`).join('')}
           </div>
           <div class="tk-sel-group">
             <select id="tkCropTypeSel">
@@ -1824,7 +1858,7 @@
             </select>
           </div>
         </div>
-        ${top1 ? `<div class="tk-highlight-tip">💡 当前筛选收益榜首：<b>${A.esc(top1.item['名称'])}</b>（周期 ${top1.days} 天 · 可收 ${top1.harvests} 茬 · 单株总产 <b>${top1.total}</b> 碎钱 · 日均 <b>${top1.daily} 碎钱/天</b>${top1.king ? ` · 变异梦幻果王单颗可达 <b>${top1.king}</b> 碎钱` : ''}）</div>` : ''}
+        ${top1 ? `<div class="tk-highlight-tip">${gi('lightbulb', 15)} 当前筛选收益榜首：<b>${A.esc(top1.item['名称'])}</b>（周期 ${top1.days} 天 · 可收 ${top1.harvests} 茬 · 单株总产 <b>${top1.total}</b> 碎钱 · 日均 <b>${top1.daily} 碎钱/天</b>${top1.king ? ` · 变异梦幻果王单颗可达 <b>${top1.king}</b> 碎钱` : ''}）</div>` : ''}
         <div class="tk-rank-table">
           ${rows.map((r, idx) => `
             <div class="tk-rank-row" data-jump-item="plants:${A.esc(r.item['名称'])}">
@@ -1838,7 +1872,7 @@
                 </div>
                 <div class="tk-bar-wrap">
                   <div class="tk-bar"><i style="width:${Math.max(6, Math.round((r.daily / maxDaily) * 100))}%"></i></div>
-                  <small>${r.days}天成熟 · ${r.harvests}茬 × ${r.price}碎钱 = 总产 ${r.total}${r.king && tk.calc.cropFruit !== '梦幻果王' ? ` · 👑果王 ${r.king}` : ''}</small>
+                  <small>${r.days}天成熟 · ${r.harvests}茬 × ${r.price}碎钱 = 总产 ${r.total}${r.king && tk.calc.cropFruit !== '梦幻果王' ? ` · ${gi('crown', 12)} 果王 ${r.king}` : ''}</small>
                 </div>
               </div>
               <div class="tk-rk-metric">
@@ -1886,14 +1920,17 @@
       bodyHTML = `
         <div class="tk-calc-controls">
           <div class="tk-pill-group">
-            <button type="button" class="tk-f-pill" data-food-buff="0" aria-pressed="${!tk.calc.foodBuffOnly}">🍲 全部料理 (${allFoods.length})</button>
-            <button type="button" class="tk-f-pill" data-food-buff="1" aria-pressed="${tk.calc.foodBuffOnly}">⚡ 含特殊增益 Buff</button>
+            <button type="button" class="tk-f-pill" data-food-buff="0" aria-pressed="${!tk.calc.foodBuffOnly}">${gi('cooking-pot', 14)}<span>全部料理 (${allFoods.length})</span></button>
+            <button type="button" class="tk-f-pill" data-food-buff="1" aria-pressed="${tk.calc.foodBuffOnly}">${gi('lightning', 14)}<span>含特殊增益 Buff</span></button>
           </div>
           <div class="tk-sel-group">
-            <select id="tkFoodToolSel">
-              <option value="">全部厨具</option>
-              ${tools.map((t) => `<option value="${A.esc(t)}" ${tk.calc.foodTool === t ? 'selected' : ''}>🍳 ${A.esc(t)}</option>`).join('')}
-            </select>
+            <span class="tk-sel-wrap">
+              ${gi('cooking-pot', 14)}
+              <select id="tkFoodToolSel">
+                <option value="">全部厨具</option>
+                ${tools.map((t) => `<option value="${A.esc(t)}" ${tk.calc.foodTool === t ? 'selected' : ''}>${A.esc(t)}</option>`).join('')}
+              </select>
+            </span>
             <select id="tkFoodSortSel">
               <option value="eff" ${tk.calc.foodSort === 'eff' ? 'selected' : ''}>每份食材回体性价比</option>
               <option value="energy" ${tk.calc.foodSort === 'energy' ? 'selected' : ''}>单道总回体最高</option>
@@ -1911,8 +1948,8 @@
               <div class="tk-rk-main" data-jump-item="foods:${A.esc(r.item['名称'])}">
                 <div class="tk-rk-title">
                   <b>${A.esc(r.item['名称'])}</b>
-                  ${r.item['厨具'] ? `<span class="tk-tag-lite">🍳 ${A.esc(r.item['厨具'])}</span>` : ''}
-                  ${r.item['食用效果'] ? `<span class="tk-tag-buff">⚡ ${A.esc(r.item['食用效果'])}</span>` : ''}
+                  ${r.item['厨具'] ? `<span class="tk-tag-lite">${gi('cooking-pot', 12)}<span>${A.esc(r.item['厨具'])}</span></span>` : ''}
+                  ${r.item['食用效果'] ? `<span class="tk-tag-buff">${gi('lightning', 12)}<span>${A.esc(r.item['食用效果'])}</span></span>` : ''}
                 </div>
                 <div class="tk-bar-wrap">
                   <div class="tk-bar amber"><i style="width:${Math.max(6, Math.round((r.eff / maxEff) * 100))}%"></i></div>
@@ -1923,13 +1960,13 @@
                 <b>+${r.eff}</b>
                 <small>体力/食材</small>
               </div>
-              ${r.item['食材配方'] ? `<button type="button" class="tk-mini-cart ${inCart ? 'on' : ''}" data-quick-cart="foods:${A.esc(r.item['名称'])}" title="加入烹饪备料车">${inCart ? `🧺×${inCart}` : '+备料'}</button>` : ''}
+              ${r.item['食材配方'] ? `<button type="button" class="tk-mini-cart ${inCart ? 'on' : ''}" data-quick-cart="foods:${A.esc(r.item['名称'])}" title="加入烹饪备料车">${inCart ? `${gi('basket', 12)}×${inCart}` : '+备料'}</button>` : ''}
             </div>`;
           }).join('')}
         </div>
       `;
     } else {
-      // 🦋 高价鱼虫狩猎榜
+      // 高价鱼虫狩猎榜
       const info = A.currentTimeInfo();
       const allCre = (A.cache.creatures || []).filter((c) => A.num(c['售价']) != null);
       const locs = [...new Set(allCre.map((c) => c['出没地']).filter(Boolean))];
@@ -1949,16 +1986,19 @@
       bodyHTML = `
         <div class="tk-calc-controls">
           <div class="tk-pill-group">
-            <button type="button" class="tk-f-pill" data-hunt-f="all" aria-pressed="${tk.calc.huntFilter === 'all'}">🦋 全部高价榜</button>
-            <button type="button" class="tk-f-pill" data-hunt-f="now" aria-pressed="${tk.calc.huntFilter === 'now'}">🟢 此刻可抓 (${A.esc(info.activePeriod)})</button>
-            <button type="button" class="tk-f-pill" data-hunt-f="weather" aria-pressed="${tk.calc.huntFilter === 'weather'}">🌧 雨雪稀有</button>
-            <button type="button" class="tk-f-pill" data-hunt-f="night" aria-pressed="${tk.calc.huntFilter === 'night'}">🌙 夜晚限定</button>
+            <button type="button" class="tk-f-pill" data-hunt-f="all" aria-pressed="${tk.calc.huntFilter === 'all'}">${gi('butterfly', 14)}<span>全部高价榜</span></button>
+            <button type="button" class="tk-f-pill" data-hunt-f="now" aria-pressed="${tk.calc.huntFilter === 'now'}">${gi('live-dot', 11)}<span>此刻可抓 (${A.esc(info.activePeriod)})</span></button>
+            <button type="button" class="tk-f-pill" data-hunt-f="weather" aria-pressed="${tk.calc.huntFilter === 'weather'}">${gi('cloud-rain', 14)}<span>雨雪稀有</span></button>
+            <button type="button" class="tk-f-pill" data-hunt-f="night" aria-pressed="${tk.calc.huntFilter === 'night'}">${gi('moon', 14)}<span>夜晚限定</span></button>
           </div>
           <div class="tk-sel-group">
-            <select id="tkHuntLocSel">
-              <option value="">全部出没地</option>
-              ${locs.map((l) => `<option value="${A.esc(l)}" ${tk.calc.huntLoc === l ? 'selected' : ''}>📍 ${A.esc(l)}</option>`).join('')}
-            </select>
+            <span class="tk-sel-wrap">
+              ${gi('map-pin', 14)}
+              <select id="tkHuntLocSel">
+                <option value="">全部出没地</option>
+                ${locs.map((l) => `<option value="${A.esc(l)}" ${tk.calc.huntLoc === l ? 'selected' : ''}>${A.esc(l)}</option>`).join('')}
+              </select>
+            </span>
           </div>
         </div>
         <div class="tk-rank-table">
@@ -1972,7 +2012,7 @@
               <div class="tk-rk-main" data-jump-item="creatures:${A.esc(c['名称'])}">
                 <div class="tk-rk-title">
                   <b>${A.esc(c['名称'])}</b>
-                  ${active ? '<span class="tk-tag-live">🟢 此刻活跃</span>' : ''}
+                  ${active ? `<span class="tk-tag-live">${gi('live-dot', 10)}<span>此刻活跃</span></span>` : ''}
                   <span class="tk-tag-lite">${A.esc(c['出没地'] || c['细分'] || '谷地')}</span>
                 </div>
                 <div class="tk-bar-wrap">
@@ -1984,7 +2024,7 @@
                 <b>${p}</b>
                 <small>碎钱</small>
               </div>
-              <button type="button" class="tk-mini-cart ${watched ? 'watch-on' : ''}" data-quick-watch="${A.esc(c['名称'])}" title="开启出没盯盘">${watched ? '🔔盯盘中' : '🔔盯盘'}</button>
+              <button type="button" class="tk-mini-cart ${watched ? 'watch-on' : ''}" data-quick-watch="${A.esc(c['名称'])}" title="开启出没盯盘">${gi(watched ? 'bell-ringing' : 'bell', 12)}${watched ? '盯盘中' : '盯盘'}</button>
             </div>`;
           }).join('')}
         </div>
@@ -1994,9 +2034,9 @@
     box.innerHTML = `
       <section class="tk-panel">
         <div class="tk-subtabs" role="tablist">
-          <button type="button" class="tk-subtab" data-calc-m="crop" aria-selected="${mode === 'crop'}">🌾 作物日均致富榜</button>
-          <button type="button" class="tk-subtab" data-calc-m="food" aria-selected="${mode === 'food'}">🍲 料理回体 &amp; 增益榜</button>
-          <button type="button" class="tk-subtab" data-calc-m="hunt" aria-selected="${mode === 'hunt'}">🦋 高价鱼虫狩猎榜</button>
+          <button type="button" class="tk-subtab" data-calc-m="crop" aria-selected="${mode === 'crop'}">${gi('grains', 15)}<span>作物日均致富榜</span></button>
+          <button type="button" class="tk-subtab" data-calc-m="food" aria-selected="${mode === 'food'}">${gi('cooking-pot', 15)}<span>料理回体 &amp; 增益榜</span></button>
+          <button type="button" class="tk-subtab" data-calc-m="hunt" aria-selected="${mode === 'hunt'}">${gi('butterfly', 15)}<span>高价鱼虫狩猎榜</span></button>
         </div>
         ${bodyHTML}
       </section>
@@ -2049,7 +2089,7 @@
     });
   }
 
-  // -------------------- Tab 4: 🏡 34 座小栖地「差几件凑齐」智能配装 & 家具套组进度 --------------------
+  // -------------------- Tab 4: 34 座小栖地「差几件凑齐」智能配装 & 家具套组进度 --------------------
   function renderHabitatTab(box) {
     const A = app();
     const owned = buildOwnedNameSet();
@@ -2104,9 +2144,9 @@
         <div class="tk-calc-controls">
           <div class="tk-pill-group">
             <button type="button" class="tk-f-pill" data-hab-f="all" aria-pressed="${tk.hab.filter === 'all'}">全部栖地 (${habitats.length})</button>
-            <button type="button" class="tk-f-pill" data-hab-f="ready" aria-pressed="${tk.hab.filter === 'ready'}">🎉 已集齐可摆 (${readyCount})</button>
-            <button type="button" class="tk-f-pill" data-hab-f="near" aria-pressed="${tk.hab.filter === 'near'}">🔥 仅差 1 项 (${nearCount})</button>
-            <button type="button" class="tk-f-pill" data-hab-f="craft" aria-pressed="${tk.hab.filter === 'craft'}">🛠 缺件可手工制作</button>
+            <button type="button" class="tk-f-pill" data-hab-f="ready" aria-pressed="${tk.hab.filter === 'ready'}">${gi('confetti', 14)}<span>已集齐可摆 (${readyCount})</span></button>
+            <button type="button" class="tk-f-pill" data-hab-f="near" aria-pressed="${tk.hab.filter === 'near'}">${gi('fire', 14)}<span>仅差 1 项 (${nearCount})</span></button>
+            <button type="button" class="tk-f-pill" data-hab-f="craft" aria-pressed="${tk.hab.filter === 'craft'}">${gi('wrench', 14)}<span>缺件可手工制作</span></button>
           </div>
           <small class="tk-muted">提示：在图鉴卡片右下角盖章「印 已收录」后，此处会自动核验所有小栖地满足度</small>
         </div>
@@ -2120,24 +2160,24 @@
                   <div class="thc-title">
                     <div class="thc-top-line">
                       <b>${A.esc(hab['名称'])}</b>
-                      <span class="thc-stars">${'★'.repeat(A.num(hab['星级']) || 1)}</span>
+                      <span class="thc-stars">${giStars(A.num(hab['星级']) || 1, A.num(hab['星级']) || 1, 11)}</span>
                     </div>
                     <span class="thc-meta">${A.esc([hab['布景位置'], hab['布景范围'], hab['吸引生物'] ? `吸引·${hab['吸引生物']}` : ''].filter(Boolean).join(' · '))}</span>
                     <span class="thc-status ${ev.ready ? 'ok' : ev.missingCount === 1 ? 'near' : ''}">
-                      ${ev.ready ? `🎉 已集齐 ${ev.metCount}/${ev.total}` : `已满足 ${ev.metCount}/${ev.total} · 差 ${ev.missingCount} 项`}
+                      ${ev.ready ? `${gi('confetti', 13)} 已集齐 ${ev.metCount}/${ev.total}` : `已满足 ${ev.metCount}/${ev.total} · 差 ${ev.missingCount} 项`}
                     </span>
                   </div>
                 </div>
                 <div class="thc-reqs">
                   ${ev.details.map((d) => `
                     <span class="thc-req ${d.met ? 'ok' : 'miss'}" data-jump-hab="habitats:${A.esc(hab['名称'])}" title="${d.met ? `已拥有：${d.ownedMatches.map((m) => m.name).join('、')}` : '点击打开栖地详情查看全部候选家具'}">
-                      ${d.met ? '✓' : '○'} ${A.esc(d.label)} ×${d.qty}
+                      ${d.met ? gi('check', 11) : gi('circle-dashed', 11)} ${A.esc(d.label)} ×${d.qty}
                     </span>
                   `).join('')}
                 </div>
                 ${ev.missingCraftables.length ? `
                   <button type="button" class="thc-cart-btn" data-hab-cart="${A.esc(hab['名称'])}">
-                    🧺 将 ${ev.missingCraftables.length} 项所缺可造家具加入备料车
+                    ${gi('basket', 14)}<span>将 ${ev.missingCraftables.length} 项所缺可造家具加入备料车</span>
                   </button>
                 ` : ''}
               </article>
@@ -2159,9 +2199,9 @@
         <div class="tk-calc-controls">
           <div class="tk-pill-group">
             <button type="button" class="tk-f-pill" data-set-f="all" aria-pressed="${tk.hab.setFilter === 'all'}">全部套组 (${sets.length})</button>
-            <button type="button" class="tk-f-pill" data-set-f="partial" aria-pressed="${tk.hab.setFilter === 'partial'}">🔥 收集中</button>
-            <button type="button" class="tk-f-pill" data-set-f="done" aria-pressed="${tk.hab.setFilter === 'done'}">🎉 已集齐 (${doneSets})</button>
-            <button type="button" class="tk-f-pill" data-set-f="craft" aria-pressed="${tk.hab.setFilter === 'craft'}">🛠 含未收可制作件</button>
+            <button type="button" class="tk-f-pill" data-set-f="partial" aria-pressed="${tk.hab.setFilter === 'partial'}">${gi('fire', 14)}<span>收集中</span></button>
+            <button type="button" class="tk-f-pill" data-set-f="done" aria-pressed="${tk.hab.setFilter === 'done'}">${gi('confetti', 14)}<span>已集齐 (${doneSets})</span></button>
+            <button type="button" class="tk-f-pill" data-set-f="craft" aria-pressed="${tk.hab.setFilter === 'craft'}">${gi('wrench', 14)}<span>含未收可制作件</span></button>
           </div>
           <input type="search" id="tkSetSearch" class="tk-inline-search" value="${A.esc(tk.hab.setQ)}" placeholder="搜套组名或家具名（如：寒梅、暖家）…">
         </div>
@@ -2177,17 +2217,17 @@
                 <div class="tsc-info">
                   <div class="tsc-title-row">
                     <b>${A.esc(s.name)}</b>
-                    <span class="tsc-cnt">${s.done ? '🎉 已集齐' : `已收录 ${s.got} / ${s.total}`} (${s.pct}%)</span>
+                    <span class="tsc-cnt">${s.done ? `${gi('confetti', 13)} 已集齐` : `已收录 ${s.got} / ${s.total}`} (${s.pct}%)</span>
                   </div>
                   <div class="tk-prog"><i style="width:${s.pct}%"></i></div>
                 </div>
-                <span class="tsc-arrow">${open ? '▴ 收起' : '▾ 展开'}</span>
+                <span class="tsc-arrow">${gi(open ? 'caret-up' : 'caret-down', 12)} ${open ? '收起' : '展开'}</span>
               </div>
               ${open ? `
                 <div class="tsc-body">
                   ${s.missingCrafts.length ? `
                     <div class="tsc-actions">
-                      <button type="button" class="tk-inline-cta" data-set-cart="${A.esc(s.name)}">🧺 将本套 ${s.missingCrafts.length} 件未收录可造家具加入备料车</button>
+                      <button type="button" class="tk-inline-cta" data-set-cart="${A.esc(s.name)}">${gi('basket', 14)}<span>将本套 ${s.missingCrafts.length} 件未收录可造家具加入备料车</span></button>
                     </div>
                   ` : ''}
                   <div class="tsc-grid">
@@ -2198,10 +2238,10 @@
                         <div class="tsp-ic" data-jump-item="furniture:${A.esc(it['名称'])}">${A.icon(it)}</div>
                         <div class="tsp-nm" data-jump-item="furniture:${A.esc(it['名称'])}">
                           <b>${A.esc(it['名称'])}</b>
-                          <small>${A.esc(it['制作材料'] ? `🔨 ${it['制作材料']}` : (it['获得途径'] || '商店/活动'))}</small>
+                          <small>${it['制作材料'] ? `${gi('hammer', 11)} ${A.esc(it['制作材料'])}` : A.esc(it['获得途径'] || '商店/活动')}</small>
                         </div>
                         <button type="button" class="tsp-stamp ${stamped ? 'on' : ''}" data-stamp-piece="${A.esc(it['名称'])}" title="快速切换已收录印章">
-                          ${stamped ? '印 已收' : '○ 盖章'}
+                          ${stamped ? '印 已收' : `${gi('circle-dashed', 11)} 盖章`}
                         </button>
                       </div>`;
                     }).join('')}
@@ -2217,8 +2257,8 @@
     box.innerHTML = `
       <section class="tk-panel">
         <div class="tk-subtabs" role="tablist">
-          <button type="button" class="tk-subtab" data-hab-sub="habitats" aria-selected="${tk.hab.sub === 'habitats'}">🏡 34 座小栖地智能配装 (已齐 ${readyCount}/${habitats.length})</button>
-          <button type="button" class="tk-subtab" data-hab-sub="sets" aria-selected="${tk.hab.sub === 'sets'}">🛋 家具主题套组画廊 (已齐 ${doneSets}/${sets.length})</button>
+          <button type="button" class="tk-subtab" data-hab-sub="habitats" aria-selected="${tk.hab.sub === 'habitats'}">${gi('house', 15)}<span>34 座小栖地智能配装 (已齐 ${readyCount}/${habitats.length})</span></button>
+          <button type="button" class="tk-subtab" data-hab-sub="sets" aria-selected="${tk.hab.sub === 'sets'}">${gi('couch', 15)}<span>家具主题套组画廊 (已齐 ${doneSets}/${sets.length})</span></button>
         </div>
         ${innerHTML}
       </section>
@@ -2274,7 +2314,7 @@
         const s = sets.find((x) => x.name === btn.dataset.setCart);
         if (!s || !s.missingCrafts.length) return;
         s.missingCrafts.forEach((it) => addToCart('furniture', it['名称'], 1, true));
-        A.showToast(`🧺 已将「${s.name}」套组 ${s.missingCrafts.length} 件未收可造家具加入备料车！`);
+        A.showToast(`已将「${s.name}」套组 ${s.missingCrafts.length} 件未收可造家具加入备料车！`, 3400, 'basket');
         tk.tab = 'cart';
         syncTkTabsUI();
         renderToolkitBody();
@@ -2285,7 +2325,7 @@
         const found = evals.find((x) => x.hab['名称'] === btn.dataset.habCart);
         if (!found || !found.ev.missingCraftables.length) return;
         found.ev.missingCraftables.forEach((c) => addToCart(c.cat, c.name, c.qty, true));
-        A.showToast(`🧺 已将「${found.hab['名称']}」所缺可造家具加入备料车！`);
+        A.showToast(`已将「${found.hab['名称']}」所缺可造家具加入备料车！`, 3400, 'basket');
         tk.tab = 'cart';
         syncTkTabsUI();
         renderToolkitBody();
@@ -2327,7 +2367,7 @@
     // 花圃沙盘顶部深链与配方海报按钮
     const hybLinkBtn = A.$('#hybShareLinkBtn');
     if (hybLinkBtn) {
-      hybLinkBtn.onclick = () => copyText(buildHybridShareUrl(), '🔗 已复制当前花圃配种沙盘直达链接');
+      hybLinkBtn.onclick = () => copyText(buildHybridShareUrl(), '已复制当前花圃配种沙盘直达链接');
     }
     const hybPosterBtn = A.$('#hybSharePosterBtn');
     if (hybPosterBtn) {
@@ -2363,14 +2403,14 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        A.showToast('⬇ 高清 PNG 手账海报已开始保存');
+        A.showToast('高清 PNG 手账海报已开始保存', 3000, 'download');
       };
     }
 
     const cpBtn = A.$('#pstCopyLinkBtn');
     if (cpBtn) {
       cpBtn.onclick = () => {
-        if (tk.poster.shareUrl) copyText(tk.poster.shareUrl, '🔗 已复制海报对应直达链接');
+        if (tk.poster.shareUrl) copyText(tk.poster.shareUrl, '已复制海报对应直达链接');
       };
     }
 

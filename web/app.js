@@ -1,13 +1,19 @@
 (() => {
+  const gi = (name, size = 16, cls = '') => window.GladeIcons?.svg(name, size, cls) || '';
+  const giStars = (filled, max = 5, size = 11) => window.GladeIcons?.starsHTML(filled, max, size) || '';
+  const giArt = (name, size = 48, cls = '') => window.GladeIcons?.art(name, size, cls) || '';
+  const giRank = (lv, size = 22, cls = '') => window.GladeIcons?.rankArt(lv, size, cls) || '';
+  const giMedal = (place, size = 24) => window.GladeIcons?.medalArt(place, size) || '';
+
   const CATS = [
-    { key: 'plants', name: '植物', color: '#4C7A3F', glyph: '✿', fields: [['类别','类别'],['类型','类型'],['原产星系','产地'],['成熟周期','成熟周期'],['收获茬数','收获茬数'],['售价','售价'],['体力恢复','体力恢复'],['分组','分组'],['编号','编号'],['获得途径','获得途径']] },
-    { key: 'creatures', name: '生物', color: '#3A6E8E', glyph: '≈', fields: [['类别','类别'],['类型','类型'],['细分','细分'],['出没地','出没地'],['出没时间','出没时间'],['活跃天气','活跃天气'],['活跃季节','活跃季节'],['体长','体长'],['售价','售价'],['编号','编号']] },
-    { key: 'foods', name: '食物', color: '#B4602C', glyph: '◍', fields: [['类别','类别'],['难度','难度'],['厨具','厨具'],['星系风味','星系风味'],['体力恢复','体力恢复'],['食用效果','食用效果'],['售价','售价'],['食材配方','食材配方'],['秘方','秘方'],['编号','编号']] },
-    { key: 'furniture', name: '家具', color: '#8A6A3C', glyph: '▤', fields: [['类别','类别'],['细分','细分'],['材质','材质'],['颜色','颜色'],['占地尺寸','占地尺寸'],['所属套组','所属套组'],['获得途径','获得途径'],['售价','售价']] },
-    { key: 'clothes', name: '服饰', color: '#8A4C6B', glyph: '❖', fields: [['类别','类别'],['类型','类型'],['细分','细分'],['风格','风格'],['材质','材质'],['颜色','颜色'],['获得途径','获得途径'],['相关友邻','相关友邻'],['售价','售价']] },
-    { key: 'materials', name: '材料', color: '#6B6152', glyph: '◆', fields: [['类型','类型'],['细分','细分'],['获得途径','获得途径'],['售价','售价']] },
-    { key: 'neighbors', name: '友邻', color: '#5F5391', glyph: '☉', fields: [['职业','职业'],['星系','星系'],['生日','生日'],['日语CV','日语CV']] },
-    { key: 'habitats', name: '小栖地', color: '#2E7D6B', glyph: '⌂', fields: [['类型','类型'],['星级','星级'],['布景范围','布景范围'],['布景位置','布景位置']] },
+    { key: 'plants', name: '植物', color: '#4C7A3F', icon: 'cat-plants', fields: [['类别','类别'],['类型','类型'],['原产星系','产地'],['成熟周期','成熟周期'],['收获茬数','收获茬数'],['售价','售价'],['体力恢复','体力恢复'],['分组','分组'],['编号','编号'],['获得途径','获得途径']] },
+    { key: 'creatures', name: '生物', color: '#3A6E8E', icon: 'cat-creatures', fields: [['类别','类别'],['类型','类型'],['细分','细分'],['出没地','出没地'],['出没时间','出没时间'],['活跃天气','活跃天气'],['活跃季节','活跃季节'],['体长','体长'],['售价','售价'],['编号','编号']] },
+    { key: 'foods', name: '食物', color: '#B4602C', icon: 'cat-foods', fields: [['类别','类别'],['难度','难度'],['厨具','厨具'],['星系风味','星系风味'],['体力恢复','体力恢复'],['食用效果','食用效果'],['售价','售价'],['食材配方','食材配方'],['秘方','秘方'],['编号','编号']] },
+    { key: 'furniture', name: '家具', color: '#8A6A3C', icon: 'cat-furniture', fields: [['类别','类别'],['细分','细分'],['材质','材质'],['颜色','颜色'],['占地尺寸','占地尺寸'],['所属套组','所属套组'],['获得途径','获得途径'],['售价','售价']] },
+    { key: 'clothes', name: '服饰', color: '#8A4C6B', icon: 'cat-clothes', fields: [['类别','类别'],['类型','类型'],['细分','细分'],['风格','风格'],['材质','材质'],['颜色','颜色'],['获得途径','获得途径'],['相关友邻','相关友邻'],['售价','售价']] },
+    { key: 'materials', name: '材料', color: '#6B6152', icon: 'cat-materials', fields: [['类型','类型'],['细分','细分'],['获得途径','获得途径'],['售价','售价']] },
+    { key: 'neighbors', name: '友邻', color: '#5F5391', icon: 'cat-neighbors', fields: [['职业','职业'],['星系','星系'],['生日','生日'],['日语CV','日语CV']] },
+    { key: 'habitats', name: '小栖地', color: '#2E7D6B', icon: 'cat-habitats', fields: [['类型','类型'],['星级','星级'],['布景范围','布景范围'],['布景位置','布景位置']] },
   ];
   const RARITY = [
     [1, '普通', '#B8B3A6'],
@@ -33,7 +39,8 @@
   const num = (v) => { const n = Number(String(v ?? '').replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : null; };
   const catOf = (k) => CATS.find((c) => c.key === k) || CATS[0];
   const rarOf = (v) => RARITY.find((x) => x[0] === num(v)) || null;
-  const starsOf = (v) => { const n = num(v); return n && n >= 1 && n <= 5 ? '★'.repeat(n) : ''; };
+  const starsOf = (v) => { const n = num(v); return n && n >= 1 && n <= 5 ? giStars(n, n, 11) : ''; };
+  const stampBtnInner = (on) => on ? '印 已收录' : `${gi('circle-dashed', 13)}<span>标记收录</span>`;
   const icon = (it, cls) => it && it.icon
     ? `<img class="${cls || ''}" src="${esc(it.icon)}" alt="" width="88" height="88" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
     : `<span class="ph">${esc(String(it?.['名称'] || '?').slice(0, 1))}</span>`;
@@ -72,7 +79,7 @@
     const dBtn = $('#detail .d-stamp-btn');
     if (dBtn && state.sel && itemKey(state.sel) === k) {
       dBtn.classList.toggle('on', on);
-      dBtn.textContent = on ? '印 已收录' : '○ 标记收录';
+      dBtn.innerHTML = stampBtnInner(on);
       const bar = $('#detail .d-prog-bar i');
       const txt = $('#detail .d-prog-txt');
       if (bar) bar.style.width = on ? '100%' : '38%';
@@ -240,11 +247,11 @@
   }
 
   function computeRankClient(points) {
-    if (points >= 360) return { level: 4, title: '万象星航学者', icon: '👑', nextAt: null, prevAt: 360 };
-    if (points >= 150) return { level: 3, title: '星屿博物官', icon: '📜', nextAt: 360, prevAt: 150 };
-    if (points >= 50) return { level: 2, title: '谷地观测员', icon: '🔍', nextAt: 150, prevAt: 50 };
-    if (points >= 10) return { level: 1, title: '见习拾穗者', icon: '🌱', nextAt: 50, prevAt: 10 };
-    return { level: 0, title: '星谷旅人', icon: '✦', nextAt: 10, prevAt: 0 };
+    if (points >= 360) return { level: 4, title: '万象星航学者', icon: 'rank-4', nextAt: null, prevAt: 360 };
+    if (points >= 150) return { level: 3, title: '星屿博物官', icon: 'rank-3', nextAt: 360, prevAt: 150 };
+    if (points >= 50) return { level: 2, title: '谷地观测员', icon: 'rank-2', nextAt: 150, prevAt: 50 };
+    if (points >= 10) return { level: 1, title: '见习拾穗者', icon: 'rank-1', nextAt: 50, prevAt: 10 };
+    return { level: 0, title: '星谷旅人', icon: 'rank-0', nextAt: 10, prevAt: 0 };
   }
 
   function myContribStats() {
@@ -266,22 +273,23 @@
     const btn = $('#passportBtn');
     if (!av || !btn) return;
     const me = myContribStats();
+    av.innerHTML = giRank(me.rank.level, 24);
     if (me.rank.level >= 1) {
-      av.textContent = me.rank.icon;
       btn.classList.add('has-rank');
-      btn.title = `${me.rank.icon} ${me.rank.title} (@${me.nickname} · ${me.points} 星辉) · 点击查看收集护照与协力榜`;
+      btn.title = `${me.rank.title} (@${me.nickname} · ${me.points} 星辉) · 点击查看收集护照与协力榜`;
     } else {
-      av.textContent = '✦';
       btn.classList.remove('has-rank');
       btn.title = '查看我的万象收集进度与星谷博物协力榜';
     }
   }
 
   let toastTimer = null;
-  function showToast(msg, duration = 3200) {
+  function showToast(msg, duration = 3200, iconName = '') {
     const t = $('#gladeToast');
     if (!t) return;
-    t.textContent = msg;
+    const clean = String(msg ?? '').trim();
+    const resolvedIcon = iconName || (/失败|异常|无效|请先|上限/.test(clean) ? 'warning' : 'sparkle');
+    t.innerHTML = `<span class="gt-ico">${gi(resolvedIcon, 16)}</span><span>${esc(clean)}</span>`;
     t.hidden = false;
     t.classList.add('on');
     clearTimeout(toastTimer);
@@ -475,9 +483,9 @@
 
   function updateEnvPill() {
     const info = currentTimeInfo();
-    $('#envIcon').textContent = info.activePeriod === '白天' ? '☀' : '🌙';
-    const wthMap = { '任意天气': '🌤', '雨天': '🌧', '雪天': '❄️' };
-    $('#envWeatherIcon').textContent = wthMap[state.simWeather] || '🌤';
+    $('#envIcon').innerHTML = gi(info.activePeriod === '白天' ? 'sun' : 'moon', 16);
+    const wthMap = { '任意天气': 'cloud-sun', '雨天': 'cloud-rain', '雪天': 'snowflake' };
+    $('#envWeatherIcon').innerHTML = gi(wthMap[state.simWeather] || 'cloud-sun', 16);
     $('#envText').textContent = `星历 ${info.md} · ${info.phase} ${info.hm}`;
     if (state.themePref === 'auto') applyResolvedTheme(info);
   }
@@ -566,11 +574,21 @@
     const rBox = $('#radarCreatures');
     rBox.innerHTML = uniq.map((c) => {
       const isWatched = watchedSet.has(c['名称']);
-      let badge = `⏱ ${info.countdown}`;
-      if (isWatched) badge = `🔔 盯盘出没 · ${c['活跃天气'] && c['活跃天气'] !== '任意天气' ? c['活跃天气'] : info.countdown}`;
-      else if (c['活跃天气'] && c['活跃天气'] !== '任意天气') badge = `${c['活跃天气'] === '雨天' ? '🌧' : '❄️'} ${c['活跃天气']}限定`;
-      else if (state.radarMode !== 'now') badge = `⏱ ${c['出没时间']}活跃`;
-      else if (c['出没时间'] === '全天') badge = `✦ 全天活跃`;
+      let badgeIco = 'timer';
+      let badgeTxt = info.countdown;
+      if (isWatched) {
+        badgeIco = 'bell-ringing';
+        badgeTxt = `盯盘出没 · ${c['活跃天气'] && c['活跃天气'] !== '任意天气' ? c['活跃天气'] : info.countdown}`;
+      } else if (c['活跃天气'] && c['活跃天气'] !== '任意天气') {
+        badgeIco = c['活跃天气'] === '雨天' ? 'cloud-rain' : 'snowflake';
+        badgeTxt = `${c['活跃天气']}限定`;
+      } else if (state.radarMode !== 'now') {
+        badgeIco = 'timer';
+        badgeTxt = `${c['出没时间']}活跃`;
+      } else if (c['出没时间'] === '全天') {
+        badgeIco = 'sparkle';
+        badgeTxt = '全天活跃';
+      }
       const fullLoc = [c['产地'], c['出没地']].filter(Boolean).join(' · ') || c['细分'] || '谷地';
       const shortOrigin = String(c['产地'] || '').replace(/星屿特产$/, '星屿');
       const dispLoc = [shortOrigin, c['出没地']].filter(Boolean).join(' · ') || c['细分'] || '谷地';
@@ -579,7 +597,7 @@
         <div class="rc-body">
           <div class="rc-name">${esc(c['名称'])}</div>
           <div class="rc-loc">${esc(dispLoc)}</div>
-          <span class="rc-timer${isWatched ? ' watch' : ''}">${esc(badge)}</span>
+          <span class="rc-timer${isWatched ? ' watch' : ''}">${gi(badgeIco, 12)}<span>${esc(badgeTxt)}</span></span>
         </div>
       </div>`;
     }).join('');
@@ -610,21 +628,21 @@
     }
     if (bestNb) {
       const isToday = bestDiff === 0;
-      const bLabel = isToday ? '今日寿星 🎂' : `近期寿星 · ${bestNb['生日']}`;
+      const bLabelHTML = isToday ? `${gi('cake', 12)} 今日寿星` : `近期寿星 · ${esc(bestNb['生日'])}`;
       const fullTitle = bestNb['英文名'] ? `${bestNb['名称']} (${bestNb['英文名']})` : bestNb['名称'];
       const bBox = $('#radarBday');
       bBox.innerHTML = `
         <span class="rb-corners" aria-hidden="true"></span>
         <div class="rb-frame">
           ${icon(bestNb)}
-          <span class="rb-cake" aria-hidden="true">🎂</span>
+          <span class="rb-cake" aria-hidden="true">${giArt('bday-cake', 17)}</span>
         </div>
         <div class="rb-body">
           <div class="rb-meta">
-            <div class="rb-tag">${esc(bLabel)}</div>
+            <div class="rb-tag">${bLabelHTML}</div>
             <div class="rb-name" title="${esc(fullTitle)}">${esc(bestNb['名称'])}</div>
           </div>
-          <button class="rb-gift" type="button" id="rbGiftBtn">前往送礼 🎁</button>
+          <button class="rb-gift" type="button" id="rbGiftBtn">${gi('gift', 13)}<span>前往送礼</span></button>
         </div>`;
       $('#rbGiftBtn').onclick = () => select({ ...bestNb, _cat: 'neighbors' });
     }
@@ -640,7 +658,7 @@
       b.dataset.cat = c.key;
       b.setAttribute('role', 'tab');
       b.style.setProperty('--c', c.color);
-      b.innerHTML = `<span class="c-ico">${c.glyph}</span>${c.name}<span class="n">${meta?.counts?.[c.key] ?? ''}</span>`;
+      b.innerHTML = `<span class="c-ico">${gi(c.icon, 15)}</span>${c.name}<span class="n">${meta?.counts?.[c.key] ?? ''}</span>`;
       b.setAttribute('aria-selected', String(state.cat === c.key));
       b.onclick = () => {
         state.cat = c.key;
@@ -674,7 +692,7 @@
       for (const v of [1, 2, 3]) {
         const b = el('button', 'rbtn star');
         b.type = 'button';
-        b.innerHTML = '★'.repeat(v);
+        b.innerHTML = giStars(v, v, 12);
         b.setAttribute('aria-pressed', String(state.rarity === v));
         b.onclick = () => { state.rarity = state.rarity === v ? 0 : v; renderAll(); };
         box.appendChild(b);
@@ -736,17 +754,17 @@
     const n = catKey === 'habitats' ? (num(it['星级']) || 1) : (num(it['稀有度']) || 3);
     const max = catKey === 'habitats' ? 3 : 5;
     const clamped = Math.max(1, Math.min(max, n));
-    return `<div class="ic-stars" aria-hidden="true">${'★'.repeat(clamped)}<span class="dim">${'★'.repeat(max - clamped)}</span></div>`;
+    return `<div class="ic-stars" aria-hidden="true">${giStars(clamped, max, 11)}</div>`;
   }
 
   function cardBadgeHTML(it, catKey) {
-    if (catKey === 'furniture' && it['占地尺寸']) return `<span class="ic-badge">⊞ ${esc(it['占地尺寸'])}</span>`;
-    if (catKey === 'habitats' && it['布景范围']) return `<span class="ic-badge">⊞ ${esc(String(it['布景范围']).replace(/\s+/g, ''))}</span>`;
-    if (catKey === 'foods' && it['厨具']) return `<span class="ic-badge">🍳 ${esc(it['厨具'])}</span>`;
-    if (catKey === 'plants' && it['杂交组合']) return `<span class="ic-badge">✦ 杂交种</span>`;
-    if (catKey === 'plants' && it['成熟周期']) return `<span class="ic-badge">🌱 ${esc(it['成熟周期'])}</span>`;
-    if (catKey === 'creatures' && it['出没时间'] && it['出没时间'] !== '全天') return `<span class="ic-badge">${it['出没时间'] === '夜晚' ? '🌙' : '☀'} ${esc(it['出没时间'])}</span>`;
-    if (catKey === 'neighbors' && it['星系']) return `<span class="ic-badge">✦ ${esc(it['星系'])}</span>`;
+    if (catKey === 'furniture' && it['占地尺寸']) return `<span class="ic-badge">${gi('grid-four', 12)}<span>${esc(it['占地尺寸'])}</span></span>`;
+    if (catKey === 'habitats' && it['布景范围']) return `<span class="ic-badge">${gi('grid-four', 12)}<span>${esc(String(it['布景范围']).replace(/\s+/g, ''))}</span></span>`;
+    if (catKey === 'foods' && it['厨具']) return `<span class="ic-badge">${gi('cooking-pot', 12)}<span>${esc(it['厨具'])}</span></span>`;
+    if (catKey === 'plants' && it['杂交组合']) return `<span class="ic-badge">${gi('sparkle', 12)}<span>杂交种</span></span>`;
+    if (catKey === 'plants' && it['成熟周期']) return `<span class="ic-badge">${gi('sprout', 12)}<span>${esc(it['成熟周期'])}</span></span>`;
+    if (catKey === 'creatures' && it['出没时间'] && it['出没时间'] !== '全天') return `<span class="ic-badge">${gi(it['出没时间'] === '夜晚' ? 'moon' : 'sun', 12)}<span>${esc(it['出没时间'])}</span></span>`;
+    if (catKey === 'neighbors' && it['星系']) return `<span class="ic-badge">${gi('planet', 12)}<span>${esc(it['星系'])}</span></span>`;
     return '';
   }
 
@@ -803,7 +821,7 @@
         ${badge}
       </div>
       <div class="thumb">
-        ${isWatched ? '<span class="sp-watch-pin" title="已开启出没盯盘">🔔 盯盘</span>' : (callout && c.key !== 'habitats' ? `<span class="sp-callout">${esc(callout)}</span>` : '')}
+        ${isWatched ? `<span class="sp-watch-pin" title="已开启出没盯盘">${gi('bell-ringing', 12)}<span>盯盘</span></span>` : (callout && c.key !== 'habitats' ? `<span class="sp-callout">${esc(callout)}</span>` : '')}
         ${hasDim ? `<div class="sp-dim-frame" aria-hidden="true"><span>${esc(it['占地尺寸'])}</span></div>` : ''}
         ${icon(it, c.key === 'habitats' ? 'cover' : '')}
       </div>
@@ -817,9 +835,9 @@
         ${habBadge || (it['售价'] ? `<span class="price">${esc(it['售价'])}<small>碎钱</small></span>` : '')}
       </div>
       <button class="wax-stamp${stamped ? ' stamped' : ''}" type="button" data-stamp-key="${esc(k)}" aria-pressed="${stamped}" title="${stamped ? '点击取消收录印章' : '点击盖章标记已收录'}">
-        <span class="ws-stars">★★★</span>
+        <span class="ws-stars">${giStars(3, 3, 7)}</span>
         <span class="ws-txt">已收录</span>
-        <span class="ws-stars">✦</span>
+        <span class="ws-stars">${gi('sparkle-fill', 8)}</span>
       </button>`;
 
     const stampBtn = n.querySelector('.wax-stamp');
@@ -936,7 +954,7 @@
     const d = $('#detail');
     state.sel = null;
     document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
-    d.innerHTML = '<div class="d-empty"><span class="d-glyph" aria-hidden="true">✦</span><p>点选任意标本卡片</p><small>展开稀有特产手账、产地星屿、配方与喜爱友邻生态链路</small></div>';
+    d.innerHTML = `<div class="d-empty"><span class="d-glyph" aria-hidden="true">${giArt('specimen-book', 68)}</span><p>点选任意标本卡片</p><small>展开稀有特产手账、产地星屿、配方与喜爱友邻生态链路</small></div>`;
   }
   function closeDetail() {
     const d = $('#detail');
@@ -977,11 +995,11 @@
 
     // 1. 产地星屿 / 来源
     let originPills = islets.slice(0, 3).map((isl) =>
-      `<button type="button" class="eco-pill islet" data-goto-islet="${esc(isl.id)}">🪐 ${esc(isl.name)} (#${esc(isl.id)})</button>`
+      `<button type="button" class="eco-pill islet" data-goto-islet="${esc(isl.id)}">${gi('planet', 13)}<span>${esc(isl.name)} (#${esc(isl.id)})</span></button>`
     ).join('');
     if (!originPills) {
       const originText = it['产地'] || it['出没地'] || it['获得途径'] || it['星系'] || it['布景位置'] || '星布谷地全域';
-      originPills = `<span>🏷 ${esc(originText)}</span>`;
+      originPills = `<span>${gi('tag', 13)} ${esc(originText)}</span>`;
     }
 
     // 2. 推荐配方 / 衍生用途
@@ -989,15 +1007,15 @@
     const linkedUses = [...foods.slice(0, 2), ...crafts.slice(0, 2)];
     if (linkedUses.length) {
       recipePills = linkedUses.slice(0, 3).map((u) =>
-        `<button type="button" class="eco-pill" data-eco-jump="${esc(u._cat)}:${esc(u['名称'])}">⚗ ${esc(u['名称'])}</button>`
+        `<button type="button" class="eco-pill" data-eco-jump="${esc(u._cat)}:${esc(u['名称'])}">${gi('flask', 13)}<span>${esc(u['名称'])}</span></button>`
       ).join('');
     } else if (it._cat === 'foods' && it['食材配方']) {
       const firstTwo = String(it['食材配方']).split(/[、,，]/).slice(0, 2).map((s) => s.trim());
-      recipePills = firstTwo.map((s) => `<span class="eco-pill" data-tok-jump="${esc(s.replace(/[*×x]\s*\d+$/i, '').trim())}">🍲 ${esc(s)}</span>`).join('');
+      recipePills = firstTwo.map((s) => `<span class="eco-pill" data-tok-jump="${esc(s.replace(/[*×x]\s*\d+$/i, '').trim())}">${gi('cooking-pot', 13)}<span>${esc(s)}</span></span>`).join('');
     } else if (it._cat === 'plants' && it['杂交组合']) {
-      recipePills = `<button type="button" class="eco-pill" data-hyb-src="${esc(name)}">🌱 花圃杂交培育</button>`;
+      recipePills = `<button type="button" class="eco-pill" data-hyb-src="${esc(name)}">${gi('sprout', 13)}<span>花圃杂交培育</span></button>`;
     } else if (it['食用效果']) {
-      recipePills = `<span>✨ ${esc(it['食用效果'])}</span>`;
+      recipePills = `<span>${gi('sparkle', 13)} ${esc(it['食用效果'])}</span>`;
     } else {
       recipePills = `<span>${esc(it['获得途径'] || it['所属套组'] || it['职业'] || '博物图鉴常驻条目')}</span>`;
     }
@@ -1006,25 +1024,25 @@
     let favPills = '';
     if (nbHits.length && it._cat !== 'neighbors') {
       favPills = nbHits.slice(0, 3).map(({ nb, kind }) =>
-        `<button type="button" class="eco-pill heart" data-eco-jump="neighbors:${esc(nb['名称'])}">❤ ${esc(nb['名称'])} (${esc(kind)})</button>`
+        `<button type="button" class="eco-pill heart" data-eco-jump="neighbors:${esc(nb['名称'])}">${gi('heart-fill', 12)}<span>${esc(nb['名称'])} (${esc(kind)})</span></button>`
       ).join('');
     } else if (it._cat === 'neighbors' && it['喜爱']) {
       favPills = String(it['喜爱']).split(/[、,，]/).slice(0, 3).map((g) =>
-        `<button type="button" class="eco-pill heart" data-tag-jump="${esc(g.trim())}">🎁 ${esc(g.trim())}</button>`
+        `<button type="button" class="eco-pill heart" data-tag-jump="${esc(g.trim())}">${gi('gift', 13)}<span>${esc(g.trim())}</span></button>`
       ).join('');
     } else {
-      favPills = `<span>✦ 万象博物收藏</span>`;
+      favPills = `<span>${gi('sparkle', 13)} 万象博物收藏</span>`;
     }
 
     // 底部生态关联流向胶囊
     const chainLeft = islets[0]
-      ? `<button type="button" class="eco-pill islet" data-goto-islet="${esc(islets[0].id)}">🪐 ${esc(islets[0].name)}</button>`
+      ? `<button type="button" class="eco-pill islet" data-goto-islet="${esc(islets[0].id)}">${gi('planet', 13)}<span>${esc(islets[0].name)}</span></button>`
       : `<span class="eco-pill">${esc(it['产地'] || it['类别'] || catOf(it._cat).name)}</span>`;
     const chainRight = linkedUses[0]
-      ? `<button type="button" class="eco-pill" data-eco-jump="${esc(linkedUses[0]._cat)}:${esc(linkedUses[0]['名称'])}">✦ ${esc(linkedUses[0]['名称'])}</button>`
+      ? `<button type="button" class="eco-pill" data-eco-jump="${esc(linkedUses[0]._cat)}:${esc(linkedUses[0]['名称'])}">${gi('sparkle', 13)}<span>${esc(linkedUses[0]['名称'])}</span></button>`
       : (nbHits[0] && it._cat !== 'neighbors'
-        ? `<button type="button" class="eco-pill heart" data-eco-jump="neighbors:${esc(nbHits[0].nb['名称'])}">❤ ${esc(nbHits[0].nb['名称'])}</button>`
-        : `<span class="eco-pill">✦ ${esc(it['万象收藏'] === '是' ? '万象收藏' : catOf(it._cat).name)}</span>`);
+        ? `<button type="button" class="eco-pill heart" data-eco-jump="neighbors:${esc(nbHits[0].nb['名称'])}">${gi('heart-fill', 12)}<span>${esc(nbHits[0].nb['名称'])}</span></button>`
+        : `<span class="eco-pill">${gi('sparkle', 13)}<span>${esc(it['万象收藏'] === '是' ? '万象收藏' : catOf(it._cat).name)}</span></span>`);
 
     return `
       <div class="d-eco-box">
@@ -1145,7 +1163,7 @@
     const creditUsers = !it._ph ? (contrib.credits[`${c.key}:${it['名称']}`] || []) : [];
     const creditHTML = creditUsers.length
       ? `<div class="d-credit-plaque" title="感谢社区旅人实测补充与勘误">
-          <span class="dcp-ico">✦</span>
+          <span class="dcp-ico">${gi('sparkle-fill', 13)}</span>
           <span class="dcp-lbl">档案协力：</span>
           <span class="dcp-names">${creditUsers.map((u) => `<b>@${esc(u)}</b>`).join(' ')}</span>
         </div>`
@@ -1158,11 +1176,11 @@
     const contribBoxHTML = !it._ph && allowedFields.length
       ? `<div class="d-contrib-box">
           <div class="dcb-text">
-            <b>${missingFields.length ? `🧭 待补全悬赏 · 缺 ${missingFields.length} 项记录` : '✎ 档案协力勘误'}</b>
+            <b>${missingFields.length ? `${gi('compass', 14)} 待补全悬赏 · 缺 ${missingFields.length} 项记录` : `${gi('pencil', 14)} 档案协力勘误`}</b>
             <span>${missingFields.length ? `待补：${esc(missingFields.slice(0, 3).join('、'))}${missingFields.length > 3 ? '…' : ''}（采纳获双倍 +20 星辉）` : '发现版本数值变动或实测新情报？点此投递可获 +10 星辉'}</span>
           </div>
           <button type="button" class="dcb-btn${missingFields.length ? ' bounty' : ''}" data-open-contrib="1">
-            ${missingFields.length ? '✎ 补全 +20✦' : '✎ 补充/纠错'}
+            ${gi('pencil', 13)}<span>${missingFields.length ? '补全 +20星辉' : '补充/纠错'}</span>
           </button>
         </div>`
       : '';
@@ -1170,10 +1188,10 @@
     return `
       <div class="d-inner" style="--c:${c.color}">
         ${!isSubDrawer ? `<div class="d-top-bar">
-          ${!it._ph ? `<button class="d-stamp-btn${stamped ? ' on' : ''}" type="button">${stamped ? '印 已收录' : '○ 标记收录'}</button>` : '<span></span>'}
-          <div class="d-ribbon"><i>✦</i> 图鉴详情 · ${esc(ribbonKind)} <i>✦</i></div>
+          ${!it._ph ? `<button class="d-stamp-btn${stamped ? ' on' : ''}" type="button">${stampBtnInner(stamped)}</button>` : '<span></span>'}
+          <div class="d-ribbon"><i>${gi('sparkle-fill', 10)}</i> 图鉴详情 · ${esc(ribbonKind)} <i>${gi('sparkle-fill', 10)}</i></div>
           <button class="d-close" type="button" aria-label="关闭">×</button>
-        </div>` : `<div class="d-ribbon"><i>✦</i> 图鉴详情 · ${esc(ribbonKind)} <i>✦</i></div>`}
+        </div>` : `<div class="d-ribbon"><i>${gi('sparkle-fill', 10)}</i> 图鉴详情 · ${esc(ribbonKind)} <i>${gi('sparkle-fill', 10)}</i></div>`}
         <div class="d-stage">
           <div class="d-stage-aura"></div>
           ${noteText && c.key !== 'habitats' ? `<span class="d-stage-note">${esc(noteText)}</span>` : ''}
@@ -1190,7 +1208,7 @@
         </div>
         ${!it._ph && window.GladeToolkit?.detailActionsHTML ? window.GladeToolkit.detailActionsHTML(it) : ''}
         ${creditHTML}
-        <div class="d-divider">✦</div>
+        <div class="d-divider">${gi('sparkle-fill', 11)}</div>
         ${!it._ph ? buildEcoSummaryHTML(it) : ''}
         <div class="d-body">
           ${stats.length ? `<div class="stats">${stats.map(([k, val]) => `<div class="stat"><label>${esc(k)}</label><b>${esc(val)}</b></div>`).join('')}</div>` : ''}
@@ -1639,18 +1657,18 @@
           <span class="iso-slot-tag ${slot === 'A' ? 'a' : 'b'}">${slot === 'A' ? '亲本 A' : '亲本 B'}</span>
           <div class="iso-orb">${icon(flower || { 名称: flowerName })}</div>
           <span class="iso-tag">${esc(flowerName)}</span>
-          ${fertileKids ? `<span class="iso-fertile-pill">✦ 激活·<b>${esc(fertileKids[0])}</b></span>` : ''}
+          ${fertileKids ? `<span class="iso-fertile-pill">${gi('sparkle-fill', 10)} 激活·<b>${esc(fertileKids[0])}</b></span>` : ''}
         `;
       } else if (fertileKids) {
         const kidItem = hyb.data.byName.get(fertileKids[0]);
         inner = `
-          <span class="iso-slot-tag sprout">✦ 出花位</span>
-          <div class="iso-orb sprout-preview">${kidItem ? icon(kidItem) : '<span class="iso-sparkles" aria-hidden="true">✦ ✧ ✦</span>'}</div>
+          <span class="iso-slot-tag sprout">${gi('sparkle-fill', 10)} 出花位</span>
+          <div class="iso-orb sprout-preview">${kidItem ? icon(kidItem) : `<span class="iso-sparkles" aria-hidden="true">${gi('sparkle', 20)}</span>`}</div>
           <span class="iso-fertile-pill">可育<b>${esc(fertileKids[0])}</b></span>
         `;
       } else {
         inner = `
-          <div class="iso-orb empty-orb" aria-hidden="true">🕳️</div>
+          <div class="iso-orb empty-orb" aria-hidden="true">${giArt('soil-pit', 40)}</div>
           <span class="iso-empty-lbl">留空土格</span>
         `;
       }
@@ -1686,7 +1704,7 @@
       const tips = [];
       if (qa && qb && qa.n !== qb.n) tips.push('提示：游戏内通常需要同花种、同品质相邻浇水触发');
       tips.push('可在右侧「杂交谱系」点选任意已知配方直接载入沙盘');
-      box.innerHTML = `<div class="hyb-none"><p>当前亲本组合暂无已知杂交子代</p>${tips.map((t) => `<p class="hyb-tip">${esc(t)}</p>`).join('')}<div class="hyb-links">${routes.map((n) => `<button class="hyb-link" type="button" data-src="${esc(n)}">反查「${esc(n)}」来源</button>`).join('')}<button class="hyb-link hyb-cb-btn" type="button" data-hyb-contrib="1">🌱 种出了新子代？点此上报配方 (+20✦)</button></div></div>`;
+      box.innerHTML = `<div class="hyb-none"><p>当前亲本组合暂无已知杂交子代</p>${tips.map((t) => `<p class="hyb-tip">${esc(t)}</p>`).join('')}<div class="hyb-links">${routes.map((n) => `<button class="hyb-link" type="button" data-src="${esc(n)}">反查「${esc(n)}」来源</button>`).join('')}<button class="hyb-link hyb-cb-btn" type="button" data-hyb-contrib="1">${gi('sprout', 14)}<span>种出了新子代？点此上报配方 (+20星辉)</span></button></div></div>`;
       box.querySelectorAll('.hyb-link[data-src]').forEach((b) => { b.onclick = () => { hyb.src = b.dataset.src; syncHybSrc(); setHybTab('src'); }; });
       box.querySelectorAll('[data-hyb-contrib]').forEach((b) => { b.onclick = () => openContribHybrid(); });
       return;
@@ -1695,8 +1713,8 @@
     box.innerHTML = `<div class="hyb-kids">${kids.map((k) => {
       const f = hyb.data.byName.get(k);
       const q = qualOf(f);
-      return `<div class="hyb-kid">${icon(f || { 名称: k })}<div class="hyb-fl-t"><b>✦ 预期子代：${esc(k)}</b><span class="hyb-q" style="--q:${q ? q.color : '#DCD6C5'}">${q ? esc(q.label) : '—'}</span><span class="hyb-kind">${kind}</span></div></div>`;
-    }).join('')}</div><div class="hyb-cb-foot"><button class="hyb-link hyb-cb-btn" type="button" data-hyb-contrib="1">🌱 实测还能种出其他异色花？上报新配方 (+20✦)</button></div>`;
+      return `<div class="hyb-kid">${icon(f || { 名称: k })}<div class="hyb-fl-t"><b>${gi('sparkle', 14)} 预期子代：${esc(k)}</b><span class="hyb-q" style="--q:${q ? q.color : '#DCD6C5'}">${q ? esc(q.label) : '—'}</span><span class="hyb-kind">${kind}</span></div></div>`;
+    }).join('')}</div><div class="hyb-cb-foot"><button class="hyb-link hyb-cb-btn" type="button" data-hyb-contrib="1">${gi('sprout', 14)}<span>实测还能种出其他异色花？上报新配方 (+20星辉)</span></button></div>`;
     box.querySelectorAll('[data-hyb-contrib]').forEach((b) => { b.onclick = () => openContribHybrid(); });
   }
 
@@ -1742,11 +1760,16 @@
       }
     }
 
-    const tierTitle = { 2: '优良 ★2 阶谱系', 3: '稀有 ★3 阶谱系', 4: '史诗 ★4 阶进阶', 5: '传说 ★5 阶终极' };
+    const tierTitle = {
+      2: `优良 ${gi('star-fill', 11)}2 阶谱系`,
+      3: `稀有 ${gi('star-fill', 11)}3 阶谱系`,
+      4: `史诗 ${gi('star-fill', 11)}4 阶进阶`,
+      5: `传说 ${gi('star-fill', 11)}5 阶终极`,
+    };
     const tree = $('#hybTree');
     tree.innerHTML = [...tiers.entries()].map(([r, rows]) => `
       <div class="gt-tier">
-        <div class="gt-tier-lbl">${esc(tierTitle[r] || `品质 ★${r} 谱系`)}</div>
+        <div class="gt-tier-lbl">${tierTitle[r] || `品质 ${gi('star-fill', 11)}${esc(r)} 谱系`}</div>
         ${rows.map(({ pa, pb, kid }) => {
           const fa = hyb.data.byName.get(pa), fb = hyb.data.byName.get(pb);
           const q = qualOf(kid);
@@ -1853,7 +1876,7 @@
     grid.innerHTML = list.map((f) => {
       const name = f['名称'];
       const on = name === cur;
-      return `<button class="hp-cell" type="button" role="option" aria-selected="${String(on)}" data-n="${esc(name)}" title="${esc(name)}"><span class="hp-ic">${hpIcon(f)}</span><span class="hp-nm">${esc(name)}</span><i class="hp-dot" style="background:${HP_Q[num(f['稀有度'])] || '#DCD6C5'}"></i>${on ? '<i class="hp-ok" aria-hidden="true">✓</i>' : ''}</button>`;
+      return `<button class="hp-cell" type="button" role="option" aria-selected="${String(on)}" data-n="${esc(name)}" title="${esc(name)}"><span class="hp-ic">${hpIcon(f)}</span><span class="hp-nm">${esc(name)}</span><i class="hp-dot" style="background:${HP_Q[num(f['稀有度'])] || '#DCD6C5'}"></i>${on ? `<i class="hp-ok" aria-hidden="true">${gi('check', 11)}</i>` : ''}</button>`;
     }).join('');
   }
 
@@ -2216,7 +2239,7 @@
           <text x="${badgeW / 2}" y="0" text-anchor="middle" dominant-baseline="central" font-size="${badgeFs}" font-weight="700" fill="#F9E8BE">${esc(s.short)}</text>
         </g>
         <text x="${s.x}" y="${s.y + s.r + (small ? 21 : 22)}" text-anchor="middle" font-size="${subFs}" font-weight="600" fill="#D5DEF0" paint-order="stroke" stroke="#080E1F" stroke-width="2.5">${esc(s.sub)} · 已集 ${gotProds}/${totalProds}</text>
-        ${hitCount ? `<text x="${s.x}" y="${s.y + s.r + (small ? 37 : 38)}" text-anchor="middle" font-size="${subFs}" font-weight="700" fill="#F8D98B">✦ 命中 ${hitCount} 座星屿</text>` : ''}
+        ${hitCount ? `<text x="${s.x}" y="${s.y + s.r + (small ? 37 : 38)}" text-anchor="middle" font-size="${subFs}" font-weight="700" fill="#F8D98B">命中 ${hitCount} 座星屿</text>` : ''}
       </g>`;
     }).join('');
 
@@ -2402,10 +2425,14 @@
   function renderSsEnc() {
     const mapped = ssMappedIds();
     const enc = ss.data.islets.filter((it) => (mapped.size ? !mapped.has(it.id) : it.name.startsWith('邂逅')));
-    $('#ssEnc').innerHTML = `<span class="ss-enc-t">✦ 奇遇邂逅星屿：</span>` + enc.map((it) =>
+    $('#ssEnc').innerHTML = `<span class="ss-enc-t">${gi('sparkle', 14)} 奇遇邂逅星屿：</span>` + enc.map((it) =>
       `<button class="ss-enc-chip" type="button" data-ss-enc="${esc(it.id)}"><i style="background:${SS_TYPE_COLOR.encounter}"></i>${esc(it.name)}</button>`
     ).join('');
   }
+
+  const ssStarInner = (on, withLabel = false) => withLabel
+    ? `${gi(on ? 'star-fill' : 'star', 13)}<span>${on ? '已标星标' : '标记航点'}</span>`
+    : gi(on ? 'star-fill' : 'star', 14);
 
   // 右侧常驻毛玻璃「登岛手账」渲染
   function renderSsJournal() {
@@ -2425,7 +2452,7 @@
       return `<button class="ss-j-item${got ? ' on' : ''}" type="button" role="checkbox" aria-checked="${got}" data-jn="${esc(p.name)}">
         <img src="${esc(p.icon)}" alt="" width="28" height="28" decoding="async">
         <span>${esc(p.name)}</span>
-        <i class="ss-j-chk" aria-hidden="true">✓</i>
+        <i class="ss-j-chk" aria-hidden="true">${gi('check', 11)}</i>
       </button>`;
     }).join('');
 
@@ -2437,13 +2464,13 @@
 
     const ssCredits = contrib.credits[`starsea:${it.id}`] || [];
     const ssCreditLine = ssCredits.length
-      ? `<div class="ss-j-credit">✦ 探察协力：${ssCredits.map((u) => `@${esc(u)}`).join('、')}</div>`
+      ? `<div class="ss-j-credit">${gi('sparkle-fill', 12)} 探察协力：${ssCredits.map((u) => `@${esc(u)}`).join('、')}</div>`
       : '';
 
     box.innerHTML = `
       <div class="ss-j-top">
         <b>登岛手账 · #${esc(it.id)}</b>
-        <button type="button" class="ss-j-star" data-ss-star="${esc(it.id)}" aria-pressed="${on}">${on ? '★ 已标星标' : '☆ 标记航点'}</button>
+        <button type="button" class="ss-j-star" data-ss-star="${esc(it.id)}" aria-pressed="${on}">${ssStarInner(on, true)}</button>
       </div>
       <div class="ss-j-cover">
         <img src="${esc(it.cover)}" alt="" width="480" height="270">
@@ -2458,7 +2485,7 @@
         <div class="ss-j-list">${prodRows || '<small style="color:#9BA7C0">本屿无固定特产记录</small>'}</div>
       </div>
       ${creChips ? `<div class="ss-j-sec"><h4>生态栖息物种（点击查图鉴）</h4><div class="ss-j-cres">${creChips}</div></div>` : ''}
-      <button type="button" class="ss-cb-btn" data-ss-contrib="${esc(it.id)}">🪐 补充本屿遗漏物产 / 生物 (+20✦)</button>
+      <button type="button" class="ss-cb-btn" data-ss-contrib="${esc(it.id)}">${gi('planet', 15)}<span>补充本屿遗漏物产 / 生物 (+20星辉)</span></button>
       <div class="ss-j-prog">
         <div class="ss-j-prog-top"><span>探察进度</span><b>${pct}% (${done}/${it.prods.length})</b></div>
         <div class="ss-j-bar"><i style="width:${pct}%"></i></div>
@@ -2483,7 +2510,7 @@
       <div class="ss-cover">
         <img src="${esc(it.cover)}" alt="" width="640" height="360" loading="lazy" decoding="async">
         <span class="ss-region">${esc(it.region)}</span>
-        <button class="ss-star" type="button" data-ss-star="${esc(it.id)}" aria-pressed="${on}" aria-label="收藏 ${esc(it.name)}">${on ? '★' : '☆'}</button>
+        <button class="ss-star" type="button" data-ss-star="${esc(it.id)}" aria-pressed="${on}" aria-label="收藏 ${esc(it.name)}">${ssStarInner(on, false)}</button>
         <div class="ss-name">${esc(it.name)}</div>
       </div>
       <div class="ss-meta">
@@ -2529,8 +2556,8 @@
     document.querySelectorAll(`[data-ss-dcount="${id}"]`).forEach((n) => { n.textContent = ssDetailCount(it); });
     document.querySelectorAll(`[data-ss-star="${id}"]`).forEach((n) => {
       n.setAttribute('aria-pressed', String(on));
-      if (n.classList.contains('ss-fav') || n.classList.contains('ss-j-star')) n.textContent = on ? '★ 已标星标' : '☆ 标记航点';
-      else n.textContent = on ? '★' : '☆';
+      const withLbl = n.classList.contains('ss-fav') || n.classList.contains('ss-j-star');
+      n.innerHTML = ssStarInner(on, withLbl);
     });
     document.querySelectorAll(`#ssAtlasSvg [data-ss-pt="${id}"]`).forEach((n) => n.classList.toggle('fav', on));
     if (ss.activeId === id) renderSsJournal();
@@ -2564,17 +2591,17 @@
     const creatures = it.creatures.slice(0, 24).map((c) => `<button type="button" class="ss-cre" data-mcre="${esc(c.name)}" title="在图鉴中查看 ${esc(c.name)}"><img src="${esc(c.icon)}" alt="" width="20" height="20" loading="lazy">${esc(c.name)}</button>`).join('');
     const ssCredits = contrib.credits[`starsea:${it.id}`] || [];
     const ssCreditLine = ssCredits.length
-      ? `<div class="ss-d-credit">✦ 探察协力：${ssCredits.map((u) => `<b>@${esc(u)}</b>`).join(' ')}</div>`
+      ? `<div class="ss-d-credit">${gi('sparkle-fill', 12)} 探察协力：${ssCredits.map((u) => `<b>@${esc(u)}</b>`).join(' ')}</div>`
       : '';
     return `<div class="ss-d-cover"><img src="${esc(it.cover)}" alt="" width="800" height="450"></div>
       <div class="ss-d-head">
         <div class="ss-d-title"><h2 id="ssTitle">${esc(it.name)}</h2><span class="ss-tag">${esc(it.region)}</span></div>
-        <button class="ss-fav" type="button" data-ss-star="${esc(it.id)}" aria-pressed="${on}">${on ? '★ 已标星标' : '☆ 标记航点'}</button>
+        <button class="ss-fav" type="button" data-ss-star="${esc(it.id)}" aria-pressed="${on}">${ssStarInner(on, true)}</button>
       </div>
       ${ssCreditLine}
       <section class="ss-block"><h3>特产采集清单 · 点击勾选</h3><div class="ss-prod-list">${rows}</div></section>
       ${creatures ? `<section class="ss-block"><h3>栖息生物</h3><div class="ss-cre-list">${creatures}</div></section>` : ''}
-      <button type="button" class="ss-cb-btn modal" data-ss-contrib="${esc(it.id)}">🪐 补充本屿遗漏物产 / 生物 (+20✦)</button>
+      <button type="button" class="ss-cb-btn modal" data-ss-contrib="${esc(it.id)}">${gi('planet', 15)}<span>补充本屿遗漏物产 / 生物 (+20星辉)</span></button>
       <div class="ss-d-foot" data-ss-dcount="${esc(it.id)}">${ssDetailCount(it)}</div>`;
   }
 
@@ -2669,42 +2696,42 @@
 
       const boardRows = contrib.leaderboard.length
         ? contrib.leaderboard.map((u, idx) => {
-            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+            const medalHTML = idx < 3 ? giMedal(idx + 1, 25) : `${idx + 1}`;
             const isMe = me.nickname && u.nickname === me.nickname;
             return `<div class="cb-lb-row${isMe ? ' is-me' : ''}">
-              <span class="cb-lb-rank">${medal}</span>
+              <span class="cb-lb-rank">${medalHTML}</span>
               <div class="cb-lb-user">
                 <b>@${esc(u.nickname)}${isMe ? ' <i>(我)</i>' : ''}</b>
-                <span class="cb-rank-pill lv-${u.rankLevel}">${u.rankIcon} ${esc(u.rankTitle)}</span>
+                <span class="cb-rank-pill lv-${u.rankLevel}">${giRank(u.rankLevel, 15)}<span>${esc(u.rankTitle)}</span></span>
               </div>
               <div class="cb-lb-score">
-                <b>✦ ${u.points}</b>
+                <b>${gi('sparkle-fill', 12)} ${u.points}</b>
                 <small>采纳 ${u.approvedCount} 条</small>
               </div>
             </div>`;
           }).join('')
-        : '<div class="cb-empty">虚位以待！提交第一条实测补全或勘误，成为首位星谷博物协力官 ✦</div>';
+        : `<div class="cb-empty">虚位以待！提交第一条实测补全或勘误，成为首位星谷博物协力官 ${gi('sparkle', 15)}</div>`;
 
       const recentRows = contrib.recent.length
         ? contrib.recent.map((r) => `
             <button type="button" class="cb-rec-row" data-rec-cat="${esc(r.category)}" data-rec-key="${esc(r.target_key)}">
               <span class="cb-rec-who">@${esc(r.nickname)}</span>
               <span class="cb-rec-what">完善了 <b>${esc(r.target_title)}</b> 的「${esc(r.field_name)}」→ <i>${esc(r.new_value)}</i></span>
-              <span class="cb-rec-pts">+${r.points}✦</span>
+              <span class="cb-rec-pts">+${r.points} ${gi('sparkle-fill', 11)}</span>
             </button>`).join('')
         : '';
 
       $('#ppContent').innerHTML = `
         <div class="cb-me-card">
           <div class="cb-me-top">
-            <div class="cb-me-badge">${rk.icon}</div>
+            <div class="cb-me-badge">${giRank(rk.level, 38)}</div>
             <div class="cb-me-info">
               <div class="cb-me-title">
                 <b>${esc(rk.title)}</b>
-                <span class="cb-me-pts">✦ ${me.points} 星辉 · 已采纳 ${me.approvedCount} 条${contrib.localSubmitted ? ` · 本机投递 ${contrib.localSubmitted} 次` : ''}</span>
+                <span class="cb-me-pts">${gi('sparkle-fill', 12)} ${me.points} 星辉 · 已采纳 ${me.approvedCount} 条${contrib.localSubmitted ? ` · 本机投递 ${contrib.localSubmitted} 次` : ''}</span>
               </div>
               <div class="cb-me-bar"><i style="width:${nextPct}%"></i></div>
-              <small class="cb-me-next">${rk.nextAt ? `再获 ${rk.nextAt - me.points} 星辉晋升下一阶博物头衔（填补空白缺项 +20✦ / 常规勘误 +10✦）` : '已登顶最高阶星谷博物学者头衔 👑'}</small>
+              <small class="cb-me-next">${rk.nextAt ? `再获 ${rk.nextAt - me.points} 星辉晋升下一阶博物头衔（填补空白缺项 +20 星辉 / 常规勘误 +10 星辉）` : '已登顶最高阶星谷博物学者头衔'}</small>
             </div>
           </div>
           <div class="cb-me-actions">
@@ -2712,21 +2739,21 @@
               <input type="text" id="ppNickInput" maxlength="18" placeholder="绑定你的谷地旅人昵称（免注册署名）" value="${esc(contrib.nickname)}">
               <button type="button" id="ppNickSave">保存署名</button>
             </div>
-            <button type="button" class="cb-bounty-jump" id="ppBountyBtn">🧭 随机寻宝补缺 (+20✦)</button>
+            <button type="button" class="cb-bounty-jump" id="ppBountyBtn">${gi('compass', 15)}<span>随机寻宝补缺 (+20星辉)</span></button>
           </div>
         </div>
 
         <div class="cb-sec-head">
-          <h4>🏆 星谷博物协力荣誉榜</h4>
-          <span>4 阶头衔：🌱拾穗(10) · 🔍观测(50) · 📜博物(150) · 👑星航(360)</span>
+          <h4>${gi('trophy', 15)} 星谷博物协力荣誉榜</h4>
+          <span class="cb-rank-legend">4 阶头衔：<span>${giRank(1, 15)}拾穗(10)</span> · <span>${giRank(2, 15)}观测(50)</span> · <span>${giRank(3, 15)}博物(150)</span> · <span>${giRank(4, 15)}星航(360)</span></span>
         </div>
         <div class="cb-lb-list">${boardRows}</div>
 
-        ${recentRows ? `<div class="cb-sec-head"><h4>📡 最新协力实录（点击直达词条）</h4></div><div class="cb-rec-list">${recentRows}</div>` : ''}
+        ${recentRows ? `<div class="cb-sec-head"><h4>${gi('broadcast', 15)} 最新协力实录（点击直达词条）</h4></div><div class="cb-rec-list">${recentRows}</div>` : ''}
 
         <div class="cb-foot-bar">
           <span>所有协力补丁经交叉印证审核后实时热更新全网并永久保留署名</span>
-          <button type="button" class="cb-admin-link" id="ppOpenAdmin">⚙ 站长审核台</button>
+          <button type="button" class="cb-admin-link" id="ppOpenAdmin">${gi('gear', 14)}<span>站长审核台</span></button>
         </div>`;
 
       $('#ppNickSave').onclick = () => {
@@ -2734,7 +2761,7 @@
         contrib.nickname = val;
         saveContribProfile();
         renderPassportContent();
-        showToast(val ? `✦ 已绑定旅人署名：@${val}` : '已清空本地旅人署名');
+        showToast(val ? `已绑定旅人署名：@${val}` : '已清空本地旅人署名', 3200, 'sparkle');
       };
       $('#ppNickInput').onkeydown = (e) => { if (e.key === 'Enter') $('#ppNickSave').click(); };
       $('#ppBountyBtn').onclick = () => jumpToRandomMissingItem();
@@ -2775,7 +2802,7 @@
       const got = items.filter((it) => colSet.has(`${c.key}:${it.id ?? it['编号'] ?? it['名称']}`)).length;
       const pct = items.length ? Math.round((got / items.length) * 100) : 0;
       return `<div class="pp-cat" role="button" tabindex="0" data-pp-cat="${c.key}" style="--c:${c.color}">
-        <div class="pp-cat-top"><span>${c.glyph} ${c.name}</span><span>${got} / ${items.length} (${pct}%)</span></div>
+        <div class="pp-cat-top"><span>${gi(c.icon, 15)} ${c.name}</span><span>${got} / ${items.length} (${pct}%)</span></div>
         <div class="pp-cat-bar"><i style="width:${pct}%"></i></div>
       </div>`;
     }).join('');
@@ -2842,7 +2869,7 @@
       }
     }
     if (!candidates.length) {
-      showToast('太棒了！当前全站图鉴字段均已完备 ✦');
+      showToast('太棒了！当前全站图鉴字段均已完备', 3200, 'confetti');
       return;
     }
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
@@ -2851,7 +2878,7 @@
     $('#q').value = '';
     $('#clear').hidden = true;
     select(pick.it);
-    showToast(`🧭 发现待补全档案：「${pick.it['名称']}」缺少「${pick.miss[0]}」，补全可获 +20 星辉！`, 4000);
+    showToast(`发现待补全档案：「${pick.it['名称']}」缺少「${pick.miss[0]}」，补全可获 +20 星辉！`, 4000, 'compass');
   }
 
   // ==================== 玩家共建投递抽屉 (#contribModal) ====================
@@ -2877,7 +2904,7 @@
   }
 
   async function submitContribPayload(payload, submitBtn) {
-    const origTxt = submitBtn.textContent;
+    const origHTML = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.textContent = '正在投递手账…';
     try {
@@ -2891,19 +2918,19 @@
       });
       const j = await r.json();
       if (!r.ok || !j.ok) {
-        showToast('⚠ ' + (j.error || '提交失败，请稍后重试'));
+        showToast(j.error || '提交失败，请稍后重试', 3200, 'warning');
         submitBtn.disabled = false;
-        submitBtn.textContent = origTxt;
+        submitBtn.innerHTML = origHTML;
         return;
       }
       if (!j.duplicated) contrib.localSubmitted += 1;
       saveContribProfile();
       closeContribModal();
-      showToast('✦ ' + (j.message || `投递成功！审核通过后获 +${j.points || 10} 星辉`), 4200);
+      showToast(j.message || `投递成功！审核通过后获 +${j.points || 10} 星辉`, 4200, 'sparkle');
     } catch {
-      showToast('⚠ 网络异常，请检查连接后重试');
+      showToast('网络异常，请检查连接后重试', 3200, 'warning');
       submitBtn.disabled = false;
-      submitBtn.textContent = origTxt;
+      submitBtn.innerHTML = origHTML;
     }
   }
 
@@ -2921,7 +2948,7 @@
     }).sort((a, b) => Number(b.empty) - Number(a.empty));
 
     let curField = fieldInfos[0];
-    $('#cbModalTitle').textContent = `✎ 档案协力 · ${item['名称']}`;
+    $('#cbModalTitle').innerHTML = `${gi('pencil', 17)}<span>档案协力 · ${esc(item['名称'])}</span>`;
 
     const renderForm = () => {
       const presets = FIELD_PRESETS[curField.fk] || [];
@@ -2942,7 +2969,7 @@
           <div class="cb-th-ico">${icon(item)}</div>
           <div class="cb-th-meta">
             <b>${esc(item['名称'])}</b>
-            <span>${esc(c.name)}档案 · ${curField.empty ? '🌟 填补空白缺项（采纳获双倍 +20 星辉）' : '✎ 勘误现有记录（采纳获 +10 星辉）'}</span>
+            <span>${esc(c.name)}档案 · ${curField.empty ? `${gi('shooting-star', 13)} 填补空白缺项（采纳获双倍 +20 星辉）` : `${gi('pencil', 13)} 勘误现有记录（采纳获 +10 星辉）`}</span>
           </div>
         </div>
 
@@ -2950,7 +2977,7 @@
         <div class="cb-field-pills" id="cbFieldPills">
           ${fieldInfos.map((f) => `
             <button type="button" class="cb-fpill${f.fk === curField.fk ? ' on' : ''}${f.empty ? ' miss' : ''}" data-fk="${esc(f.fk)}">
-              ${esc(f.fk)}<i>${f.empty ? '+20✦' : '+10✦'}</i>
+              ${esc(f.fk)}<i>${f.empty ? '+20' : '+10'}${gi('sparkle-fill', 10)}</i>
             </button>`).join('')}
         </div>
 
@@ -2976,7 +3003,7 @@
 
         <div class="cb-submit-row">
           <button type="button" class="cb-cancel" id="cbCancelBtn">取消</button>
-          <button type="button" class="cb-submit" id="cbSubmitBtn">✦ 投递手账 (${curField.empty ? '+20✦' : '+10✦'})</button>
+          <button type="button" class="cb-submit" id="cbSubmitBtn">${gi('sparkle-fill', 14)}<span>投递手账 (${curField.empty ? '+20星辉' : '+10星辉'})</span></button>
         </div>`;
 
       $('#cbFieldPills').querySelectorAll('.cb-fpill').forEach((b) => {
@@ -3017,11 +3044,11 @@
     if (!flowers.length) return;
     const defA = hyb.a || flowers[0]['名称'];
     const defB = hyb.b || flowers[0]['名称'];
-    $('#cbModalTitle').textContent = '🌱 上报花圃实测杂交配方';
+    $('#cbModalTitle').innerHTML = `${gi('sprout', 17)}<span>上报花圃实测杂交配方</span>`;
 
     const optsHTML = flowers.map((f) => `<option value="${esc(f['名称'])}">${esc(f['名称'])}（${esc(f['分组'] || '花')}）</option>`).join('');
     $('#cbContent').innerHTML = `
-      <div class="cb-banner-tip">🌱 在游戏花圃里培育出了图鉴尚未收录的异色子代？提交实测亲本与子代即可获 <b>+20 星辉</b> 拓荒奖励！</div>
+      <div class="cb-banner-tip">${gi('sprout', 15)} 在游戏花圃里培育出了图鉴尚未收录的异色子代？提交实测亲本与子代即可获 <b>+20 星辉</b> 拓荒奖励！</div>
       <div class="cb-grid-2">
         <div>
           <label class="cb-lbl" for="cbHybA">亲本花朵 A</label>
@@ -3048,7 +3075,7 @@
 
       <div class="cb-submit-row">
         <button type="button" class="cb-cancel" id="cbCancelBtn">取消</button>
-        <button type="button" class="cb-submit" id="cbSubmitBtn">✦ 提交新杂交配方 (+20✦)</button>
+        <button type="button" class="cb-submit" id="cbSubmitBtn">${gi('sparkle-fill', 14)}<span>提交新杂交配方 (+20星辉)</span></button>
       </div>`;
 
     $('#cbHybA').value = defA;
@@ -3084,7 +3111,7 @@
     if (!isl) return;
 
     let subKind = 'starsea_prod'; // 'starsea_prod' | 'starsea_creature'
-    $('#cbModalTitle').textContent = `🪐 星屿探察协力 · #${isl.id} ${isl.name}`;
+    $('#cbModalTitle').innerHTML = `${gi('planet', 17)}<span>星屿探察协力 · #${esc(isl.id)} ${esc(isl.name)}</span>`;
 
     const renderSsForm = () => {
       const pool = subKind === 'starsea_creature'
@@ -3095,8 +3122,8 @@
 
       $('#cbContent').innerHTML = `
         <div class="cb-field-pills">
-          <button type="button" class="cb-fpill${subKind === 'starsea_prod' ? ' on' : ''} miss" data-sk="starsea_prod">🪐 补充岛屿采集特产<i>+20✦</i></button>
-          <button type="button" class="cb-fpill${subKind === 'starsea_creature' ? ' on' : ''} miss" data-sk="starsea_creature">🦋 补充岛屿栖息生物<i>+20✦</i></button>
+          <button type="button" class="cb-fpill${subKind === 'starsea_prod' ? ' on' : ''} miss" data-sk="starsea_prod">${gi('planet', 14)}<span>补充岛屿采集特产</span><i>+20${gi('sparkle-fill', 10)}</i></button>
+          <button type="button" class="cb-fpill${subKind === 'starsea_creature' ? ' on' : ''} miss" data-sk="starsea_creature">${gi('butterfly', 14)}<span>补充岛屿栖息生物</span><i>+20${gi('sparkle-fill', 10)}</i></button>
         </div>
         <div class="cb-cur-val">
           <span>#${esc(isl.id)} ${esc(isl.name)} 已收录${subKind === 'starsea_creature' ? '生物' : '特产'}：</span>
@@ -3119,7 +3146,7 @@
 
         <div class="cb-submit-row">
           <button type="button" class="cb-cancel" id="cbCancelBtn">取消</button>
-          <button type="button" class="cb-submit" id="cbSubmitBtn">✦ 提交星屿发现 (+20✦)</button>
+          <button type="button" class="cb-submit" id="cbSubmitBtn">${gi('sparkle-fill', 14)}<span>提交星屿发现 (+20星辉)</span></button>
         </div>`;
 
       $('#cbContent').querySelectorAll('[data-sk]').forEach((b) => {
@@ -3211,7 +3238,7 @@
       });
       if (r.status === 401) {
         setAdminToken('');
-        showToast('⚠ 审核口令无效，请重新输入');
+        showToast('审核口令无效，请重新输入', 3200, 'warning');
         renderAdminConsole();
         return;
       }
@@ -3227,15 +3254,15 @@
             <div class="adm-card${c.consensusCount >= 2 ? ' consensus' : ''}">
               <div class="adm-c-top">
                 <div class="adm-c-tags">
-                  ${c.consensusCount >= 2 ? `<span class="adm-badge hot">🔥 ${c.consensusCount} 位旅人实测一致</span>` : ''}
+                  ${c.consensusCount >= 2 ? `<span class="adm-badge hot">${gi('fire', 13)}<span>${c.consensusCount} 位旅人实测一致</span></span>` : ''}
                   <span class="adm-badge">${esc(catLabel(c.category))}</span>
                   <b>${esc(c.targetTitle)}</b>
                   <span class="adm-field">· ${esc(c.fieldName)}</span>
-                  <span class="adm-pts">+${c.points}✦</span>
+                  <span class="adm-pts">+${c.points}${gi('sparkle-fill', 11)}</span>
                 </div>
                 <div class="adm-c-acts">
-                  <button type="button" class="adm-act ok" data-adm-idx="${idx}" data-adm-act="approve">✓ 采纳上线</button>
-                  <button type="button" class="adm-act no" data-adm-idx="${idx}" data-adm-act="reject">✕ 驳回</button>
+                  <button type="button" class="adm-act ok" data-adm-idx="${idx}" data-adm-act="approve">${gi('check', 13)}<span>采纳上线</span></button>
+                  <button type="button" class="adm-act no" data-adm-idx="${idx}" data-adm-act="reject">${gi('x', 13)}<span>驳回</span></button>
                 </div>
               </div>
               <div class="adm-diff">
@@ -3248,7 +3275,7 @@
                 ${c.notes.length ? `<span>实测备注：${esc(c.notes.join(' / '))}</span>` : ''}
               </div>
             </div>`).join('')
-        : '<div class="cb-empty">🎉 当前待审队列已全部清空！</div>';
+        : `<div class="cb-empty">${gi('confetti', 18)} 当前待审队列已全部清空！</div>`;
 
       const histHTML = (j.history || []).slice(0, 12).map((h) => `
         <div class="adm-hist-row">
@@ -3266,8 +3293,8 @@
             <span>协力旅人 <b>${j.stats.contributors}</b></span>
           </div>
           <div class="adm-bar-btns">
-            ${allPendingIds.length ? `<button type="button" class="adm-act ok" id="admApproveAll">✓ 批量全部通过 (${allPendingIds.length})</button>` : ''}
-            <button type="button" class="adm-btn-lite" id="admRefresh">↻ 刷新</button>
+            ${allPendingIds.length ? `<button type="button" class="adm-act ok" id="admApproveAll">${gi('check', 13)}<span>批量全部通过 (${allPendingIds.length})</span></button>` : ''}
+            <button type="button" class="adm-btn-lite" id="admRefresh">${gi('refresh', 13)}<span>刷新</span></button>
             <button type="button" class="adm-btn-lite" id="admLogout">退出</button>
           </div>
         </div>
@@ -3285,7 +3312,7 @@
         });
         const rj = await res.json();
         if (rj.ok) {
-          showToast(action === 'approve' ? `✦ 已采纳 ${rj.updated} 条记录，全网热补丁与星辉榜已即时生效！` : `已驳回 ${rj.updated} 条记录`);
+          showToast(action === 'approve' ? `已采纳 ${rj.updated} 条记录，全网热补丁与星辉榜已即时生效！` : `已驳回 ${rj.updated} 条记录`, 3400, action === 'approve' ? 'confetti' : 'check-circle');
           await refreshContribBootstrap(true);
           await renderAdminConsole();
         }
@@ -3825,6 +3852,10 @@
     rarOf,
     starsOf,
     icon,
+    gi,
+    giStars,
+    giArt,
+    giRank,
     itemKey,
     isCollected,
     toggleCollected,

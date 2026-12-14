@@ -42,6 +42,9 @@ const headersContent = `/img/*
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/icons.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /qrcode.js
   Cache-Control: public, max-age=0, must-revalidate
 

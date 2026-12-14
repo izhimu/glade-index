@@ -52,13 +52,13 @@ export const ALLOWED_FIELDS: Record<string, string[]> = {
 const NUMERIC_FIELDS = new Set(['售价', '体力恢复']);
 const VALID_KINDS = new Set(['item_field', 'hybrid_combo', 'starsea_prod', 'starsea_creature']);
 
-// 4 阶星谷博物官头衔体系
+// 4 阶星谷博物官头衔体系（统一使用绘本美术徽章 ID，严禁使用 Emoji）
 export function computeRank(points: number) {
-  if (points >= 360) return { level: 4, title: '万象星航学者', icon: '👑', nextAt: null };
-  if (points >= 150) return { level: 3, title: '星屿博物官', icon: '📜', nextAt: 360 };
-  if (points >= 50) return { level: 2, title: '谷地观测员', icon: '🔍', nextAt: 150 };
-  if (points >= 10) return { level: 1, title: '见习拾穗者', icon: '🌱', nextAt: 50 };
-  return { level: 0, title: '星谷旅人', icon: '✦', nextAt: 10 };
+  if (points >= 360) return { level: 4, title: '万象星航学者', icon: 'rank-4', iconUrl: '/img/art/rank-4.webp', nextAt: null };
+  if (points >= 150) return { level: 3, title: '星屿博物官', icon: 'rank-3', iconUrl: '/img/art/rank-3.webp', nextAt: 360 };
+  if (points >= 50) return { level: 2, title: '谷地观测员', icon: 'rank-2', iconUrl: '/img/art/rank-2.webp', nextAt: 150 };
+  if (points >= 10) return { level: 1, title: '见习拾穗者', icon: 'rank-1', iconUrl: '/img/art/rank-1.webp', nextAt: 50 };
+  return { level: 0, title: '星谷旅人', icon: 'rank-0', iconUrl: '/img/art/rank-0.webp', nextAt: 10 };
 }
 
 function cleanText(v: unknown, maxLen: number): string {
