@@ -814,6 +814,7 @@
         await window.GladeIcons.drawStarsToCanvas(ctx, cx, 426, Math.min(starsMax, starsN), starsMax, 24, starCol, starDim);
       }
 
+      ctx.textAlign = 'center';
       ctx.fillStyle = isStar ? '#FFF8E8' : '#241D14';
       ctx.font = '700 44px "Songti SC", "Noto Serif SC", serif';
       drawTruncText(ctx, it['名称'], cx, 488, W - 140);

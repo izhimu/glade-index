@@ -377,7 +377,6 @@ body[data-theme="paper"] .env-chips button[aria-pressed="true"] {
 /* ==================== 主体容器 ==================== */
 .wrap {
   position: relative;
-  z-index: 1;
   max-width: 1280px;
   margin: 0 auto;
   padding: 14px 20px 64px;
@@ -2867,8 +2866,8 @@ body[data-theme="paper"] .more { color: var(--ink); }
 .ss-prods img { width: 22px; height: 22px; object-fit: contain; }
 .ss-more, .ss-count { font-size: 11px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* ==================== 弹窗：花朵选择器 / 星屿弹窗 / 万象收集护照 / 协力投递 / 审核台 ==================== */
-#hybPicker, #ssPicker, #passportModal, #contribModal, #adminModal {
+/* ==================== 弹窗：花朵选择器 / 星屿弹窗 / 万象收集护照 / 协力投递 / 审核台 / 手账海报 ==================== */
+#hybPicker, #ssPicker, #passportModal, #contribModal, #adminModal, #posterModal {
   position: fixed;
   inset: 0;
   z-index: 120;
@@ -2879,7 +2878,8 @@ body[data-theme="paper"] .more { color: var(--ink); }
 }
 #contribModal { z-index: 126; }
 #adminModal { z-index: 130; }
-#hybPicker[hidden], #ssPicker[hidden], #passportModal[hidden], #contribModal[hidden], #adminModal[hidden] { display: none; }
+#posterModal { z-index: 135; }
+#hybPicker[hidden], #ssPicker[hidden], #passportModal[hidden], #contribModal[hidden], #adminModal[hidden], #posterModal[hidden] { display: none; }
 .hp-mask {
   position: absolute;
   inset: 0;
@@ -2904,17 +2904,17 @@ body[data-theme="paper"] .more { color: var(--ink); }
   transform: translateY(8px) scale(.97);
   transition: opacity .22s cubic-bezier(.2, .8, .2, 1), transform .22s cubic-bezier(.2, .8, .2, 1);
 }
-#hybPicker.hp-in .hp-mask, #ssPicker.hp-in .hp-mask, #passportModal.hp-in .hp-mask, #contribModal.hp-in .hp-mask, #adminModal.hp-in .hp-mask { opacity: 1; }
-#hybPicker.hp-in .hp-panel, #ssPicker.hp-in .hp-panel, #passportModal.hp-in .hp-panel, #contribModal.hp-in .hp-panel, #adminModal.hp-in .hp-panel { opacity: 1; transform: none; }
-#hybPicker.hp-closing, #ssPicker.hp-closing, #passportModal.hp-closing, #contribModal.hp-closing, #adminModal.hp-closing { pointer-events: none; }
-#hybPicker.hp-closing .hp-mask, #ssPicker.hp-closing .hp-mask, #passportModal.hp-closing .hp-mask, #contribModal.hp-closing .hp-mask, #adminModal.hp-closing .hp-mask { opacity: 0; }
-#hybPicker.hp-closing .hp-panel, #ssPicker.hp-closing .hp-panel, #passportModal.hp-closing .hp-panel, #contribModal.hp-closing .hp-panel, #adminModal.hp-closing .hp-panel { opacity: 0; transform: translateY(8px) scale(.97); }
+#hybPicker.hp-in .hp-mask, #ssPicker.hp-in .hp-mask, #passportModal.hp-in .hp-mask, #contribModal.hp-in .hp-mask, #adminModal.hp-in .hp-mask, #posterModal.hp-in .hp-mask { opacity: 1; }
+#hybPicker.hp-in .hp-panel, #ssPicker.hp-in .hp-panel, #passportModal.hp-in .hp-panel, #contribModal.hp-in .hp-panel, #adminModal.hp-in .hp-panel, #posterModal.hp-in .hp-panel { opacity: 1; transform: none; }
+#hybPicker.hp-closing, #ssPicker.hp-closing, #passportModal.hp-closing, #contribModal.hp-closing, #adminModal.hp-closing, #posterModal.hp-closing { pointer-events: none; }
+#hybPicker.hp-closing .hp-mask, #ssPicker.hp-closing .hp-mask, #passportModal.hp-closing .hp-mask, #contribModal.hp-closing .hp-mask, #adminModal.hp-closing .hp-mask, #posterModal.hp-closing .hp-mask { opacity: 0; }
+#hybPicker.hp-closing .hp-panel, #ssPicker.hp-closing .hp-panel, #passportModal.hp-closing .hp-panel, #contribModal.hp-closing .hp-panel, #adminModal.hp-closing .hp-panel, #posterModal.hp-closing .hp-panel { opacity: 0; transform: translateY(8px) scale(.97); }
 .hp-panel:focus { outline: none; }
 body.hp-open { overflow: hidden; }
 
 .hp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hp-head b { font-size: 14.5px; font-weight: 750; color: var(--ink); }
-#hybPickerClose, #ppClose, #cbClose, #admClose {
+#hybPickerClose, #ppClose, #cbClose, #admClose, #pstClose {
   width: 30px;
   height: 30px;
   border: 0;
@@ -3063,7 +3063,6 @@ body.hp-open { overflow: hidden; }
 /* 页脚 */
 .foot {
   position: relative;
-  z-index: 1;
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 22px 48px;
@@ -3566,7 +3565,8 @@ body[data-theme="star"] .hp-head b { color: #F6F0E2; }
 body[data-theme="star"] #hybPickerClose,
 body[data-theme="star"] #ppClose,
 body[data-theme="star"] #cbClose,
-body[data-theme="star"] #admClose {
+body[data-theme="star"] #admClose,
+body[data-theme="star"] #pstClose {
   background: rgba(255, 255, 255, 0.07);
   color: #B4C0D8;
 }
@@ -6111,7 +6111,8 @@ body[data-theme="star"] .tsp-stamp.on { color: #FFA89A; border-color: rgba(244, 
   .tk-rank-row { flex-wrap: wrap; gap: 8px; }
   .tk-rk-metric { min-width: 52px; }
   .hyb-head-right { width: 100%; justify-content: space-between; }
-  .pst-panel { padding: 13px 13px 15px !important; }
+  #posterModal { padding: 12px; }
+  .pst-panel { padding: 13px 13px 15px !important; border-radius: 20px; max-height: 90vh; }
 }
 
 /* ==================== 花圃沙盘 · 作物变异与果王培育工坊 (#hybCropWorkbench) ==================== */
