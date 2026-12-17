@@ -402,6 +402,7 @@
         eco.neighborsByLike.clear();
         buildEcoIndex();
       }
+      window.GladeProfit?.invalidate?.();
       syncContribRankBadge();
       if (reRender) {
         if (state.view === 'catalog') {
@@ -414,6 +415,8 @@
           await openHyb();
         } else if (state.view === 'starsea') {
           renderStarsea();
+        } else if (state.view === 'profit') {
+          window.GladeProfit?.openProfit?.();
         }
       }
     } catch { /* ignore offline */ }
@@ -1212,6 +1215,7 @@
         ${!it._ph ? buildEcoSummaryHTML(it) : ''}
         <div class="d-body">
           ${stats.length ? `<div class="stats">${stats.map(([k, val]) => `<div class="stat"><label>${esc(k)}</label><b>${esc(val)}</b></div>`).join('')}</div>` : ''}
+          ${!it._ph && window.GladeProfit?.itemProfitBlockHTML ? window.GladeProfit.itemProfitBlockHTML(it) : ''}
           ${extra}
           ${related}
           ${contribBoxHTML}
@@ -1316,6 +1320,7 @@
         window.GladeToolkit?.handleDetailAction?.(btn.dataset.tkAct, item, btn, node);
       };
     });
+    window.GladeProfit?.bindDetailProfitEvents?.(node);
     node.querySelectorAll('[data-goto-mut-crop]').forEach((btn) => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -3350,9 +3355,10 @@
     $('#navCatalog').setAttribute('aria-current', v === 'catalog' && state.navFocus === 'catalog' ? 'page' : 'false');
     $('#navHybrid').setAttribute('aria-current', v === 'hybrid' ? 'page' : 'false');
     $('#navStarsea').setAttribute('aria-current', v === 'starsea' ? 'page' : 'false');
+    if ($('#navProfit')) $('#navProfit').setAttribute('aria-current', v === 'profit' ? 'page' : 'false');
     if ($('#navToolkit')) $('#navToolkit').setAttribute('aria-current', v === 'toolkit' ? 'page' : 'false');
 
-    const activeDock = v === 'hybrid' ? 'hybrid' : v === 'starsea' ? 'starsea' : v === 'toolkit' ? 'toolkit' : 'radar';
+    const activeDock = v === 'hybrid' ? 'hybrid' : v === 'starsea' ? 'starsea' : v === 'profit' ? 'profit' : v === 'toolkit' ? 'toolkit' : 'radar';
     document.querySelectorAll('#mobDock button').forEach((b) => {
       b.setAttribute('aria-current', b.dataset.dock === activeDock ? 'page' : 'false');
     });
@@ -3366,6 +3372,7 @@
       syncNavUI();
       if (view === 'hybrid' && Object.keys(opts).length) openHyb(opts);
       if (view === 'toolkit') window.GladeToolkit?.openToolkit?.(opts);
+      if (view === 'profit') window.GladeProfit?.openProfit?.(opts);
       return;
     }
     if (state.view === 'catalog') { catScrollY = window.scrollY; parkDetail(); }
@@ -3376,9 +3383,11 @@
     const hybrid = view === 'hybrid';
     const starsea = view === 'starsea';
     const toolkit = view === 'toolkit';
+    const profit = view === 'profit';
     $('#hybPage').hidden = !hybrid;
     $('#starseaPage').hidden = !starsea;
     if ($('#toolkitPage')) $('#toolkitPage').hidden = !toolkit;
+    if ($('#profitPage')) $('#profitPage').hidden = !profit;
     syncNavUI();
 
     if (hybrid) {
@@ -3393,6 +3402,13 @@
       const targetHash = sub ? `#toolkit/${sub}` : '#toolkit';
       if (!location.hash.startsWith('#toolkit') || (sub && location.hash !== targetHash)) location.hash = targetHash.slice(1);
       window.GladeToolkit?.openToolkit?.(opts);
+      window.scrollTo(0, 0);
+    } else if (profit) {
+      const sub = opts.tab || '';
+      const qPart = opts.mat ? `?q=${encodeURIComponent(opts.mat)}` : '';
+      const targetHash = sub ? `#profit/${sub}${qPart}` : '#profit';
+      if (!location.hash.startsWith('#profit') || (sub && location.hash !== targetHash)) location.hash = targetHash.slice(1);
+      window.GladeProfit?.openProfit?.(opts);
       window.scrollTo(0, 0);
     } else {
       if (location.hash && !opts.keepHash && !location.hash.startsWith('#item/')) {
@@ -3466,6 +3482,16 @@
       try { tab = decodeURIComponent(h.slice('#toolkit/'.length)); } catch { tab = ''; }
       return { view: 'toolkit', tkOpts: tab ? { tab } : {} };
     }
+    if (h === '#profit' || h.startsWith('#profit/') || h.startsWith('#profit?')) {
+      const body = h.startsWith('#profit/') ? h.slice('#profit/'.length) : '';
+      const qIdx = h.indexOf('?');
+      const sp = qIdx >= 0 ? new URLSearchParams(h.slice(qIdx + 1)) : new URLSearchParams();
+      const tabPart = body.includes('?') ? body.slice(0, body.indexOf('?')) : body;
+      const pfOpts = {};
+      if (tabPart) pfOpts.tab = decodeURIComponent(tabPart);
+      if (sp.get('q') || sp.get('mat')) pfOpts.mat = sp.get('q') || sp.get('mat');
+      return { view: 'profit', pfOpts };
+    }
     if (h.startsWith('#item/')) {
       const rest = h.slice('#item/'.length);
       const slash = rest.indexOf('/');
@@ -3494,6 +3520,10 @@
       showView('toolkit', parsed.tkOpts || {});
       return;
     }
+    if (parsed.view === 'profit') {
+      showView('profit', parsed.pfOpts || {});
+      return;
+    }
     if (parsed.view !== state.view) showView(parsed.view);
     if (parsed.view === 'starsea' && parsed.id) ensureStarsea().then(() => ssOpenDetail(parsed.id));
   });
@@ -3519,6 +3549,7 @@
   };
   $('#navHybrid').onclick = () => showView('hybrid');
   $('#navStarsea').onclick = () => showView('starsea');
+  if ($('#navProfit')) $('#navProfit').onclick = () => showView('profit');
   if ($('#navToolkit')) $('#navToolkit').onclick = () => showView('toolkit');
 
   // 移动端底部胶囊 Dock
@@ -3529,6 +3560,7 @@
     if (d === 'passport') { openPassport(); return; }
     if (d === 'hybrid') { showView('hybrid'); return; }
     if (d === 'starsea') { showView('starsea'); return; }
+    if (d === 'profit') { showView('profit'); return; }
     if (d === 'toolkit') { showView('toolkit'); return; }
     if (d === 'catalog') {
       state.navFocus = 'catalog';
@@ -3889,6 +3921,9 @@
     if (window.GladeToolkit?.init) {
       window.GladeToolkit.init();
     }
+    if (window.GladeProfit?.init) {
+      window.GladeProfit.init();
+    }
 
     // 空闲时后台预热生态链路反向索引，确保点击任何标本即刻展示产地星屿与配方关联
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 450));
@@ -3896,6 +3931,7 @@
       buildEcoIndex().then(() => {
         if (state.cat === 'habitats' && state.view === 'catalog') renderAll();
         window.GladeToolkit?.onDataWarmed?.();
+        window.GladeProfit?.ensureProfitIndex?.();
       });
     });
 
@@ -3920,6 +3956,10 @@
     }
     if (parsed.view === 'toolkit') {
       showView('toolkit', parsed.tkOpts || {});
+      return;
+    }
+    if (parsed.view === 'profit') {
+      showView('profit', parsed.pfOpts || {});
       return;
     }
     if (parsed.view !== 'catalog') showView(parsed.view);

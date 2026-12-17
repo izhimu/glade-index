@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/(index\\.html|sw\\.js|manifest\\.webmanifest|icons\\.js|app\\.js|toolkit\\.js|mutation\\.js|qrcode\\.js|style\\.css)",
+      "source": "/(index\\.html|sw\\.js|manifest\\.webmanifest|icons\\.js|app\\.js|toolkit\\.js|profit\\.js|mutation\\.js|qrcode\\.js|style\\.css)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]

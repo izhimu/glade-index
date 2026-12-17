@@ -54,6 +54,9 @@ const headersContent = `/img/*
 /toolkit.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/profit.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /mutation.js
   Cache-Control: public, max-age=0, must-revalidate
 

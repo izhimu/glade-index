@@ -1,5 +1,5 @@
 // 《谷地档案 · GLADE INDEX》PWA 离线缓存 Service Worker
-const SHELL_CACHE = 'glade-shell-v6';
+const SHELL_CACHE = 'glade-shell-v7';
 const IMG_CACHE = 'glade-img-v2';
 
 const PRECACHE_URLS = [
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   '/qrcode.js',
   '/app.js',
   '/toolkit.js',
+  '/profit.js',
   '/mutation.js',
   '/favicon.svg',
   '/manifest.webmanifest',

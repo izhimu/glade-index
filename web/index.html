@@ -83,6 +83,7 @@
         <button id="navCatalog" type="button" aria-current="false">博物图鉴</button>
         <button id="navHybrid" type="button" aria-current="false">花圃沙盘</button>
         <button id="navStarsea" type="button" aria-current="false">星海航图</button>
+        <button id="navProfit" type="button" aria-current="false">赚钱账本</button>
         <button id="navToolkit" type="button" aria-current="false">谷地工坊<span class="nav-badge" id="navCartBadge" hidden>0</span></button>
       </nav>
 
@@ -519,6 +520,47 @@
     </div>
   </section>
 
+  <!-- ==================== 视图 5：赚钱账本（怎么赚钱 / 原材变现反查 / 家具暴利 / 做菜溢价 / 清仓计算器） ==================== -->
+  <section class="tk-page pf-page" id="profitPage" hidden aria-label="谷地赚钱账本">
+    <div class="tk-shell pf-shell">
+      <header class="tk-head pf-head">
+        <div class="tk-head-titles">
+          <div class="tk-eyebrow"><i data-gi="coins" data-gi-size="15"></i> 谷地档案 · 全物产售价、加工溢价与致富决策中枢</div>
+          <h1 class="serif">赚钱账本 <small>Glade Profit &amp; Monetization Ledger</small></h1>
+          <p class="tk-sub">原材料直卖多少钱？做成菜还是做成家具卖更赚？一键查清 2,931 项物产成本、溢价倍率、亏本避坑清单与背包最优清仓方案。</p>
+        </div>
+        <div class="pf-head-right">
+          <div class="hyb-share-bar">
+            <button class="hyb-act-pill" id="pfShareLinkBtn" type="button" title="复制当前赚钱账本直达深链"><i data-gi="link" data-gi-size="15"></i> 账本深链</button>
+            <button class="hyb-act-pill gold" id="pfSharePosterBtn" type="button" title="生成高清谷地致富攻略手账分享海报"><i data-gi="image" data-gi-size="15"></i> 致富海报</button>
+          </div>
+          <div class="tk-tabs pf-tabs" id="pfTabs" role="tablist" aria-label="赚钱账本功能切换">
+            <button type="button" class="tk-tab" role="tab" data-pf-tab="guide" aria-selected="true">
+              <span><i data-gi="compass" data-gi-size="16"></i> 怎么赚钱攻略</span>
+            </button>
+            <button type="button" class="tk-tab" role="tab" data-pf-tab="material" aria-selected="false">
+              <span><i data-gi="scales" data-gi-size="16"></i> 原材变现反查</span>
+            </button>
+            <button type="button" class="tk-tab" role="tab" data-pf-tab="furniture" aria-selected="false">
+              <span><i data-gi="hammer" data-gi-size="16"></i> 家具暴利榜</span>
+            </button>
+            <button type="button" class="tk-tab" role="tab" data-pf-tab="cooking" aria-selected="false">
+              <span><i data-gi="cooking-pot" data-gi-size="16"></i> 做菜溢价精算</span>
+            </button>
+            <button type="button" class="tk-tab" role="tab" data-pf-tab="inventory" aria-selected="false">
+              <span><i data-gi="backpack" data-gi-size="16"></i> 背包清仓计算</span>
+            </button>
+            <button type="button" class="tk-tab" role="tab" data-pf-tab="farmhunt" aria-selected="false">
+              <span><i data-gi="crown" data-gi-size="16"></i> 种田 &amp; 鱼虫榜</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="tk-body" id="pfBody" aria-live="polite"></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot">
@@ -539,6 +581,10 @@
   <button type="button" data-dock="radar" aria-current="page">
     <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8H15M9 12H15M9 16H12"/></svg>
     <span>图鉴</span>
+  </button>
+  <button type="button" data-dock="profit">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5L12 12L14.5 9.5M9 12.5H15M9.5 15.2H14.5M12 12V17.2"/></svg>
+    <span>赚钱</span>
   </button>
   <button type="button" data-dock="toolkit">
     <svg viewBox="0 0 24 24"><path d="M6 7H18L17 20H7L6 7Z"/><path d="M9 7V5.5A3 3 0 0 1 15 5.5V7"/><path d="M9.5 12H14.5"/></svg>
@@ -646,6 +692,7 @@
 <script src="/qrcode.js"></script>
 <script src="/app.js"></script>
 <script src="/toolkit.js"></script>
+<script src="/profit.js"></script>
 <script src="/mutation.js"></script>
 </body>
 </html>

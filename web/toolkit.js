@@ -1135,6 +1135,159 @@
       });
 
       drawPosterFooterQR(ctx, W, H, isStar, shareUrl, '扫码自动在 3×3 花圃沙盘中还原此配种阵型');
+    } else if (payload.kind === 'profit' && window.GladeProfit) {
+      await window.GladeProfit.ensureProfitIndex();
+      const ps = window.GladeProfit.getPosterSummary();
+      const shareUrl = ps.shareUrl;
+      tk.poster.shareUrl = shareUrl;
+      tk.poster.title = ps.tab === 'material' && ps.selectedMat
+        ? `谷地变现账单-${ps.selectedMat.name}`
+        : '谷地致富赚钱手账';
+
+      await drawPosterFrame(ctx, W, H, isStar, '#C98E32');
+
+      const hdrCol = isStar ? '#F6D98E' : '#7C581D';
+      ctx.font = '700 21px "PingFang SC", sans-serif';
+      if (window.GladeIcons?.drawCenteredTitleWithIcon) {
+        await window.GladeIcons.drawCenteredTitleWithIcon(ctx, 'coins', '谷地致富账本 · 原材变现与加工暴利指南', W / 2, 148, 22, 8, hdrCol);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = hdrCol;
+        ctx.fillText('谷地致富账本 · 原材变现与加工暴利指南', W / 2, 148);
+      }
+
+      if (ps.tab === 'material' && ps.selectedMat) {
+        const sm = ps.selectedMat;
+        const bp = sm.bestPositive;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isStar ? '#FFF8E8' : '#241D14';
+        ctx.font = '700 42px "Songti SC", "Noto Serif SC", serif';
+        drawTruncText(ctx, `${sm.name} · 最佳赚钱变现账单`, W / 2, 204, W - 120);
+
+        const [imgRaw, imgBest] = await Promise.all([
+          loadImageSafe(sm.item?.icon),
+          loadImageSafe(bp?.targetItem?.icon),
+        ]);
+
+        const drawOrb = (img, title, sub, cx, cy, ring) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+          ctx.fillStyle = isStar ? 'rgba(27, 40, 72, 0.88)' : 'rgba(255, 252, 245, 0.94)';
+          ctx.fill();
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = ring;
+          ctx.stroke();
+          if (img) ctx.drawImage(img, cx - 54, cy - 54, 108, 108);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isStar ? '#F7EFE0' : '#261F16';
+          ctx.font = '700 22px "PingFang SC", sans-serif';
+          drawTruncText(ctx, title, cx, cy + 110, 240);
+          ctx.fillStyle = isStar ? '#F6D98E' : '#8C6527';
+          ctx.font = '700 18px "PingFang SC", sans-serif';
+          drawTruncText(ctx, sub, cx, cy + 138, 260);
+          ctx.restore();
+        };
+
+        drawOrb(imgRaw, `原材：${sm.name}`, `直接卖商店 ${sm.rawPrice} 碎钱/个`, 236, 330, '#88A6D6');
+        ctx.fillStyle = '#DFB668';
+        ctx.font = '700 40px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('→', W / 2, 342);
+        drawOrb(
+          imgBest || imgRaw,
+          bp ? `加工：${bp.targetName}` : '推荐直接出售原材',
+          bp ? `售 ${bp.price} · 净赚 +${bp.profit} (${bp.ratio}×)` : `无需加工 · 直卖 ${sm.rawPrice} 最赚`,
+          604,
+          330,
+          bp ? '#67C587' : '#DFB668'
+        );
+
+        const boxY = 516;
+        roundRectPath(ctx, 58, boxY, W - 116, 386, 22);
+        ctx.fillStyle = isStar ? 'rgba(22, 33, 58, 0.78)' : 'rgba(247, 239, 223, 0.86)';
+        ctx.fill();
+        ctx.strokeStyle = isStar ? 'rgba(224, 193, 132, 0.25)' : 'rgba(170, 138, 84, 0.28)';
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = isStar ? '#F4D799' : '#7A5820';
+        ctx.font = '700 22px "PingFang SC", sans-serif';
+        ctx.fillText(`「${sm.name}」加工收益排行与避坑对比`, 86, boxY + 44);
+
+        const list = sm.usages.slice(0, 5);
+        if (!list.length) {
+          ctx.fillStyle = isStar ? '#D5DDF0' : '#4E4435';
+          ctx.font = '500 20px "PingFang SC", sans-serif';
+          ctx.fillText('该物产不参与手工家具或菜谱消耗，直接出售变现即为最高收益。', 86, boxY + 110);
+        } else {
+          list.forEach((u, i) => {
+            const ry = boxY + 72 + i * 60;
+            roundRectPath(ctx, 82, ry, W - 164, 48, 12);
+            ctx.fillStyle = isStar ? 'rgba(13, 21, 40, 0.58)' : 'rgba(255, 253, 248, 0.82)';
+            ctx.fill();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = isStar ? '#FFF6E4' : '#261F16';
+            ctx.font = '700 19px "PingFang SC", sans-serif';
+            drawTruncText(ctx, `${i + 1}. ${u.targetName} (成本${u.totalCost} → 售${u.price})`, 98, ry + 31, 450);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = u.profit > 0 ? (isStar ? '#82E8A4' : '#26783E') : (isStar ? '#FF9D90' : '#B84A39');
+            ctx.font = '700 19px "PingFang SC", sans-serif';
+            ctx.fillText(u.profit > 0 ? `净赚 +${u.profit} (${u.ratio}×)` : `卖店亏 ${u.profit}`, W - 98, ry + 31);
+          });
+        }
+        drawPosterFooterQR(ctx, W, H, isStar, shareUrl, `扫码在《谷地档案》查看「${sm.name}」全部变现配方与清仓计算`);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isStar ? '#FFF8E8' : '#241D14';
+        ctx.font = '700 40px "Songti SC", "Noto Serif SC", serif';
+        ctx.fillText('星布谷地 · 暴利加工与致富速查榜', W / 2, 202);
+
+        const drawSectionBox = (y, h, title, rows) => {
+          roundRectPath(ctx, 58, y, W - 116, h, 20);
+          ctx.fillStyle = isStar ? 'rgba(22, 33, 58, 0.78)' : 'rgba(247, 239, 223, 0.86)';
+          ctx.fill();
+          ctx.strokeStyle = isStar ? 'rgba(224, 193, 132, 0.25)' : 'rgba(170, 138, 84, 0.28)';
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = isStar ? '#F4D799' : '#7A5820';
+          ctx.font = '700 21px "PingFang SC", sans-serif';
+          ctx.fillText(title, 82, y + 38);
+
+          rows.forEach((r, idxNo) => {
+            const ry = y + 54 + idxNo * 52;
+            roundRectPath(ctx, 80, ry, W - 160, 42, 10);
+            ctx.fillStyle = isStar ? 'rgba(13, 21, 40, 0.56)' : 'rgba(255, 253, 248, 0.84)';
+            ctx.fill();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = isStar ? '#FFF6E4' : '#261F16';
+            ctx.font = '700 18px "PingFang SC", sans-serif';
+            drawTruncText(ctx, r.left, 96, ry + 27, 465);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = isStar ? '#82E8A4' : '#26783E';
+            ctx.font = '700 18px "PingFang SC", sans-serif';
+            ctx.fillText(r.right, W - 96, ry + 27);
+          });
+        };
+
+        drawSectionBox(234, 274, '零门槛手工图桌翻倍王 (切勿直卖竹子/寒松木/野花)', ps.topFurn.map((f, i) => ({
+          left: `${i + 1}. ${f.name} · ${f.parts.map((p) => `${p.token}×${p.qty}`).join('+')} (本${f.cost})`,
+          right: `售 ${f.price} (+${f.profit} · ${f.ratio}×)`,
+        })));
+
+        drawSectionBox(526, 220, '矿石与杂交花大宗印钞图纸 (高净利批量变现)', ps.topBigFurn.map((f, i) => ({
+          left: `${i + 1}. ${f.name} · 原材成本 ${f.cost} 碎钱`,
+          right: `售 ${f.price} (单件净赚 +${f.profit})`,
+        })));
+
+        drawSectionBox(764, 152, '致富黄金铁律 (实测防亏指南)', [
+          { left: '树果/野花/平菇(2碎钱)煮花果茶/蒸蛋/鲜蔬 → 卖 10 碎钱', right: '净赚 2.5× 兼回体' },
+          { left: '2天3茬作物(日均36)、果王(300~540)、龙虾(277)严禁做菜卖店', right: '全部直卖最赚' },
+        ]);
+
+        drawPosterFooterQR(ctx, W, H, isStar, shareUrl, '扫码打开《谷地档案》原材变现反查与背包清仓计算器');
+      }
     }
 
     // 同步至 <img> 供手机端直接长按保存，并准备 Blob 供系统分享/下载
@@ -1188,6 +1341,7 @@
 
   const openItemPoster = (item) => openPosterModal({ kind: 'item', item });
   const openHybridPoster = () => openPosterModal({ kind: 'hybrid' });
+  const openProfitPoster = () => openPosterModal({ kind: 'profit' });
 
   // ==================== 视图 4：谷地工坊四大工作台渲染 ====================
   async function openToolkit(opts = {}) {
@@ -2033,6 +2187,15 @@
     }
 
     box.innerHTML = `
+      <div class="tk-route-banner">
+        <div class="trb-txt">
+          <b>${gi('coins', 16)} 全新「赚钱账本」已上线：原材变现反查 · 300款家具暴利榜 · 背包清仓计算器</b>
+          <span>想知道竹子、铁矿、野果、农作物直接卖还是做成家具/料理卖更赚？一键查清溢价倍率与亏本避坑清单！</span>
+        </div>
+        <button type="button" class="tk-cta-gold" id="tkGotoProfitHubBtn">
+          ${gi('trend-up', 16)}<span>打开赚钱账本 →</span>
+        </button>
+      </div>
       <section class="tk-panel">
         <div class="tk-subtabs" role="tablist">
           <button type="button" class="tk-subtab" data-calc-m="crop" aria-selected="${mode === 'crop'}">${gi('grains', 15)}<span>作物日均致富榜</span></button>
@@ -2042,6 +2205,11 @@
         ${bodyHTML}
       </section>
     `;
+
+    const gotoPfBtn = box.querySelector('#tkGotoProfitHubBtn');
+    if (gotoPfBtn) {
+      gotoPfBtn.onclick = () => A.showView('profit', { tab: mode === 'food' ? 'cooking' : mode === 'crop' ? 'farmhunt' : 'guide' });
+    }
 
     box.querySelectorAll('[data-calc-m]').forEach((b) => {
       b.onclick = () => { tk.calc.mode = b.dataset.calcM; renderCalcTab(box); };
@@ -2452,12 +2620,17 @@
     onDataWarmed,
     getWatchedNames: () => tk.watch,
     isWatched: (name) => tk.watch.has(name),
+    toggleWatchCreature,
+    addToCart,
+    cartQtyOf,
+    copyText,
     habitatCardBadgeHTML,
     habitatDetailBlockHTML,
     detailActionsHTML,
     handleDetailAction,
     openItemPoster,
     openHybridPoster,
+    openProfitPoster,
     closePosterModal,
     // 导出纯函数便于自动化测试套件直接调用校验
     _test: {
