@@ -6094,8 +6094,8 @@ body[data-theme="star"] .tsp-stamp.on { color: #FFA89A; border-color: rgba(244, 
 
 /* ==================== 工坊与海报手机竖屏全断点适配 ==================== */
 @media (max-width: 920px) {
-  .tk-cart-workbench { grid-template-columns: 1fr; }
-  .tk-summary-strip { grid-template-columns: 1fr; gap: 9px; }
+  .tk-cart-workbench { grid-template-columns: minmax(0, 1fr); }
+  .tk-summary-strip { grid-template-columns: minmax(0, 1fr); gap: 9px; }
 }
 @media (max-width: 720px) {
   .tk-shell {
@@ -7110,13 +7110,30 @@ body[data-theme="star"] .pf-kpi-gold {
 }
 
 /* 实时来钱快报三栏 */
+.pf-shell,
+.pf-shell .tk-body,
+.pf-shell .tk-panel,
+.pf-shell .tk-kpi,
+.pf-rcol,
+.pf-mini-row,
+.pf-play-card,
+.pf-trap-card,
+.pf-mat-list,
+.pf-mat-detail,
+.pf-inv-col,
+.pf-vd-box {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 .pf-radar-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  min-width: 0;
 }
 @media (max-width: 960px) {
-  .pf-radar-cols { grid-template-columns: 1fr; }
+  .pf-radar-cols { grid-template-columns: minmax(0, 1fr); }
 }
 .pf-rcol {
   padding: 12px;
@@ -7185,9 +7202,10 @@ body[data-theme="star"] .pf-mr-val { color: var(--gold-bright); }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  min-width: 0;
 }
 @media (max-width: 880px) {
-  .pf-playbook-grid { grid-template-columns: 1fr; }
+  .pf-playbook-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .pf-play-card {
   padding: 16px;
@@ -7280,9 +7298,10 @@ body[data-theme="star"] .pf-play-cta {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  min-width: 0;
 }
 @media (max-width: 960px) {
-  .pf-trap-grid { grid-template-columns: 1fr; }
+  .pf-trap-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .pf-trap-card {
   padding: 13px 14px;
@@ -7390,9 +7409,10 @@ body[data-theme="star"] .pf-hot-chip.on small { color: #1B1306; background: rgba
   grid-template-columns: 330px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+  min-width: 0;
 }
 @media (max-width: 940px) {
-  .pf-mat-workbench { grid-template-columns: 1fr; }
+  .pf-mat-workbench { grid-template-columns: minmax(0, 1fr); }
 }
 .pf-mat-list {
   max-height: 680px;
@@ -7488,7 +7508,7 @@ body[data-theme="star"] .pf-mat-detail {
 
 .pf-verdict-strip {
   display: grid;
-  grid-template-columns: 1fr auto 1.25fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
   align-items: center;
   gap: 12px;
   padding: 13px 15px;
@@ -7501,7 +7521,7 @@ body[data-theme="star"] .pf-verdict-strip {
   border-color: rgba(242, 204, 124, 0.35);
 }
 @media (max-width: 640px) {
-  .pf-verdict-strip { grid-template-columns: 1fr; }
+  .pf-verdict-strip { grid-template-columns: minmax(0, 1fr); }
   .pf-vd-vs { display: none; }
 }
 .pf-vd-box { display: flex; flex-direction: column; gap: 3px; }
@@ -7879,4 +7899,66 @@ body[data-theme="star"] .pfd-urow {
 body[data-theme="star"] .pfd-inv-btn {
   background: rgba(15, 24, 46, 0.78);
   border-color: rgba(224, 193, 132, 0.28);
+}
+
+/* 赚钱账本窄屏手机端精细防溢出适配 */
+@media (max-width: 640px) {
+  .pf-fline {
+    flex-wrap: wrap;
+    gap: 3px 8px;
+  }
+  .pf-fline b {
+    text-align: left;
+  }
+  .pf-shell .tk-rk-main {
+    flex: 1 1 150px;
+  }
+  .pf-shell .tk-rank-row > .tk-rk-metric {
+    margin-left: auto;
+  }
+  .pf-sb-txt {
+    min-width: 0;
+  }
+  .pf-shell .tk-sel-group {
+    width: 100%;
+  }
+  .pf-shell .tk-sel-group select,
+  .pf-shell .tk-inline-search {
+    flex: 1 1 135px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .pf-strat-btns {
+    width: 100%;
+  }
+  .pf-strat-btns button {
+    flex: 1 1 100%;
+    justify-content: center;
+    height: auto;
+    min-height: 33px;
+    padding: 6px 10px;
+    white-space: normal;
+    text-align: center;
+  }
+  .pf-inv-workbench .tk-ci-row {
+    flex-wrap: wrap;
+  }
+  .pf-inv-workbench .tk-ci-body {
+    flex: 1 1 120px;
+  }
+  .pf-inv-stepper {
+    margin-left: auto;
+  }
+  .pf-md-hero {
+    align-items: flex-start;
+  }
+  .pf-md-ic {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+  }
+  .pf-md-ic img {
+    width: 44px;
+    height: 44px;
+  }
 }
