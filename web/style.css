@@ -4842,8 +4842,23 @@ body[data-theme="star"] .adm-hist-row { background: rgba(10, 16, 30, 0.42); }
 }
 .nav-badge[hidden], .mob-dock-dot[hidden], .tk-pill-num[hidden] { display: none !important; }
 @media (max-width: 1320px) and (min-width: 1041px) {
-  .top-nav button { padding: 0 8px; font-size: 12.5px; }
+  .top-nav { gap: 2px; margin-left: 2px; }
+  .top-nav button { padding: 0 9px; font-size: 12.5px; }
   .top-inner { gap: 8px; }
+}
+@media (max-width: 1220px) and (min-width: 1041px) {
+  .brand-text i,
+  .s-kbd { display: none; }
+  .brand-text b { font-size: 15.5px; }
+  .top-nav button { padding: 0 7px; font-size: 12px; }
+  .search { flex: 1 1 175px; min-width: 165px; }
+  .search input { padding-right: 32px; }
+  .s-clear { right: 8px; }
+}
+@media (max-width: 1130px) and (min-width: 1041px) {
+  .env-pill { padding: 0 10px; gap: 6px; }
+  .env-txt { display: none; }
+  .top-nav button { padding: 0 6px; }
 }
 .mob-dock button { position: relative; }
 .mob-dock-dot {
@@ -7961,4 +7976,255 @@ body[data-theme="star"] .pfd-inv-btn {
     width: 44px;
     height: 44px;
   }
+}
+
+/* ==================== 全局交互打磨、焦点可访问性与触控热区优化 ==================== */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+body[data-theme="paper"] button:focus-visible,
+body[data-theme="paper"] a:focus-visible,
+body[data-theme="paper"] select:focus-visible,
+body[data-theme="paper"] [role="button"]:focus-visible,
+body[data-theme="paper"] [tabindex]:focus-visible {
+  outline-color: var(--gold-deep);
+}
+
+.d-qbtn,
+.pf-subtab,
+.tk-subtab,
+.pf-mchip,
+.pf-loss-chip,
+.pf-gain-chip,
+.pf-rcol-hd button,
+.tk-f-pill,
+.tk-inline-cta {
+  transition: transform .16s ease, border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.d-qbtn:active,
+.pf-mchip:active,
+.pf-loss-chip:active,
+.pf-gain-chip:active,
+.tk-f-pill:active,
+.tk-inline-cta:active {
+  transform: scale(0.97);
+}
+
+/* 移动端触控热区精修：确保按钮、胶囊与底部链接更易点按且无溢出 */
+@media (max-width: 760px) {
+  .radar-modes button,
+  .rbtn,
+  .rb-gift,
+  .iso-brushes button,
+  .iso-presets button {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pf-rcol-hd button {
+    min-height: 30px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 99px;
+  }
+  .pf-loss-chip,
+  .pf-gain-chip {
+    min-height: 30px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .foot-link {
+    min-height: 30px;
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* ==================== 当前活动 / 限时徽章与筛选 ==================== */
+.event-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 182, 104, 0.38);
+  background: rgba(223, 182, 104, 0.08);
+  color: var(--gold-bright);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.event-filter-btn:hover {
+  border-color: var(--gold);
+  background: rgba(223, 182, 104, 0.16);
+}
+.event-filter-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(223, 182, 104, 0.28), rgba(196, 128, 72, 0.26));
+  border-color: var(--gold-bright);
+  color: #FFF6DC;
+  box-shadow: 0 2px 10px rgba(223, 182, 104, 0.22);
+}
+body[data-theme="paper"] .event-filter-btn {
+  border-color: rgba(180, 125, 28, 0.35);
+  background: rgba(180, 125, 28, 0.08);
+  color: #8A5A12;
+}
+body[data-theme="paper"] .event-filter-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #9C6A1D, #B97E2A);
+  border-color: #8A5A12;
+  color: #FFFDF8;
+  box-shadow: 0 2px 10px rgba(156, 106, 29, 0.24);
+}
+
+.ic-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.ev-badge.ev-active {
+  background: rgba(232, 168, 76, 0.18);
+  border-color: rgba(248, 223, 161, 0.45);
+  color: #FCE29C;
+}
+.ev-badge.ev-upcoming {
+  background: rgba(114, 179, 232, 0.16);
+  border-color: rgba(156, 208, 248, 0.4);
+  color: #BEE0FA;
+}
+.ev-badge.ev-ended {
+  background: rgba(164, 158, 146, 0.16);
+  border-color: rgba(164, 158, 146, 0.34);
+  color: #C9C3B8;
+}
+.ev-badge.ev-limited {
+  background: rgba(196, 142, 114, 0.15);
+  border-color: rgba(218, 168, 138, 0.36);
+  color: #EBC4AD;
+}
+body[data-theme="paper"] .ev-badge.ev-active {
+  background: #FBF0D9;
+  border-color: #D7A84E;
+  color: #7D520F;
+}
+body[data-theme="paper"] .ev-badge.ev-upcoming {
+  background: #E8F2FC;
+  border-color: #88B8DE;
+  color: #215780;
+}
+body[data-theme="paper"] .ev-badge.ev-ended {
+  background: #EFECE6;
+  border-color: #C9C1B3;
+  color: #635B4E;
+}
+body[data-theme="paper"] .ev-badge.ev-limited {
+  background: #F9EDE6;
+  border-color: #D6A58A;
+  color: #7E4527;
+}
+
+.d-event-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 10px 0 6px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(223, 182, 104, 0.34);
+  background: rgba(223, 182, 104, 0.1);
+  color: var(--star-ink, #F3E9D2);
+}
+.d-event-strip.ev-upcoming {
+  border-color: rgba(136, 184, 222, 0.38);
+  background: rgba(114, 179, 232, 0.1);
+}
+.d-event-strip.ev-ended {
+  border-color: rgba(164, 158, 146, 0.3);
+  background: rgba(164, 158, 146, 0.08);
+}
+.d-event-strip.ev-limited {
+  border-color: rgba(218, 168, 138, 0.36);
+  background: rgba(196, 142, 114, 0.1);
+}
+.d-event-strip .des-ico {
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-top: 2px;
+  color: var(--gold-bright);
+}
+.d-event-strip .des-body {
+  min-width: 0;
+  flex: 1;
+}
+.d-event-strip .des-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.d-event-strip .des-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(223, 182, 104, 0.2);
+  color: #FCE29C;
+  white-space: nowrap;
+}
+.d-event-strip small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  opacity: 0.86;
+}
+body[data-theme="paper"] .d-event-strip {
+  background: #FCF4E2;
+  border-color: #DEC080;
+  color: #4A3718;
+}
+body[data-theme="paper"] .d-event-strip.ev-upcoming {
+  background: #EDF5FC;
+  border-color: #A9C9E3;
+  color: #1F4766;
+}
+body[data-theme="paper"] .d-event-strip.ev-ended {
+  background: #F3F0EA;
+  border-color: #D2CBBF;
+  color: #5B5347;
+}
+body[data-theme="paper"] .d-event-strip.ev-limited {
+  background: #FAF0E9;
+  border-color: #DFB59E;
+  color: #6B3A21;
+}
+body[data-theme="paper"] .d-event-strip .des-ico { color: #9C6A1D; }
+body[data-theme="paper"] .d-event-strip .des-pill {
+  background: rgba(156, 106, 29, 0.14);
+  color: #7D520F;
 }

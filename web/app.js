@@ -103,6 +103,7 @@
     sort: 'rarity',
     type: '',
     onlyCollected: false,
+    onlyEvent: false,
     shown: window.matchMedia('(max-width:720px)').matches ? 24 : 36,
     sel: null,
     view: 'catalog',
@@ -116,6 +117,110 @@
   let meta = null;
   let renderSeq = 0;
   let allWarmed = false;
+
+  // ==================== 当前活动 / 限时索引 ====================
+  const eventsState = {
+    loaded: false,
+    list: [],
+    byKey: new Map(), // `${category}:${name}` -> [{ event, item }]
+  };
+
+  async function loadEvents() {
+    try {
+      const r = await fetch('/data/events.json', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      const list = Array.isArray(j?.events) ? j.events : [];
+      eventsState.list = list;
+      eventsState.byKey.clear();
+      for (const ev of list) {
+        for (const ref of (ev.items || [])) {
+          if (!ref?.category || !ref?.name) continue;
+          const k = `${ref.category}:${ref.name}`;
+          if (!eventsState.byKey.has(k)) eventsState.byKey.set(k, []);
+          eventsState.byKey.get(k).push({ event: ev, item: ref });
+        }
+      }
+      eventsState.loaded = true;
+    } catch {
+      // events.json 缺失或网络异常时优雅降级
+    }
+  }
+
+  function computeEventStatus(ev, nowMs = Date.now()) {
+    const startMs = Date.parse(ev.start);
+    const endMs = Date.parse(ev.end);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
+      return { status: 'ended', label: '往期活动', detailLabel: '已结束', daysText: '', icon: 'calendar' };
+    }
+    if (nowMs < startMs) {
+      const days = Math.max(1, Math.ceil((startMs - nowMs) / 86400000));
+      return { status: 'upcoming', label: '即将开启', detailLabel: '即将开启', daysText: `${days} 天后开启`, icon: 'calendar' };
+    }
+    if (nowMs <= endMs) {
+      const days = Math.max(1, Math.ceil((endMs - nowMs) / 86400000));
+      return { status: 'active', label: '当前活动', detailLabel: '进行中', daysText: `剩 ${days} 天`, icon: 'gift' };
+    }
+    return { status: 'ended', label: '往期活动', detailLabel: '已结束', daysText: '已结束', icon: 'calendar' };
+  }
+
+  function itemEventMeta(it, catKey) {
+    const k = `${catKey}:${it['名称']}`;
+    const hits = eventsState.byKey.get(k);
+    if (hits && hits.length) {
+      const ranked = hits
+        .map((h) => ({ ...h, st: computeEventStatus(h.event) }))
+        .sort((a, b) => {
+          const ord = { active: 0, upcoming: 1, ended: 2 };
+          return (ord[a.st.status] ?? 9) - (ord[b.st.status] ?? 9);
+        });
+      return { kind: 'event', ...ranked[0] };
+    }
+    const acq = Array.isArray(it['获得途径']) ? it['获得途径'].join(' ') : String(it['获得途径'] || '');
+    if (acq.includes('限时')) {
+      return { kind: 'limited', st: { status: 'limited', label: '限时', detailLabel: '限时获取', daysText: '', icon: 'timer' } };
+    }
+    return null;
+  }
+
+  function eventBadgeHTML(it, catKey) {
+    const metaEv = itemEventMeta(it, catKey);
+    if (!metaEv) return '';
+    const { status, label, icon } = metaEv.st;
+    return `<span class="ev-badge ev-${status}" title="${esc(metaEv.event ? `${metaEv.event.name}${metaEv.st.daysText ? ' · ' + metaEv.st.daysText : ''}` : '限时获取')}">${gi(icon, 11)}<span>${esc(label)}</span></span>`;
+  }
+
+  function itemEventStripHTML(it, catKey) {
+    const metaEv = itemEventMeta(it, catKey);
+    if (!metaEv) return '';
+    if (metaEv.kind === 'limited') {
+      return `<div class="d-event-strip ev-limited">
+        <span class="des-ico">${gi('timer', 15)}</span>
+        <div class="des-body">
+          <div class="des-top"><b>限时获取</b><span class="des-pill">限时</span></div>
+          <small>${esc(Array.isArray(it['获得途径']) ? it['获得途径'].join(' / ') : String(it['获得途径'] || '限时活动获得'))}</small>
+        </div>
+      </div>`;
+    }
+    const { event, item, st } = metaEv;
+    const period = `${String(event.start).slice(5, 10).replace('-', '/')} – ${String(event.end).slice(5, 10).replace('-', '/')}`;
+    const note = item.note || event.summary || '';
+    const tag = item.tag ? ` · ${item.tag}` : '';
+    return `<div class="d-event-strip ev-${st.status}">
+      <span class="des-ico">${gi(st.icon, 15)}</span>
+      <div class="des-body">
+        <div class="des-top">
+          <b>${esc(event.name)}${esc(tag)}</b>
+          <span class="des-pill">${esc(st.detailLabel)}${st.daysText && st.status !== 'ended' ? ` · ${esc(st.daysText)}` : ''}</span>
+        </div>
+        <small>${esc(period)}${note ? ` · ${esc(note)}` : ''}</small>
+      </div>
+    </div>`;
+  }
+
+  function isEventOrLimited(it) {
+    return !!itemEventMeta(it, it._cat);
+  }
 
   // ==================== 跨分类生态链路反向索引 ====================
   const eco = {
@@ -581,7 +686,7 @@
       let badgeTxt = info.countdown;
       if (isWatched) {
         badgeIco = 'bell-ringing';
-        badgeTxt = `盯盘出没 · ${c['活跃天气'] && c['活跃天气'] !== '任意天气' ? c['活跃天气'] : info.countdown}`;
+        badgeTxt = `提醒出没 · ${c['活跃天气'] && c['活跃天气'] !== '任意天气' ? c['活跃天气'] : info.countdown}`;
       } else if (c['活跃天气'] && c['活跃天气'] !== '任意天气') {
         badgeIco = c['活跃天气'] === '雨天' ? 'cloud-rain' : 'snowflake';
         badgeTxt = `${c['活跃天气']}限定`;
@@ -819,12 +924,12 @@
       <div class="ic-head">
         <div class="ic-title-wrap">
           <h3>${esc(it['名称'])}</h3>
-          ${cardStarsHTML(it, c.key)}
+          <div class="ic-meta-line">${cardStarsHTML(it, c.key)}${eventBadgeHTML(it, c.key)}</div>
         </div>
         ${badge}
       </div>
       <div class="thumb">
-        ${isWatched ? `<span class="sp-watch-pin" title="已开启出没盯盘">${gi('bell-ringing', 12)}<span>盯盘</span></span>` : (callout && c.key !== 'habitats' ? `<span class="sp-callout">${esc(callout)}</span>` : '')}
+        ${isWatched ? `<span class="sp-watch-pin" title="已开启出没提醒">${gi('bell-ringing', 12)}<span>提醒中</span></span>` : (callout && c.key !== 'habitats' ? `<span class="sp-callout">${esc(callout)}</span>` : '')}
         ${hasDim ? `<div class="sp-dim-frame" aria-hidden="true"><span>${esc(it['占地尺寸'])}</span></div>` : ''}
         ${icon(it, c.key === 'habitats' ? 'cover' : '')}
       </div>
@@ -859,7 +964,7 @@
   async function renderAll() {
     const seq = ++renderSeq;
     let items;
-    if (state.q) {
+    if (state.q || state.onlyEvent) {
       await ensureAll();
       if (seq !== renderSeq) return;
       items = CATS.flatMap((c) => (cache[c.key] || []).map((it) => ({ ...it, _cat: c.key })));
@@ -880,6 +985,7 @@
 
     const filtered = sortItems(items
       .filter((it) => (state.onlyCollected ? isCollected(it) : true))
+      .filter((it) => (state.onlyEvent ? isEventOrLimited(it) : true))
       .filter((it) => (state.rarity ? (it._cat === 'habitats' ? num(it['星级']) === state.rarity : num(it['稀有度']) === state.rarity) : true))
       .filter((it) => (state.type ? (it['类别'] || it['类型']) === state.type : true))
       .filter((it) => match(it, state.q)));
@@ -909,7 +1015,9 @@
     const c = catOf(state.cat);
     $('#hint').innerHTML = searching
       ? `全站检索「${esc(state.q)}」· 共命中 <b>${filtered.length}</b> 份档案`
-      : `${c.name}档案库 · 共 <b>${filtered.length}</b> 份标本${state.onlyCollected ? '（已盖章收录）' : ''}`;
+      : state.onlyEvent
+        ? `当前活动 / 限时 · 共 <b>${filtered.length}</b> 份标本${state.onlyCollected ? '（已盖章收录）' : ''}`
+        : `${c.name}档案库 · 共 <b>${filtered.length}</b> 份标本${state.onlyCollected ? '（已盖章收录）' : ''}`;
 
     // 桌面端首次进入时默认自动点亮第一张高稀有度标本，让右侧流金详情卡即刻呈现
     if (!state.sel && filtered.length && window.matchMedia('(min-width: 1041px)').matches) {
@@ -957,7 +1065,7 @@
     const d = $('#detail');
     state.sel = null;
     document.querySelectorAll('.ic[aria-selected="true"]').forEach((n) => n.removeAttribute('aria-selected'));
-    d.innerHTML = `<div class="d-empty"><span class="d-glyph" aria-hidden="true">${giArt('specimen-book', 68)}</span><p>点选任意标本卡片</p><small>展开稀有特产手账、产地星屿、配方与喜爱友邻生态链路</small></div>`;
+    d.innerHTML = `<div class="d-empty"><span class="d-glyph" aria-hidden="true">${giArt('specimen-book', 68)}</span><p>挑一张喜欢的卡片看看吧</p><small>展开产地星屿、手作配方、售价与友邻喜好小记</small></div>`;
   }
   function closeDetail() {
     const d = $('#detail');
@@ -1147,12 +1255,12 @@
     }
     if (c.key === 'plants' && it['类别'] === '花' && parseCombos(it['杂交组合']).length) {
       const rows = parseCombos(it['杂交组合']).map(([a, b]) => `<div class="hyb-row"><span class="chip hyb-chip" role="button" tabindex="0" data-hyb="${esc(a)}" data-hyb-b="${esc(b)}">${esc(a)}</span><i aria-hidden="true">+</i><span class="chip hyb-chip" role="button" tabindex="0" data-hyb="${esc(b)}" data-hyb-b="${esc(a)}">${esc(b)}</span></div>`).join('');
-      extra += `<div class="block"><h3>杂交配方 · 点亲本载入花圃沙盘</h3><div class="hyb-rows">${rows}</div><button class="hyb-src-btn" type="button" data-src="${esc(it['名称'])}">在花圃沙盘中反查此花谱系</button></div>`;
+      extra += `<div class="block"><h3>杂交配方 · 点亲本载入花圃沙盘</h3><div class="hyb-rows">${rows}</div><button class="hyb-src-btn" type="button" data-src="${esc(it['名称'])}">在花圃沙盘里寻迹这朵花</button></div>`;
     }
     if (c.key === 'neighbors') {
       if (it['喜爱'] && String(it['喜爱']).trim()) extra += `<div class="block"><h3>最爱礼物</h3><div class="chiplist">${chips(it['喜爱'], 'like')}</div></div>`;
       if (it['好感'] && String(it['好感']).trim()) extra += `<div class="block"><h3>好感偏好</h3><div class="chiplist">${chips(it['好感'], 'good')}</div></div>`;
-      if (it['反感'] && String(it['反感']).trim()) extra += `<div class="block"><h3>反感雷区</h3><div class="chiplist">${chips(it['反感'], 'bad')}</div></div>`;
+      if (it['反感'] && String(it['反感']).trim()) extra += `<div class="block"><h3>不太喜欢</h3><div class="chiplist">${chips(it['反感'], 'bad')}</div></div>`;
       if (it['介绍']) extra += `<div class="block"><h3>人物小传</h3><p>${esc(it['介绍'])}</p></div>`;
       if (it['亲密度']?.length) extra += `<div class="block"><h3>亲密度解锁奖励</h3><p>${it['亲密度'].map((x, i) => `${i + 1}. ${esc(x)}`).join('\n')}</p></div>`;
     }
@@ -1209,6 +1317,7 @@
             ${it['编号'] ? `<span class="tag">#${esc(it['编号'])}</span>` : ''}
           </div>
         </div>
+        ${!it._ph ? itemEventStripHTML(it, c.key) : ''}
         ${!it._ph && window.GladeToolkit?.detailActionsHTML ? window.GladeToolkit.detailActionsHTML(it) : ''}
         ${creditHTML}
         <div class="d-divider">${gi('sparkle-fill', 11)}</div>
@@ -2911,7 +3020,7 @@
   async function submitContribPayload(payload, submitBtn) {
     const origHTML = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.textContent = '正在投递手账…';
+    submitBtn.textContent = '正在寄出小纸条…';
     try {
       if (payload.nickname && payload.nickname !== '匿名旅人') {
         contrib.nickname = payload.nickname.trim().slice(0, 18);
@@ -2931,7 +3040,7 @@
       if (!j.duplicated) contrib.localSubmitted += 1;
       saveContribProfile();
       closeContribModal();
-      showToast(j.message || `投递成功！审核通过后获 +${j.points || 10} 星辉`, 4200, 'sparkle');
+      showToast(j.message || `小纸条已寄出！审核通过后获 +${j.points || 10} 星辉`, 4200, 'sparkle');
     } catch {
       showToast('网络异常，请检查连接后重试', 3200, 'warning');
       submitBtn.disabled = false;
@@ -2998,7 +3107,7 @@
         <div class="cb-grid-2">
           <div>
             <label class="cb-lbl" for="cbNick">旅人署名（选填，点亮词条荣誉铭牌）</label>
-            <input id="cbNick" class="cb-input" type="text" maxlength="18" placeholder="如：星谷钓鱼佬" value="${esc(contrib.nickname)}">
+            <input id="cbNick" class="cb-input" type="text" maxlength="18" placeholder="如：星海垂钓喵" value="${esc(contrib.nickname)}">
           </div>
           <div>
             <label class="cb-lbl" for="cbNote">实测备注（选填）</label>
@@ -3008,7 +3117,7 @@
 
         <div class="cb-submit-row">
           <button type="button" class="cb-cancel" id="cbCancelBtn">取消</button>
-          <button type="button" class="cb-submit" id="cbSubmitBtn">${gi('sparkle-fill', 14)}<span>投递手账 (${curField.empty ? '+20星辉' : '+10星辉'})</span></button>
+          <button type="button" class="cb-submit" id="cbSubmitBtn">${gi('sparkle-fill', 14)}<span>寄出小纸条 (${curField.empty ? '+20星辉' : '+10星辉'})</span></button>
         </div>`;
 
       $('#cbFieldPills').querySelectorAll('.cb-fpill').forEach((b) => {
@@ -3427,9 +3536,11 @@
     state.rarity = 0;
     state.type = '';
     state.onlyCollected = false;
+    state.onlyEvent = false;
     $('#q').value = '';
     $('#clear').hidden = true;
     $('#onlyCollectedBtn')?.setAttribute('aria-pressed', 'false');
+    $('#onlyEventBtn')?.setAttribute('aria-pressed', 'false');
     syncTabs();
     showView('catalog', { keepHash: true });
     const items = await loadCat(catKey);
@@ -3618,6 +3729,14 @@
     document.querySelectorAll('#radarModes button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     renderRadar();
   });
+  if ($('#onlyEventBtn')) {
+    $('#onlyEventBtn').onclick = () => {
+      state.onlyEvent = !state.onlyEvent;
+      $('#onlyEventBtn').setAttribute('aria-pressed', String(state.onlyEvent));
+      state.shown = window.matchMedia('(max-width:720px)').matches ? 24 : 36;
+      renderAll();
+    };
+  }
   $('#onlyCollectedBtn').onclick = () => {
     state.onlyCollected = !state.onlyCollected;
     $('#onlyCollectedBtn').setAttribute('aria-pressed', String(state.onlyCollected));
@@ -3912,7 +4031,7 @@
 
   // ==================== 启动初始化 ====================
   (async () => {
-    await Promise.all([loadIndex(), refreshContribBootstrap(false)]);
+    await Promise.all([loadIndex(), loadEvents(), refreshContribBootstrap(false)]);
     buildTabs();
     renderRadar();
     await renderAll();

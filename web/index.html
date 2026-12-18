@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#151E34" id="metaThemeColor">
 <title>谷地档案 · GLADE INDEX | 星布谷地随身星航图鉴</title>
-<meta name="description" content="星布谷地随身星航仪与博物手账：此刻谷地实时生态天幕、植物、生物、菜谱、家具、服饰、小栖地、交互式花圃杂交沙盘、星海航图与谷地工坊。">
+<meta name="description" content="星布谷地随身星航仪与旅人小档案：此刻谷地实时生态天幕、植物、生物、菜谱、家具、服饰、小栖地、花圃杂交沙盘、星海航图、星谷钱袋与谷地工坊。">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -83,13 +83,13 @@
         <button id="navCatalog" type="button" aria-current="false">博物图鉴</button>
         <button id="navHybrid" type="button" aria-current="false">花圃沙盘</button>
         <button id="navStarsea" type="button" aria-current="false">星海航图</button>
-        <button id="navProfit" type="button" aria-current="false">赚钱账本</button>
+        <button id="navProfit" type="button" aria-current="false">星谷钱袋</button>
         <button id="navToolkit" type="button" aria-current="false">谷地工坊<span class="nav-badge" id="navCartBadge" hidden>0</span></button>
       </nav>
 
       <div class="search" role="search">
         <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-        <input id="q" type="search" placeholder="搜索植物、鱼类、菜谱、家具、岛屿…" autocomplete="off" spellcheck="false" aria-label="搜索图鉴">
+        <input id="q" type="search" enterkeyhint="search" placeholder="搜植物、鱼虫、菜谱、家具、星屿…" autocomplete="off" spellcheck="false" aria-label="搜索图鉴">
         <button id="clear" class="s-clear" type="button" aria-label="清空" hidden>×</button>
         <kbd class="s-kbd" title="按 / 或 ⌘K 快速搜索">⌘K</kbd>
       </div>
@@ -261,8 +261,8 @@
           </svg>
         </span>
         <div class="radar-title-group">
-          <h1 class="radar-title">此刻谷地 · 实时生态天幕</h1>
-          <span class="radar-sub" id="radarSub">正在同步星历时段与生态活跃名录…</span>
+          <h1 class="radar-title">此刻谷地</h1>
+          <span class="radar-sub" id="radarSub">同步星历与活跃名录…</span>
         </div>
       </div>
 
@@ -291,6 +291,9 @@
   <section class="filters" id="filters">
     <div class="fgroup" id="rarity" role="group" aria-label="稀有度"></div>
     <div class="fgroup right">
+      <button class="event-filter-btn" id="onlyEventBtn" type="button" aria-pressed="false" title="筛选当前活动与限时获取物品">
+        <i data-gi="gift" data-gi-size="13"></i>当前活动 / 限时
+      </button>
       <button class="stamp-filter-btn" id="onlyCollectedBtn" type="button" aria-pressed="false">
         <span class="sf-seal">印</span>仅看已收录
       </button>
@@ -312,8 +315,8 @@
     <aside class="detail" id="detail" aria-live="polite">
       <div class="d-empty">
         <span class="d-glyph" aria-hidden="true"><img class="gi-art gi-art-specimen-book" src="/img/art/specimen-book.webp" alt="" width="68" height="68" decoding="async"></span>
-        <p>点选任意标本卡片</p>
-        <small>展开稀有特产手账、产地星屿、配方与喜爱友邻生态链路</small>
+        <p>点选卡片查看详情</p>
+        <small>产地星屿 · 手作配方 · 友邻喜好</small>
       </div>
     </aside>
 
@@ -325,18 +328,18 @@
     <div class="hyb-journal-shell">
       <header class="hyb-page-head">
         <div class="hyb-head-titles">
-          <div class="hyb-eyebrow" id="hybEyebrow"><i data-gi="sprout" data-gi-size="15"></i> 谷地档案 · 温室育种与农田变异手账</div>
-          <h1 class="serif" id="hybMainTitle">花圃沙盘 <small>Flower &amp; Crop Breeding Lab</small></h1>
-          <span class="hyb-lvl-pill" id="hybSubPill">温室杂交实验室 · 八格邻接实时推演</span>
+          <div class="hyb-eyebrow" id="hybEyebrow"><i data-gi="sprout" data-gi-size="15"></i> 温室花圃与农田变异</div>
+          <h1 class="serif" id="hybMainTitle">花圃沙盘</h1>
+          <span class="hyb-lvl-pill" id="hybSubPill">八格邻接杂交推演</span>
         </div>
         <div class="hyb-head-right">
           <div class="hyb-share-bar">
-            <button class="hyb-act-pill" id="hybShareLinkBtn" type="button" title="复制当前配种或作物变异沙盘直达链接"><i data-gi="link" data-gi-size="15"></i> 配方深链</button>
-            <button class="hyb-act-pill gold" id="hybSharePosterBtn" type="button" title="生成当前花卉杂交或作物果王布阵手账分享海报"><i data-gi="image" data-gi-size="15"></i> 配方海报</button>
+            <button class="hyb-act-pill" id="hybShareLinkBtn" type="button" title="复制当前花圃或农田沙盘直达链接"><i data-gi="link" data-gi-size="15"></i> 复制链接</button>
+            <button class="hyb-act-pill gold" id="hybSharePosterBtn" type="button" title="生成当前花圃杂交或果王布阵分享海报"><i data-gi="image" data-gi-size="15"></i> 分享海报</button>
           </div>
           <div class="hyb-tabs" role="tablist" aria-label="花圃模式切换">
             <button class="hyb-tab" id="hybTabPair" type="button" role="tab" aria-selected="true" aria-controls="hybFlowerWorkbench"><i data-gi="flower" data-gi-size="16"></i> 花卉配种</button>
-            <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-controls="hybFlowerWorkbench" aria-selected="false"><i data-gi="search" data-gi-size="16"></i> 反查花源</button>
+            <button class="hyb-tab" id="hybTabSrc" type="button" role="tab" aria-controls="hybFlowerWorkbench" aria-selected="false"><i data-gi="search" data-gi-size="16"></i> 花源寻迹</button>
             <button class="hyb-tab" id="hybTabCrop" type="button" role="tab" aria-controls="hybCropWorkbench" aria-selected="false"><i data-gi="crown" data-gi-size="16"></i> 作物变异培育</button>
           </div>
         </div>
@@ -348,7 +351,7 @@
           <div id="hybPanePair" role="tabpanel" aria-labelledby="hybTabPair">
             <div class="hyb-picks">
               <div class="hyb-pick">
-                <span class="hyb-pick-label">亲本 A（点格子栽种）</span>
+                <span class="hyb-pick-label">亲本 A</span>
                 <button class="hyb-pick-btn" id="hybABtn" type="button" aria-haspopup="listbox" aria-expanded="false">
                   <img id="hybAIcon" alt="" width="34" height="34">
                   <span id="hybAName">蓝月季</span>
@@ -358,7 +361,7 @@
               </div>
               <span class="hyb-plus" aria-hidden="true">×</span>
               <div class="hyb-pick">
-                <span class="hyb-pick-label">亲本 B（同种配对）</span>
+                <span class="hyb-pick-label">亲本 B</span>
                 <button class="hyb-pick-btn" id="hybBBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
                   <img id="hybBIcon" alt="" width="34" height="34">
                   <span id="hybBName">粉月季</span>
@@ -386,7 +389,7 @@
             <div class="iso-stage" aria-label="3×3 平面花圃沙盘">
               <div class="iso-board" id="isoBoard"></div>
             </div>
-            <p class="iso-caption" id="isoCaption">点任意泥土格切换植株；金色星芒格代表周围八格已满足杂交邻接条件。</p>
+            <p class="iso-caption" id="isoCaption">点格子切换植株；金框为可出花位。</p>
 
             <div class="hyb-parents" id="hybParents" hidden></div>
             <div class="hyb-result" id="hybResult" aria-live="polite"></div>
@@ -394,7 +397,7 @@
 
           <div id="hybPaneSrc" role="tabpanel" aria-labelledby="hybTabSrc" hidden>
             <div class="hyb-pick">
-              <span class="hyb-pick-label">选择目标花（反查所有培育配方）</span>
+              <span class="hyb-pick-label">目标花朵</span>
               <button class="hyb-pick-btn" id="hybSrcBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
                 <img id="hybSrcIcon" alt="" width="34" height="34">
                 <span id="hybSrcName">选择花</span>
@@ -410,8 +413,8 @@
         <div class="hyb-lineage-card">
           <div class="hyb-lineage-head">
             <div>
-              <h2>杂交谱系 <small>Genealogy Tree</small></h2>
-              <p>点选任一谱系配方可直接载入左侧 3×3 花圃沙盘</p>
+              <h2>杂交谱系</h2>
+              <p>点选配方可直接载入沙盘</p>
             </div>
             <div class="hyb-species-bar" id="hybSpeciesBar" role="tablist" aria-label="花种谱系"></div>
           </div>
@@ -419,7 +422,7 @@
           <div class="hyb-tree" id="hybTree" aria-live="polite"></div>
 
           <div class="hyb-rules">
-            <h3>育种规则速记</h3>
+            <h3>花圃小笔记</h3>
             <ul>
               <li>同花种邻接八格内浇水即可触发杂交或自交，好友帮忙浇水出花率更高</li>
               <li>蓝色品质花每日新增上限 <b>10 朵</b></li>
@@ -448,7 +451,7 @@
 
         <div class="ss-search" role="search">
           <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-          <input id="ssQ" type="search" placeholder="搜星屿或物产点亮航线，如 小丽花、独角仙…" autocomplete="off" spellcheck="false" aria-label="搜索星屿或特产">
+          <input id="ssQ" type="search" enterkeyhint="search" placeholder="搜星屿或物产，如 小丽花、独角仙…" autocomplete="off" spellcheck="false" aria-label="搜索星屿或特产">
         </div>
       </div>
 
@@ -474,7 +477,7 @@
           <aside class="ss-journal" id="ssJournal" aria-label="登岛手账">
             <div class="ss-j-empty">
               <span class="ss-j-art" aria-hidden="true"><img class="gi-art gi-art-starsea-planet" src="/img/art/starsea-planet.webp" alt="" width="72" height="72" decoding="async"></span>
-              <p>点选星图上的浮岛节点或下方星屿卡，展开登岛手账与物资采集打卡</p>
+              <p>点选浮岛节点查看登岛特产与栖息生物</p>
             </div>
           </aside>
         </div>
@@ -493,21 +496,21 @@
     <div class="tk-shell">
       <header class="tk-head">
         <div class="tk-head-titles">
-          <div class="tk-eyebrow"><i data-gi="toolbox" data-gi-size="15"></i> 谷地档案 · 随身经营与造景中枢</div>
-          <h1 class="serif">谷地工坊 <small>Glade Toolkit &amp; Planner</small></h1>
-          <p class="tk-sub">把友邻每日问候、稀有鱼虫盯盘、造景烹饪备料清单、种田料理精算与小栖地差件核验收纳进同一本随身手账。</p>
+          <div class="tk-eyebrow"><i data-gi="toolbox" data-gi-size="15"></i> 日常与造景管家</div>
+          <h1 class="serif">谷地工坊</h1>
+          <p class="tk-sub">友邻每日打卡、稀有鱼虫提醒、造景烹饪备料篮与小栖地缺件核验。</p>
         </div>
         <div class="tk-tabs" id="tkTabs" role="tablist" aria-label="工坊功能切换">
           <button type="button" class="tk-tab" role="tab" data-tk-tab="daily" aria-selected="true">
-            <span><i data-gi="calendar" data-gi-size="16"></i> 每日待办 &amp; 盯盘</span>
+            <span><i data-gi="calendar" data-gi-size="16"></i> 每日问候 &amp; 提醒</span>
             <i class="tk-pill-num" id="tkDailyBadge" hidden>0</i>
           </button>
           <button type="button" class="tk-tab" role="tab" data-tk-tab="cart" aria-selected="false">
-            <span><i data-gi="basket" data-gi-size="16"></i> 备料购物车</span>
+            <span><i data-gi="basket" data-gi-size="16"></i> 造景备料篮</span>
             <i class="tk-pill-num" id="tkCartTabBadge" hidden>0</i>
           </button>
           <button type="button" class="tk-tab" role="tab" data-tk-tab="calc" aria-selected="false">
-            <span><i data-gi="coins" data-gi-size="16"></i> 致富 &amp; 料理精算</span>
+            <span><i data-gi="coins" data-gi-size="16"></i> 农耕 &amp; 回体榜</span>
           </button>
           <button type="button" class="tk-tab" role="tab" data-tk-tab="habitat" aria-selected="false">
             <span><i data-gi="house" data-gi-size="16"></i> 栖地配装 &amp; 套组</span>
@@ -520,38 +523,38 @@
     </div>
   </section>
 
-  <!-- ==================== 视图 5：赚钱账本（怎么赚钱 / 原材变现反查 / 家具暴利 / 做菜溢价 / 清仓计算器） ==================== -->
-  <section class="tk-page pf-page" id="profitPage" hidden aria-label="谷地赚钱账本">
+  <!-- ==================== 视图 5：星谷钱袋（攒碎钱指南 / 原材好去处 / 手作增值榜 / 小灶料理榜 / 背包理货箱） ==================== -->
+  <section class="tk-page pf-page" id="profitPage" hidden aria-label="星谷钱袋">
     <div class="tk-shell pf-shell">
       <header class="tk-head pf-head">
         <div class="tk-head-titles">
-          <div class="tk-eyebrow"><i data-gi="coins" data-gi-size="15"></i> 谷地档案 · 全物产售价、加工溢价与致富决策中枢</div>
-          <h1 class="serif">赚钱账本 <small>Glade Profit &amp; Monetization Ledger</small></h1>
-          <p class="tk-sub">原材料直卖多少钱？做成菜还是做成家具卖更赚？一键查清 2,931 项物产成本、溢价倍率、亏本避坑清单与背包最优清仓方案。</p>
+          <div class="tk-eyebrow"><i data-gi="coins" data-gi-size="15"></i> 物产身价与手作增值</div>
+          <h1 class="serif">星谷钱袋</h1>
+          <p class="tk-sub">对比原材直卖与家具、料理加工收益，快速规划背包最优出货方案。</p>
         </div>
         <div class="pf-head-right">
           <div class="hyb-share-bar">
-            <button class="hyb-act-pill" id="pfShareLinkBtn" type="button" title="复制当前赚钱账本直达深链"><i data-gi="link" data-gi-size="15"></i> 账本深链</button>
-            <button class="hyb-act-pill gold" id="pfSharePosterBtn" type="button" title="生成高清谷地致富攻略手账分享海报"><i data-gi="image" data-gi-size="15"></i> 致富海报</button>
+            <button class="hyb-act-pill" id="pfShareLinkBtn" type="button" title="复制当前星谷钱袋直达链接"><i data-gi="link" data-gi-size="15"></i> 复制链接</button>
+            <button class="hyb-act-pill gold" id="pfSharePosterBtn" type="button" title="生成高清星谷钱袋手账分享海报"><i data-gi="image" data-gi-size="15"></i> 钱袋海报</button>
           </div>
-          <div class="tk-tabs pf-tabs" id="pfTabs" role="tablist" aria-label="赚钱账本功能切换">
+          <div class="tk-tabs pf-tabs" id="pfTabs" role="tablist" aria-label="星谷钱袋功能切换">
             <button type="button" class="tk-tab" role="tab" data-pf-tab="guide" aria-selected="true">
-              <span><i data-gi="compass" data-gi-size="16"></i> 怎么赚钱攻略</span>
+              <span><i data-gi="compass" data-gi-size="16"></i> 攒碎钱指南</span>
             </button>
             <button type="button" class="tk-tab" role="tab" data-pf-tab="material" aria-selected="false">
-              <span><i data-gi="scales" data-gi-size="16"></i> 原材变现反查</span>
+              <span><i data-gi="scales" data-gi-size="16"></i> 原材好去处</span>
             </button>
             <button type="button" class="tk-tab" role="tab" data-pf-tab="furniture" aria-selected="false">
-              <span><i data-gi="hammer" data-gi-size="16"></i> 家具暴利榜</span>
+              <span><i data-gi="hammer" data-gi-size="16"></i> 手作增值榜</span>
             </button>
             <button type="button" class="tk-tab" role="tab" data-pf-tab="cooking" aria-selected="false">
-              <span><i data-gi="cooking-pot" data-gi-size="16"></i> 做菜溢价精算</span>
+              <span><i data-gi="cooking-pot" data-gi-size="16"></i> 小灶料理榜</span>
             </button>
             <button type="button" class="tk-tab" role="tab" data-pf-tab="inventory" aria-selected="false">
-              <span><i data-gi="backpack" data-gi-size="16"></i> 背包清仓计算</span>
+              <span><i data-gi="backpack" data-gi-size="16"></i> 背包理货箱</span>
             </button>
             <button type="button" class="tk-tab" role="tab" data-pf-tab="farmhunt" aria-selected="false">
-              <span><i data-gi="crown" data-gi-size="16"></i> 种田 &amp; 鱼虫榜</span>
+              <span><i data-gi="crown" data-gi-size="16"></i> 农田 &amp; 赶海</span>
             </button>
           </div>
         </div>
@@ -564,7 +567,7 @@
 </main>
 
 <footer class="foot">
-  <span>谷地档案 · GLADE INDEX · 星布谷地玩家共建博物终端 · <button type="button" class="foot-link" id="footHonorBtn"><i data-gi="trophy" data-gi-size="14"></i> 博物协力荣誉榜</button></span>
+  <span>谷地档案 · GLADE INDEX · <button type="button" class="foot-link" id="footHonorBtn"><i data-gi="trophy" data-gi-size="14"></i> 协力荣誉榜</button></span>
   <span id="updated"></span>
 </footer>
 
@@ -584,7 +587,7 @@
   </button>
   <button type="button" data-dock="profit">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5L12 12L14.5 9.5M9 12.5H15M9.5 15.2H14.5M12 12V17.2"/></svg>
-    <span>赚钱</span>
+    <span>钱袋</span>
   </button>
   <button type="button" data-dock="toolkit">
     <svg viewBox="0 0 24 24"><path d="M6 7H18L17 20H7L6 7Z"/><path d="M9 7V5.5A3 3 0 0 1 15 5.5V7"/><path d="M9.5 12H14.5"/></svg>
@@ -622,7 +625,7 @@
   <div class="hp-mask" id="ppMask"></div>
   <div class="hp-panel pp-panel" id="ppPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="ppModalTitle"><i data-gi="sparkle" data-gi-size="17"></i> 万象收集护照 · GLADE PASSPORT</b>
+      <b id="ppModalTitle"><i data-gi="sparkle" data-gi-size="17"></i> 万象收集护照</b>
       <button id="ppClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="pp-tabs" id="ppTabs" role="tablist">
@@ -638,7 +641,7 @@
   <div class="hp-mask" id="cbMask"></div>
   <div class="hp-panel cb-panel" id="cbPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="cbModalTitle"><i data-gi="pencil" data-gi-size="17"></i> 谷地博物协力投递</b>
+      <b id="cbModalTitle"><i data-gi="pencil" data-gi-size="17"></i> 谷地档案共建小信箱</b>
       <button id="cbClose" type="button" aria-label="关闭">×</button>
     </div>
     <div id="cbContent"></div>
@@ -650,7 +653,7 @@
   <div class="hp-mask" id="admMask"></div>
   <div class="hp-panel adm-panel" id="admPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="admModalTitle"><i data-gi="gear" data-gi-size="17"></i> 星谷博物协力审核台</b>
+      <b id="admModalTitle"><i data-gi="gear" data-gi-size="17"></i> 谷地档案整理台</b>
       <button id="admClose" type="button" aria-label="关闭">×</button>
     </div>
     <div id="admContent"></div>
@@ -662,7 +665,7 @@
   <div class="hp-mask" id="pstMask"></div>
   <div class="hp-panel pst-panel" id="pstPanel" tabindex="-1">
     <div class="hp-head">
-      <b id="pstModalTitle"><i data-gi="image" data-gi-size="17"></i> 谷地博物手账分享海报</b>
+      <b id="pstModalTitle"><i data-gi="image" data-gi-size="17"></i> 谷地分享小海报</b>
       <button id="pstClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="pst-toolbar">
@@ -676,7 +679,7 @@
       <canvas id="posterCanvas" width="840" height="1180" hidden></canvas>
       <img id="posterImg" alt="谷地档案分享海报预览（手机端可长按保存图片）">
     </div>
-    <p class="pst-tip">手机端可直接<b>长按上方海报保存至相册</b>，扫码即可直达当前词条或花圃配种沙盘</p>
+    <p class="pst-tip">手机端可<b>长按海报保存</b>，扫码即直达当前页面</p>
     <div class="pst-actions">
       <button type="button" class="pst-btn primary" id="pstDownloadBtn"><i data-gi="download" data-gi-size="16"></i> 保存高清 PNG</button>
       <button type="button" class="pst-btn" id="pstNativeShareBtn" hidden><i data-gi="share" data-gi-size="16"></i> 系统分享</button>

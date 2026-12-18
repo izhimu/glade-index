@@ -233,6 +233,45 @@ const missingPriceSummary = PRICED_CATS.map((cat) => {
   const n = (docs[cat]?.items || []).filter((it: any) => it['售价'] == null || String(it['售价']).trim() === '').length;
   return n > 0 ? `${cat}=${n}` : '';
 }).filter(Boolean);
+// 8. Validate data/events.json (ISO dates, start < end, item references)
+const eventsDoc = loadJson('events.json');
+if (eventsDoc) {
+  const evList: any[] = Array.isArray(eventsDoc.events) ? eventsDoc.events : [];
+  const seenEvIds = new Set<string>();
+  const nameByCat = new Map<string, Set<string>>();
+  for (const cat of PRIMARY_CATS) {
+    nameByCat.set(cat, new Set((docs[cat]?.items || []).map((it: any) => String(it['名称'] ?? ''))));
+  }
+  for (const ev of evList) {
+    if (!ev?.id || !ev?.name) {
+      errors.push(`[events] event missing id or name: ${JSON.stringify(ev).slice(0, 80)}`);
+      continue;
+    }
+    if (seenEvIds.has(ev.id)) errors.push(`[events] duplicate event id: ${ev.id}`);
+    seenEvIds.add(ev.id);
+    const s = Date.parse(ev.start);
+    const e = Date.parse(ev.end);
+    if (!Number.isFinite(s) || !Number.isFinite(e) || s >= e) {
+      errors.push(`[events] ${ev.id}: invalid start/end range (${ev.start} .. ${ev.end})`);
+    }
+    for (const ph of ev.phases || []) {
+      const ps = Date.parse(ph.start);
+      const pe = Date.parse(ph.end);
+      if (!Number.isFinite(ps) || !Number.isFinite(pe) || ps >= pe) {
+        errors.push(`[events] ${ev.id} phase "${ph.name}": invalid start/end range (${ph.start} .. ${ph.end})`);
+      }
+    }
+    for (const ref of ev.items || []) {
+      const set = nameByCat.get(ref.category);
+      if (!set) {
+        errors.push(`[events] ${ev.id}: invalid item category "${ref.category}" for "${ref.name}"`);
+      } else if (!set.has(ref.name)) {
+        errors.push(`[events] ${ev.id}: referenced item not found: ${ref.category}/${ref.name}`);
+      }
+    }
+  }
+}
+
 if (missingPriceSummary.length) {
   warnings.push(`[prices] missing/null 售价: ${missingPriceSummary.join(', ')}`);
 }
